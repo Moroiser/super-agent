@@ -1,0 +1,694 @@
+import React, { useState } from "react";
+import { api, date, num, route } from "../lib/api";
+import { useApp, useResource } from "../lib/state";
+import {
+  AuthGate,
+  Avatar,
+  Button,
+  Empty,
+  PageNav,
+  PageSection,
+  PageShell,
+  Status,
+  Tabs,
+} from "../components/ui";
+import { PostCard } from "./Feed";
+import { projects } from "../config/site";
+import Masonry from "../components/Masonry";
+
+const ledgerNames = {
+  welcome: "注册积分",
+  gift: "赠送礼物",
+  mail_reward: "邮件奖励",
+  mail_reward_claim: "邮件奖励",
+  project_ranked_entry: "项目入场",
+  gift_rose: "赠送玫瑰",
+  project_slot_purchase: "项目服务",
+  monthly_benefit: "月度福利",
+};
+export default function Account({ tab = "wallet" }) {
+  const { session } = useApp();
+  const activeTab = ["wallet", "saves", "records", "relations", "settings"].includes(tab)
+    ? tab
+    : tab === "services"
+      ? "records"
+      : "wallet";
+  const tabs = [
+    ["wallet", "狗狗币"],
+    ["saves", "收藏"],
+    ["records", "使用记录"],
+    ["relations", "关系"],
+    ["settings", "账号与安全"],
+  ];
+  return (
+    <PageShell
+      title="个人中心"
+      description="狗狗币、收藏、使用记录、关系，以及账号与安全管理。"
+      className="account-page"
+      showHead={false}
+    >
+      {session?.token && (
+        <PageNav>
+          <Tabs items={tabs} value={activeTab} onChange={(v) => route("/account?tab=" + v)} />
+        </PageNav>
+      )}
+      <div className="page-start">
+        <AuthGate key={session?.id}>
+        {activeTab === "wallet" ? (
+          <Wallet />
+        ) : activeTab === "relations" ? (
+          <Relations />
+        ) : activeTab === "settings" ? (
+          <Settings />
+        ) : activeTab === "records" ? (
+          <ProjectRecords />
+        ) : (
+          <Saved />
+        )}
+        </AuthGate>
+      </div>
+    </PageShell>
+  );
+}
+
+const storeTabs = [
+  ["gifts", "亲密礼物"],
+  ["souvenirs", "纪念品"],
+];
+
+export function Store({ tab = "gifts" }) {
+  const { session } = useApp();
+  const activeTab = storeTabs.some(([id]) => id === tab) ? tab : "gifts";
+  return (
+    <PageShell title="商店" className="store-page" showHead={false}>
+      <AuthGate key={session?.id}>
+        <StoreContent activeTab={activeTab} />
+      </AuthGate>
+    </PageShell>
+  );
+}
+
+function StoreContent({ activeTab }) {
+  const state = useResource("/api/store");
+  return (
+    <>
+      <PageNav className="store-nav">
+        <Tabs
+          items={storeTabs}
+          value={activeTab}
+          onChange={(value) => route("/store?tab=" + value)}
+          label="商店分类"
+        />
+        {state.data && (
+          <output className="store-balance studio-readout" aria-label="狗狗币余额">{num(state.data.balance)} 狗狗币</output>
+        )}
+      </PageNav>
+      <Storefront state={state} category={activeTab} />
+    </>
+  );
+}
+// Keep the same values in the comparison table and narrow-screen reading list.
+// The inactive representation is hidden from both display and accessibility tree.
+function RecordTable({ label, columns, rows, primaryColumn }) {
+  return (
+    <>
+      <div className="table-scroll">
+        <table aria-label={label}>
+          <thead><tr>{columns.map(column => <th scope="col" key={column}>{column}</th>)}</tr></thead>
+          <tbody>
+            {rows.map(row => <tr key={row.id}>{row.values.map((value, index) => <td key={columns[index]}>{value}</td>)}</tr>)}
+          </tbody>
+        </table>
+      </div>
+      <ul className="record-list" aria-label={label}>
+        {rows.map(row => (
+          <li key={row.id}>
+            <strong>{row.values[primaryColumn]}</strong>
+            <dl>
+              {columns.map((column, index) => index === primaryColumn ? null : (
+                <React.Fragment key={column}><dt>{column}</dt><dd>{row.values[index]}</dd></React.Fragment>
+              ))}
+            </dl>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function ProjectRecords() {
+  const state = useResource("/api/me/project-records");
+  const legacy = useResource("/api/me/legacy-slots");
+  const names = {
+    "example-app": "Example Standalone App",
+    "example-tool": "Example Native Workbench",
+  };
+  const projectName = (id) => projects.find((project) => project.id === id)?.name || names[id] || id;
+  const kinds = {
+    visit: "进入项目",
+    "game-record": "比赛记录",
+    "history-record": "历史记录",
+    "analysis-query": "查询记录",
+    "analysis-task": "分析任务",
+    operation: "操作记录",
+  };
+  return (
+    <section className="panel account-records account-surface">
+      <Status {...state} />
+      {Boolean(state.data?.length) && (
+        <RecordTable label="使用记录" columns={["时间", "项目", "记录", "类型"]} primaryColumn={1}
+          rows={state.data.map(r => ({
+            id:r.id, values:[date(r.created_at), projectName(r.service),
+              r.kind === "visit" && r.title === "进入 " + r.service ? "进入 " + projectName(r.service) : r.title || "历史记录",
+              kinds[r.kind] || "项目记录"]
+          }))} />
+      )}
+      {!state.loading && !state.error && !state.data?.length && (
+        <Empty>还没有使用记录。进入项目后会自动记录。</Empty>
+      )}
+      {Boolean(legacy.data?.length) && (
+        <div className="legacy-records">
+          <h3 className="section-card-title">旧站服务记录</h3>
+          <p className="muted">迁移保留的原账号起止日期，仅本人可见。</p>
+          {legacy.data.map((item) => (
+            <div className="service-row" key={item.id}>
+              <span>{date(item.starts_at)} — {date(item.expires_at)}</span>
+              <small>{new Date(item.expires_at) > new Date() ? "有效期内" : "已到期"}</small>
+            </div>
+          ))}
+        </div>
+      )}
+      <Status {...legacy} />
+    </section>
+  );
+}
+function Wallet() {
+  const state = useResource("/api/wallet");
+  return (
+    <section className="panel wallet-page account-surface">
+      <Status {...state} />
+      {state.data && (
+        <div className="wallet-layout">
+          <div className="wallet-summary">
+            <h3 className="wallet-label">当前余额</h3>
+            <div className="balance">
+              {num(state.data.balance)}
+              <small>站内积分</small>
+            </div>
+            <p className="muted">
+              用于站内互动。原账号余额与历史流水经过迁移对账。
+            </p>
+          </div>
+          <div className="wallet-ledger">
+            <h3 className="section-card-title">账本记录</h3>
+            {Boolean(state.data.transactions?.length) && (
+              <RecordTable label="账本记录" columns={["日期", "事项", "变动", "余额"]} primaryColumn={1}
+                rows={state.data.transactions.map(t => ({
+                  id:t.id, values:[date(t.created_at), ledgerNames[t.transaction_type] || "历史记录 · " + t.transaction_type,
+                    (t.amount > 0 ? "+" : "") + num(t.amount), num(t.balance_after)]
+                }))} />
+            )}
+            {!state.data.transactions?.length && <Empty>暂无账本记录。</Empty>}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+function Storefront({ state, category }) {
+  const products = Object.entries(state.data?.products || {}).filter(
+    ([, product]) => (product.category || "gifts") === category,
+  );
+  return (
+    <section className="panel storefront studio-surface">
+      <Status {...state} />
+      <div className="store-products">
+        {products.map(([id, product]) => (
+          <article className="store-product studio-card" key={id}>
+            <div>
+              <h3>{product.name}</h3>
+              <p className="store-price"><strong>{num(product.coin_cost)}</strong> 狗狗币</p>
+              <small>双方亲密值 +{product.affection_value}</small>
+            </div>
+            <a
+              className="studio-button studio-button--neutral store-product-action"
+              href="/messages?tab=friends"
+              onClick={(event) => {
+                event.preventDefault();
+                route("/messages?tab=friends");
+              }}
+            >
+              选择好友
+            </a>
+          </article>
+        ))}
+      </div>
+      {!state.loading && !products.length && (
+        <Empty>
+          {category === "souvenirs" ? "纪念品暂未上架。" : "亲密礼物暂未上架。"}
+        </Empty>
+      )}
+    </section>
+  );
+}
+function Saved() {
+  const [version, setVersion] = useState(0);
+  const postsState = useResource("/api/me/saves", version);
+  const posts = postsState.data || [];
+  const refresh = () => setVersion((value) => value + 1);
+  return (
+    <section className="account-surface account-saves">
+      <Status {...postsState} />
+      {Boolean(posts.length) && <Masonry>
+        {posts.map((post) => (
+          <PostCard key={post.id} post={post} onChange={refresh} />
+        ))}
+      </Masonry>}
+      {!postsState.loading && !postsState.error && !posts.length && <Empty>还没有收藏的社区动态。</Empty>}
+    </section>
+  );
+}
+
+function Relations() {
+  const { session, notify } = useApp(),
+    [v, setV] = useState(0),
+    [busy, setBusy] = useState(false),
+    state = useResource("/api/relationships", v);
+  async function act(path, method, body) {
+    setBusy(true);
+    try {
+      await api(path, { method, body });
+      setV((v) => v + 1);
+      notify("关系状态已更新");
+    } catch (e) {
+      notify(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="panel account-relations account-surface">
+      <p className="account-intro">
+        双方互相关注且亲密值达到 100 后可以申请，由对方决定是否接受。
+      </p>
+      <Status {...state} />
+      {state.data?.accepted?.map((p) => (
+        <div className="service-row" key={p.id}>
+          <a className="person-row" href={"/people/" + p.user_id}>
+            <Avatar user={p} size="md" />
+            <span>
+              <strong>{p.username}</strong>
+              <small>
+                {p.relationship_type === "lover" ? "恋人" : "挚友"} ·{" "}
+                {date(p.created_at)}
+              </small>
+            </span>
+          </a>
+          <Button
+            secondary
+            disabled={busy}
+            onClick={() => {
+              if (confirm("确认解除这段关系？"))
+                act("/api/relationships/" + p.id, "DELETE");
+            }}
+          >
+            解除关系
+          </Button>
+        </div>
+      ))}
+      {!state.loading && !state.data?.accepted?.length && (
+        <Empty>尚未建立亲密关系。</Empty>
+      )}
+      {state.data?.requests?.map((r) => (
+        <div className="service-row" key={r.id}>
+          <span>
+            {r.requester_username} → {r.recipient_username} ·{" "}
+            {r.relationship_type === "lover" ? "恋人" : "挚友"}
+          </span>
+          {r.recipient_user_id === session.id ? (
+            <div className="actions">
+              <Button
+                disabled={busy}
+                onClick={() =>
+                  act(
+                    "/api/relationships/requests/" + r.id + "/respond",
+                    "POST",
+                    { accept: true },
+                  )
+                }
+              >
+                接受
+              </Button>
+              <Button
+                secondary
+                disabled={busy}
+                onClick={() =>
+                  act(
+                    "/api/relationships/requests/" + r.id + "/respond",
+                    "POST",
+                    { accept: false },
+                  )
+                }
+              >
+                婉拒
+              </Button>
+            </div>
+          ) : (
+            <small>等待对方回应</small>
+          )}
+        </div>
+      ))}
+    </section>
+  );
+}
+function Settings() {
+  const { session, save, notify } = useApp(),
+    [version, setVersion] = useState(0),
+    [status, setStatus] = useState(null),
+    [busy, setBusy] = useState(false);
+  const state = useResource("/api/presence/preferences"),
+    devices = useResource("/api/me/sessions", version),
+    blocks = useResource("/api/me/blocks", version);
+  async function perform(fn) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await fn();
+      setVersion((v) => v + 1);
+    } catch (e) {
+      notify(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function logout() {
+    await api("/api/logout", { method: "POST", body: {} });
+    save(null);
+    route("/");
+  }
+  return (
+    <div className="account-settings-page account-surface">
+      <div className="account-settings-grid">
+        <section className="panel settings settings-profile">
+        <div className="person-row">
+          <Avatar user={session} size="lg" />
+          <h3 className="section-card-title">{session.username}</h3>
+        </div>
+        <form onSubmit={event=>{
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          perform(async ()=>{
+            const result = await api("/api/me/avatar",{method:"PUT",body:data});
+            save({...session,avatar:result.avatar});
+            notify("本社区头像已更新");
+          });
+        }}>
+          <label>本社区头像<input type="file" name="media" accept="image/png,image/jpeg,image/webp" required /></label>
+          <Button disabled={busy}>保存头像</Button>
+        </form>
+        <form
+          className="inline-field-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const body = Object.fromEntries(new FormData(e.currentTarget));
+            perform(async () => {
+              const r = await api("/api/me/profile", { method: "PUT", body });
+              save({ ...session, ...r.user });
+              notify("本社区昵称已更新");
+            });
+          }}
+        >
+          <label>
+            本社区昵称
+            <input
+              name="username"
+              defaultValue={session.username}
+              minLength="1"
+              maxLength="24"
+              required
+            />
+          </label>
+          <Button disabled={busy}>保存昵称</Button>
+        </form>
+        <details className="settings-disclosure">
+          <summary>在线状态（可选）</summary>
+        <form
+          className="inline-field-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            perform(async () => {
+              await api("/api/presence/preferences", {
+                method: "PUT",
+                body: { status: status || state.data?.status || "online" },
+              });
+              notify("在线状态已更新");
+            });
+          }}
+        >
+          <label>
+            向好友显示的状态
+            <select
+              value={status || state.data?.status || "online"}
+              onChange={(e) => setStatus(e.target.value)}
+            >
+              <option value="online">在线</option>
+              <option value="busy">忙碌</option>
+              <option value="hidden">隐身</option>
+            </select>
+          </label>
+          <Button disabled={busy}>保存状态</Button>
+        </form>
+        </details>
+      </section>
+        <section className="panel settings settings-security">
+        <h3 className="section-card-title">密码与设备</h3>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const form = e.currentTarget,
+              body = Object.fromEntries(new FormData(form));
+            perform(async () => {
+              await api("/api/me/password", { method: "PUT", body });
+              form.reset();
+              notify("密码已更新，其他设备已退出");
+            });
+          }}
+        >
+          <label>
+            当前密码
+            <input
+              name="current_password"
+              type="password"
+              autoComplete="current-password"
+              required
+            />
+          </label>
+          <label>
+            新密码
+            <input
+              name="new_password"
+              type="password"
+              minLength="8"
+              maxLength="72"
+              autoComplete="new-password"
+              required
+            />
+          </label>
+          <Button disabled={busy}>修改密码</Button>
+        </form>
+        <details className="settings-disclosure">
+          <summary>已登录设备</summary>
+        <Status {...devices} />
+        {devices.data?.map((d) => (
+          <div className="service-row" key={d.id}>
+            <span>
+              <strong>{d.current ? "当前设备" : "其他设备"}</strong>
+              <small className="device-name">{d.device}</small>
+              <small>登录于 {date(d.created_at)}</small>
+            </span>
+            {!d.current && (
+              <Button
+                secondary
+                disabled={busy}
+                onClick={() =>
+                  perform(async () => {
+                    await api("/api/me/sessions/" + d.id, { method: "DELETE" });
+                    notify("已结束设备会话");
+                  })
+                }
+              >
+                退出此设备
+              </Button>
+            )}
+          </div>
+        ))}
+        </details>
+        <Button secondary disabled={busy} onClick={() => perform(logout)}>
+          退出当前账号
+        </Button>
+      </section>
+        {Boolean(blocks.data?.length) && (
+        <section className="panel settings settings-blocks account-settings-advanced">
+        <details className="settings-disclosure">
+          <summary>屏蔽名单</summary>
+        {blocks.data?.map((p) => (
+          <div className="service-row" key={p.id}>
+            <span>{p.username}</span>
+            <Button
+              secondary
+              disabled={busy}
+              onClick={() =>
+                perform(async () => {
+                  await api("/api/users/" + p.id + "/block", {
+                    method: "DELETE",
+                  });
+                  notify("已解除屏蔽");
+                })
+              }
+            >
+              解除屏蔽
+            </Button>
+          </div>
+        ))}
+        </details>
+        </section>
+        )}
+      </div>
+    </div>
+  );
+}
+export function Person({ id }) {
+  const { session, requireUser, notify } = useApp(),
+    [v, setV] = useState(0),
+    [busy, setBusy] = useState(false);
+  const state = useResource("/api/users/" + id, v);
+  const p = state.error ? null : state.data;
+  const posts = useResource(p ? "/api/feed?user_id=" + id : null, v);
+  async function action(path, body = {}, method = "POST") {
+    requireUser(async () => {
+      if (busy) return;
+      setBusy(true);
+      try {
+        const r = await api(path, { method, body });
+        if (r.conversation_id)
+          route("/messages?tab=chat&id=" + r.conversation_id);
+        else {
+          setV((x) => x + 1);
+          notify("操作已完成");
+        }
+      } catch (e) {
+        notify(e.message);
+      } finally {
+        setBusy(false);
+      }
+    });
+  }
+  return (
+    <PageShell
+      title={p?.username || "个人主页"}
+      description={
+        p
+          ? "加入于 " + date(p.created_at) + (p.is_online ? " · 在线" : "")
+          : "查看成员公开资料与动态。"
+      }
+      className="person-page"
+    >
+      <Status {...state} />
+      {p && (
+        <PageSection className="person-profile">
+          <div className="person-header">
+            <Avatar user={p} size="xl" />
+            {String(session?.id) !== String(id) && (
+              <div className="actions">
+                <Button
+                  disabled={busy}
+                  onClick={() =>
+                    action(
+                      "/api/users/" + id + "/follow",
+                      {},
+                      p.is_following ? "DELETE" : "POST",
+                    )
+                  }
+                >
+                  {p.is_following ? "取消关注" : "关注"}
+                </Button>
+                {p.is_friend && (
+                  <>
+                    <Button
+                      secondary
+                      disabled={busy}
+                      onClick={() => action("/api/conversations/direct/" + id)}
+                    >
+                      私信
+                    </Button>
+                    <Button
+                      secondary
+                      disabled={busy}
+                      onClick={() => {
+                        if (confirm("赠送一朵玫瑰，使用 5 狗狗币，亲密值增加 5？"))
+                          action("/api/users/" + id + "/gift", {
+                            product: "rose",
+                            confirmed_cost: 5,
+                          });
+                      }}
+                    >
+                      赠送玫瑰 · 5 币
+                    </Button>
+                    <Button
+                      secondary
+                      disabled={busy || p.affection < 100}
+                      onClick={() =>
+                        action("/api/relationships/" + id + "/request", {
+                          relationship_type: "brother",
+                        })
+                      }
+                    >
+                      申请挚友
+                    </Button>
+                    <Button
+                      secondary
+                      disabled={busy || p.affection < 100}
+                      onClick={() =>
+                        action("/api/relationships/" + id + "/request", {
+                          relationship_type: "lover",
+                        })
+                      }
+                    >
+                      申请恋人
+                    </Button>
+                  </>
+                )}
+                <Button
+                  secondary
+                  disabled={busy}
+                  onClick={() => {
+                    if (confirm("屏蔽后将隐藏双方内容，并阻止私信。继续？"))
+                      action("/api/users/" + id + "/block");
+                  }}
+                >
+                  屏蔽
+                </Button>
+              </div>
+            )}
+          </div>
+          {String(session?.id) !== String(id) && (
+            <p className="muted">
+              {p.is_friend
+                ? "已互相关注 · 亲密值 " + p.affection
+                : "互相关注后可私信、送礼与申请关系。"}
+            </p>
+          )}
+        </PageSection>
+      )}
+      {p && <PageSection title="动态" className="person-posts">
+        <Status {...posts} />
+        <Masonry>
+          {posts.data?.map((post) => (
+            <PostCard key={post.id} post={post} onChange={() => setV((x) => x + 1)} />
+          ))}
+        </Masonry>
+        {!posts.loading && !posts.error && !posts.data?.length && <Empty>还没有公开动态。</Empty>}
+      </PageSection>}
+    </PageShell>
+  );
+}

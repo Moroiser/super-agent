@@ -1,0 +1,10 @@
+[Unit]
+Description=Verify the newest Super Agent daily backup can be read
+After=super-agent-backup-daily.service
+
+[Service]
+EnvironmentFile=-/etc/super-agent/instance.env
+Type=oneshot
+ExecStart=/usr/bin/python3 @@CURRENT@@/ops/verify-backup.py --kind daily
+Nice=10
+UMask=0077

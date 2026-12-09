@@ -1,0 +1,93 @@
+/* Shared shell for upstream/native applications. The upstream UI owns the
+   viewport; Super Agent keeps only its own transient controls. The active
+   linen theme renders those controls flat and opaque; no styles enter the iframe. */
+.immersive-reveal-zone {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: var(--layer-reveal);
+  height: 8px;
+  background: transparent;
+}
+
+.app-body.immersive-open {
+  --immersive-show-duration: 360ms;
+  --immersive-hide-duration: 260ms;
+  --immersive-show-ease: cubic-bezier(0.34, 1.28, 0.64, 1);
+  --immersive-hide-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.app-body.immersive-open > .portal-header,
+.app-body.immersive-open .admin-nav-network {
+  transform-origin: top center;
+  transition:
+    transform var(--immersive-show-duration) var(--immersive-show-ease),
+    opacity 200ms ease-out;
+  will-change: transform, opacity;
+}
+
+.app-body.immersive-open.immersive-controls-hidden > .portal-header {
+  transform: translateY(calc(-100% - 10px));
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: var(--immersive-hide-duration), 160ms;
+  transition-timing-function: var(--immersive-hide-ease), ease-out;
+}
+
+.app-body.immersive-open.immersive-controls-hidden .admin-nav-network {
+  transform: translateY(calc(-1 * (var(--header-height) + var(--page-toolbar-height) + 18px)));
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: var(--immersive-hide-duration), 160ms;
+  transition-timing-function: var(--immersive-hide-ease), ease-out;
+}
+
+/* Native workbenches share one floating chrome treatment. */
+.app-body.native-open > .site-footer {
+  display: none;
+}
+
+.app-body.native-open .workbench {
+  z-index: var(--layer-embedded);
+}
+
+/* Only default dark ink flips on dark embedded surfaces. Accent/selected
+   colours remain owned by the normal design tokens. */
+.app-body.immersive-tone-dark .portal-brand,
+.app-body.immersive-tone-dark .portal-nav > a:not(.selected),
+.app-body.immersive-tone-dark .portal-nav > .vertical-menu:not(.selected) > .floating-popover-trigger,
+.app-body.immersive-tone-dark .portal-actions > .icon,
+.app-body.immersive-tone-dark .portal-actions .account-trigger,
+.app-body.immersive-tone-dark .admin-nav-network .tabs button:not(.selected),
+body.immersive-tone-dark .floating-popover-panel,
+body.immersive-tone-dark .floating-popover-panel :is(a, button):not(.selected) {
+  color: #fff;
+}
+
+.app-body.immersive-tone-dark .glass-island,
+body.immersive-tone-dark .floating-popover-panel {
+  --glass-local-surface: var(--glass-dark);
+  --glass-local-line: var(--glass-dark-line);
+  --glass-local-edge: var(--glass-dark-edge);
+}
+
+/* Legacy class names remain for compatibility. The active linen theme sets
+   --glass-blur to 0px, so the native-app shell stays flat rather than restoring
+   the retired Gaussian Glass treatment. */
+.app-body.immersive-open .glass-island {
+  --glass-local-surface: var(--glass-immersive-surface);
+}
+
+.app-body.immersive-open.immersive-tone-dark .glass-island {
+  --glass-local-surface: var(--glass-immersive-dark);
+  --glass-local-line: var(--glass-dark-line);
+  --glass-local-edge: var(--glass-dark-edge);
+}
+
+/* Keep inner controls optically flat. The outer island/popover is the glass;
+   nested controls only add a lightweight hover/selected overlay. */
+.app-body.immersive-open .glass-island :is(button, a, .floating-popover-trigger),
+body > .floating-popover-panel :is(button, a, .floating-popover-trigger) {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}

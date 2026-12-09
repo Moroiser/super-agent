@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" shape-rendering="crispEdges">
+<title>SA · Super Agent</title>
+  <path fill="#080908" d="M3 3h58v58H3z"/>
+  <path fill="#73736c" d="M6 6h52v2H8v50H6z"/>
+  <path fill="#222922" d="M9 9h46v46H9z"/>
+  <path fill="#5c3e29" d="M9 24h46v31H9z"/>
+  <path fill="#795237" d="M9 28h46v5H9z"/>
+  <path fill="#936444" d="M9 34h46v3H9z"/>
+  <path fill="#4c3021" d="M9 46h46v9H9z"/>
+  <path fill="#347a35" d="M9 12h46v16H9z"/>
+  <path fill="#84c653" d="M9 9h46v8H9z"/>
+<path fill="#141c14" d="M11 18h42v31H11z"/>
+<rect x="15" y="23" width="3" height="3" fill="#e7eee1"/>
+<rect x="18" y="23" width="3" height="3" fill="#e7eee1"/>
+<rect x="21" y="23" width="3" height="3" fill="#e7eee1"/>
+<rect x="24" y="23" width="3" height="3" fill="#e7eee1"/>
+<rect x="27" y="23" width="3" height="3" fill="#e7eee1"/>
+<rect x="15" y="26" width="3" height="3" fill="#e7eee1"/>
+<rect x="15" y="29" width="3" height="3" fill="#e7eee1"/>
+<rect x="15" y="32" width="3" height="3" fill="#e7eee1"/>
+<rect x="18" y="32" width="3" height="3" fill="#e7eee1"/>
+<rect x="21" y="32" width="3" height="3" fill="#e7eee1"/>
+<rect x="24" y="32" width="3" height="3" fill="#e7eee1"/>
+<rect x="27" y="32" width="3" height="3" fill="#e7eee1"/>
+<rect x="27" y="35" width="3" height="3" fill="#e7eee1"/>
+<rect x="27" y="38" width="3" height="3" fill="#e7eee1"/>
+<rect x="15" y="41" width="3" height="3" fill="#e7eee1"/>
+<rect x="18" y="41" width="3" height="3" fill="#e7eee1"/>
+<rect x="21" y="41" width="3" height="3" fill="#e7eee1"/>
+<rect x="24" y="41" width="3" height="3" fill="#e7eee1"/>
+<rect x="27" y="41" width="3" height="3" fill="#e7eee1"/>
+<rect x="36" y="23" width="3" height="3" fill="#e7eee1"/>
+<rect x="39" y="23" width="3" height="3" fill="#e7eee1"/>
+<rect x="42" y="23" width="3" height="3" fill="#e7eee1"/>
+<rect x="33" y="26" width="3" height="3" fill="#e7eee1"/>
+<rect x="45" y="26" width="3" height="3" fill="#e7eee1"/>
+<rect x="33" y="29" width="3" height="3" fill="#e7eee1"/>
+<rect x="45" y="29" width="3" height="3" fill="#e7eee1"/>
+<rect x="33" y="32" width="3" height="3" fill="#e7eee1"/>
+<rect x="36" y="32" width="3" height="3" fill="#e7eee1"/>
+<rect x="39" y="32" width="3" height="3" fill="#e7eee1"/>
+<rect x="42" y="32" width="3" height="3" fill="#e7eee1"/>
+<rect x="45" y="32" width="3" height="3" fill="#e7eee1"/>
+<rect x="33" y="35" width="3" height="3" fill="#e7eee1"/>
+<rect x="45" y="35" width="3" height="3" fill="#e7eee1"/>
+<rect x="33" y="38" width="3" height="3" fill="#e7eee1"/>
+<rect x="45" y="38" width="3" height="3" fill="#e7eee1"/>
+<rect x="33" y="41" width="3" height="3" fill="#e7eee1"/>
+<rect x="45" y="41" width="3" height="3" fill="#e7eee1"/>
+<path fill="#080908" d="M9 54h46v2H9z"/>
+</svg>

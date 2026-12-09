@@ -1,0 +1,35 @@
+[Unit]
+Description=Super Agent rebuilt community and research gateway
+After=network.target
+
+[Service]
+EnvironmentFile=-/etc/super-agent/instance.env
+User=@@SERVICE_USER@@
+Group=@@SERVICE_GROUP@@
+WorkingDirectory=@@CURRENT@@/server
+Environment=NODE_ENV=production
+Environment=PORT=3010
+Environment=SUPER_AGENT_DATA_DIR=@@STATE_ROOT@@/core
+EnvironmentFile=-@@STATE_ROOT@@/core/ai.env
+# Legacy production compatibility; new installs should use ai.env.
+EnvironmentFile=-@@STATE_ROOT@@/core/minimax.env
+ExecStart=@@NODE_BIN@@ src/server.js
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=@@STATE_ROOT@@/core
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+UMask=0077
+MemoryHigh=400M
+MemoryMax=650M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

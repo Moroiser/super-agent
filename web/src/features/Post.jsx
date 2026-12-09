@@ -1,0 +1,621 @@
+import React, { useEffect, useRef, useState } from "react";
+import {
+  Bookmark,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Heart,
+  Link2,
+  MessageCircle,
+  Play,
+  Send,
+  Share2,
+  Trash2,
+} from "lucide-react";
+import { api, date, mediaUrl, route } from "../lib/api";
+import { useApp, useResource } from "../lib/state";
+import {
+  Avatar,
+  Button,
+  Empty,
+  MediaBadge,
+  Modal,
+  Status,
+} from "../components/ui";
+import { ContentCard, ContentCardMeta, ContentCardTitle } from "../components/ContentCard.jsx";
+import { site } from "../config/site";
+import { swipeDirection } from "../lib/gallery-swipe.js";
+
+function emitPost(post) {
+  window.dispatchEvent(
+    new CustomEvent("super-agent-post-changed", {
+      detail: { id: post.id, post },
+    }),
+  );
+}
+function cardCopyWithoutKeywords(value) {
+  return String(value || "")
+    .trim()
+    .replace(/(?:^|\s)(?:#[^\s#]+(?:\s+|$))+$/u, "")
+    .trim();
+}
+function Share({ post }) {
+  const [open, setOpen] = useState(false);
+  const { notify } = useApp();
+  const url = `${location.origin}/post/${post.id}`;
+
+  return (
+    <>
+      <button
+        className="share-action"
+        aria-label="分享动态"
+        onClick={() => setOpen(true)}
+      >
+        <Share2 size={19} />
+        <span>分享</span>
+      </button>
+      {open && (
+        <Modal title="分享这条动态" onClose={() => setOpen(false)}>
+          <div className="share-preview">
+            <Link2 size={24} />
+            <div>
+              <strong>{post.title || "一条来自 " + site.brand + " 的分享"}</strong>
+              <p>{post.username} · 公开动态</p>
+            </div>
+          </div>
+          <label>
+            动态链接
+            <input
+              aria-label="动态链接"
+              readOnly
+              value={url}
+              onFocus={(event) => event.target.select()}
+            />
+          </label>
+          <div className="share-choices">
+            <Button
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(url);
+                  notify("链接已复制，可以分享给朋友");
+                  setOpen(false);
+                } catch {
+                  notify("请选中上方链接复制");
+                }
+              }}
+            >
+              <Copy size={17} />
+              复制链接
+            </Button>
+            {typeof navigator.share === "function" && (
+              <Button
+                secondary
+                onClick={() =>
+                  navigator
+                    .share({ title: post.title || site.brand + " 动态", url })
+                    .catch(() => {})
+                }
+              >
+                <Share2 size={17} />
+                更多分享方式
+              </Button>
+            )}
+          </div>
+        </Modal>
+      )}
+    </>
+  );
+}
+
+function Actions({ post, onChange, detail = false }) {
+  const { requireUser, notify } = useApp();
+  const [busy, setBusy] = useState(false);
+
+  async function toggle(kind, key) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await api(`/api/posts/${post.id}/${kind}`, {
+        method: post[key] ? "DELETE" : "POST",
+      });
+      const next = {
+        ...post,
+        [key]: !post[key],
+        likes:
+          kind === "like"
+            ? Number(post.likes) + (post[key] ? -1 : 1)
+            : post.likes,
+      };
+      onChange(next);
+      emitPost(next);
+    } catch (requestError) {
+      notify(requestError.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className={`post-actions${detail ? " detail-actions" : ""}`}>
+      <button
+        aria-label={post.isLiked ? "取消点赞" : "点赞"}
+        aria-pressed={!!post.isLiked}
+        className={post.isLiked ? "active" : ""}
+        disabled={busy}
+        onClick={() => requireUser(() => toggle("like", "isLiked"))}
+      >
+        <Heart className="action-glyph" size={19} />
+        <span>{post.likes || 0}</span>
+      </button>
+      {detail && (
+        <button
+          aria-label="收藏"
+          aria-pressed={!!post.isSaved}
+          className={post.isSaved ? "active" : ""}
+          disabled={busy}
+          onClick={() => requireUser(() => toggle("save", "isSaved"))}
+        >
+          <Bookmark className="action-glyph" size={19} />
+          <span>收藏</span>
+        </button>
+      )}
+      <button
+        aria-label="查看评论"
+        onClick={() =>
+          detail
+            ? document.getElementById("post-comment-input")?.focus()
+            : route(`/post/${post.id}`)
+        }
+      >
+        <MessageCircle size={19} />
+        <span>{post.comments_count || 0}</span>
+      </button>
+      <Share post={post} />
+    </div>
+  );
+}
+
+function DeferredVideo({ source, poster, title, onRatio }) {
+  const ref = useRef(null);
+  const [near, setNear] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const isReady = ready && !failed;
+
+  useEffect(() => {
+    const node = ref.current;
+    const observer = new IntersectionObserver(
+      ([entry]) => entry.isIntersecting && setNear(true),
+      { rootMargin: "240px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <span ref={ref} className={`feed-media-inner feed-video-inner${isReady ? " is-ready" : ""}`}>
+      {!isReady && (
+        <span className="feed-video-placeholder" aria-hidden="true">
+          {poster && <img className="feed-video-poster" src={poster} alt="" loading="lazy" />}
+          <Play size={28} strokeWidth={1.5} />
+          <span>{failed ? "视频暂不可预览" : "点击查看视频"}</span>
+        </span>
+      )}
+      {near && !failed && (
+        <video
+          muted
+          playsInline
+          preload="metadata"
+          src={source}
+          aria-label={title}
+          onLoadedMetadata={(event) => {
+            const { videoWidth, videoHeight } = event.currentTarget;
+            if (videoWidth > 0 && videoHeight > 0) onRatio?.(videoWidth / videoHeight);
+          }}
+          onLoadedData={() => setReady(true)}
+          onError={() => setFailed(true)}
+        />
+      )}
+    </span>
+  );
+}
+
+function FeedImage({ post, priority, onRatio }) {
+  const [ready, setReady] = useState(false);
+  const source = post.thumbnails?.[0] || post.images[0];
+  return (
+    <span className={`feed-media-inner${ready ? " is-ready" : ""}`}>
+      <img
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : "auto"}
+        decoding="async"
+        src={mediaUrl(source)}
+        alt={post.title || "动态配图"}
+        width={post.media_width || 640}
+        height={post.media_height || 640}
+        onLoad={(event) => {
+          const { naturalWidth, naturalHeight } = event.currentTarget;
+          if (naturalWidth > 0 && naturalHeight > 0) onRatio?.(naturalWidth / naturalHeight);
+          setReady(true);
+        }}
+      />
+    </span>
+  );
+}
+
+export function PostCard({ post, onChange, priority = false }) {
+  const { requireUser, notify } = useApp();
+  const [busy, setBusy] = useState(false);
+  const storedRatio =
+    Number(post.media_width) > 0 && Number(post.media_height) > 0
+      ? Number(post.media_width) / Number(post.media_height)
+      : null;
+  const [naturalRatio, setNaturalRatio] = useState(null);
+  const ratio = storedRatio || naturalRatio || 1;
+  const hasMedia = post.images?.length || post.video;
+  const cardContent = cardCopyWithoutKeywords(post.content);
+  const cardTitle =
+    cardCopyWithoutKeywords(post.title) ||
+    cardContent.slice(0, 70) ||
+    "分享了一条动态";
+
+  async function toggleLike() {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await api(`/api/posts/${post.id}/like`, {
+        method: post.isLiked ? "DELETE" : "POST",
+      });
+      const next = {
+        ...post,
+        isLiked: !post.isLiked,
+        likes: Number(post.likes) + (post.isLiked ? -1 : 1),
+      };
+      onChange(next);
+      emitPost(next);
+    } catch (requestError) {
+      notify(requestError.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <ContentCard>
+      {hasMedia ? (
+        <button
+          className="post-media"
+          style={{ aspectRatio: ratio }}
+          onClick={() => route(`/post/${post.id}`)}
+          aria-label={`查看动态：${cardTitle}`}
+        >
+          {post.video ? (
+            <DeferredVideo
+              source={mediaUrl(post.video)}
+              poster={post.thumbnails?.[0] ? mediaUrl(post.thumbnails[0]) : null}
+              title={cardTitle}
+              onRatio={storedRatio ? undefined : setNaturalRatio}
+            />
+          ) : (
+            <FeedImage
+              post={post}
+              priority={priority}
+              onRatio={storedRatio ? undefined : setNaturalRatio}
+            />
+          )}
+          {/* 视频与多图共用同一个右上角徽标：图标接近正圆，数量变长后向左延展。 */}
+          {post.video ? (
+            <MediaBadge icon={Play} label="视频" />
+          ) : post.images?.length > 1 ? (
+            <MediaBadge label={`${post.images.length} 张图片`}>
+              {post.images.length}
+            </MediaBadge>
+          ) : null}
+        </button>
+      ) : (
+        <button
+          className="text-cover"
+          onClick={() => route(`/post/${post.id}`)}
+        >
+          {cardContent || cardTitle}
+        </button>
+      )}
+      <ContentCardTitle onClick={() => route(`/post/${post.id}`)}>
+        {cardTitle}
+      </ContentCardTitle>
+      <ContentCardMeta
+        identity={(
+          <button className="author" onClick={() => route(`/people/${post.user_id}`)}>
+            <Avatar user={post} size="xs" />
+            <span>{post.username}</span>
+          </button>
+        )}
+        actions={(
+          <button
+            className={post.isLiked ? "card-like active" : "card-like"}
+            aria-label={post.isLiked ? "取消点赞" : "点赞"}
+            aria-pressed={!!post.isLiked}
+            disabled={busy}
+            onClick={() => requireUser(toggleLike)}
+          >
+            <Heart className="action-glyph" size={16} />
+            <span>{post.likes || 0}</span>
+          </button>
+        )}
+      />
+    </ContentCard>
+  );
+}
+
+export function PostDetail({ id, onClose }) {
+  const { session, requireUser, notify } = useApp();
+  const [version, setVersion] = useState(0);
+  const [slide, setSlide] = useState(0);
+  const [remove, setRemove] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
+  const [sending, setSending] = useState(false);
+  const state = useResource(`/api/posts/${id}`, version);
+  const comments = useResource(`/api/posts/${id}/comments`, version);
+  const post = state.data;
+  const touchStart = useRef(null);
+  const imageCount = post?.images?.length || 0;
+  function moveSlide(direction) {
+    setSlide((current) => Math.max(0, Math.min(imageCount - 1, current + direction)));
+  }
+  function startSwipe(event) {
+    if (event.touches.length !== 1) {
+      touchStart.current = null;
+      return;
+    }
+    const finger = event.touches[0];
+    touchStart.current = { x:finger.clientX, y:finger.clientY, at:Date.now() };
+  }
+  function endSwipe(event) {
+    const initial = touchStart.current;
+    touchStart.current = null;
+    if (imageCount < 2 || !initial || !event.changedTouches.length) return;
+    const finger = event.changedTouches[0];
+    const direction = swipeDirection(initial, { x:finger.clientX, y:finger.clientY, at:Date.now() });
+    if (direction) moveSlide(direction);
+  }
+  function handleGalleryKeyDown(event) {
+    if (imageCount < 2 || !["ArrowLeft","ArrowRight"].includes(event.key)) return;
+    event.preventDefault();
+    moveSlide(event.key === "ArrowLeft" ? -1 : 1);
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    requireUser(async () => {
+      if (sending) return;
+      setSending(true);
+      try {
+        await api(`/api/posts/${id}/comments`, {
+          method: "POST",
+          body: { content: new FormData(form).get("content") },
+        });
+        form.reset();
+        if (post)
+          emitPost({
+            ...post,
+            comments_count: Number(post.comments_count) + 1,
+          });
+        setVersion((current) => current + 1);
+      } catch (requestError) {
+        notify(requestError.message);
+      } finally {
+        setSending(false);
+      }
+    });
+  }
+
+  const close = onClose || (() => route("/"));
+  return (
+    <Modal
+      title="动态详情"
+      className="post-view"
+      closeLabel="返回浏览"
+      compactHeader
+      onClose={close}
+    >
+      {!post ? (
+        <div className="post-view-loading">
+          <Status {...state} />
+        </div>
+      ) : (
+        <div
+          className={`post-view-grid${
+            !post.video && !post.images?.length ? " text-only" : ""
+          }`}
+        >
+          <section
+            className={`post-gallery${!post.video && !post.images?.length ? " text-gallery" : ""}`}
+            aria-label="动态媒体"
+            tabIndex={post.images?.length > 1 ? 0 : undefined}
+            onTouchStart={startSwipe}
+            onTouchEnd={endSwipe}
+            onKeyDown={handleGalleryKeyDown}
+          >
+            {post.video ? (
+              <video
+                controls
+                playsInline
+                preload="metadata"
+                poster={post.thumbnails?.[0] ? mediaUrl(post.thumbnails[0]) : undefined}
+                src={mediaUrl(post.video)}
+              />
+            ) : post.images?.length ? (
+              <button type="button" className="post-gallery-expand"
+                aria-label="放大查看图片" onClick={() => setZoomed(true)}>
+                <img
+                  src={mediaUrl(post.images[slide])}
+                  alt={`配图 ${slide + 1}`}
+                />
+              </button>
+            ) : (
+              <div>
+                <span>随笔</span>
+                <h2>{post.title || "此刻所想"}</h2>
+                <p>{post.content}</p>
+              </div>
+            )}
+            {post.images?.length > 1 && (
+              <div className="gallery-controls">
+                <button
+                  aria-label="上一张"
+                  disabled={slide === 0}
+                  onClick={() => setSlide((current) => current - 1)}
+                >
+                  <ChevronLeft />
+                </button>
+                <span>
+                  {slide + 1} / {post.images.length}
+                </span>
+                <button
+                  aria-label="下一张"
+                  disabled={slide === post.images.length - 1}
+                  onClick={() => setSlide((current) => current + 1)}
+                >
+                  <ChevronRight />
+                </button>
+              </div>
+            )}
+          </section>
+          <section className="post-conversation">
+            <header className="detail-author">
+              <button
+                className="author"
+                onClick={() => route(`/people/${post.user_id}`)}
+              >
+                <Avatar user={post} size="md" />
+                <span>
+                  <strong>{post.username}</strong>
+                  <small>{date(post.created_at)}</small>
+                </span>
+              </button>
+              {session?.id != null && post.user_id != null &&
+                String(session.id) === String(post.user_id) && (
+                  <button
+                    type="button"
+                    className="post-delete-action"
+                    aria-label="删除自己的动态"
+                    title="删除动态"
+                    onClick={() => setRemove(true)}
+                  >
+                    <Trash2 size={17} />
+                    <span>删除</span>
+                  </button>
+                )}
+            </header>
+            <div className="post-discussion-scroll">
+              <h1>{post.title}</h1>
+              <p className="detail-copy">{post.content}</p>
+              {!!post.tags?.length && (
+                <div className="detail-tags">
+                  {post.tags.map((tag) => {
+                    const label = typeof tag === "string" ? tag : tag.label;
+                    return (
+                      <button
+                        key={label}
+                        onClick={() =>
+                          route(`/?q=${encodeURIComponent(label)}`)
+                        }
+                      >
+                        #{label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              <div className="comments-heading">
+                {comments.loading || comments.error ? "评论" : String(comments.data?.length || 0) + " 条评论"}
+              </div>
+              <Status {...comments} />
+              {comments.data?.map((comment) => (
+                <div className="comment" key={comment.id}>
+                  <Avatar user={comment} size="md" />
+                  <div>
+                    <strong>{comment.username}</strong>
+                    <p>{comment.content}</p>
+                    <small>{date(comment.created_at)}</small>
+                  </div>
+                </div>
+              ))}
+              {!comments.loading && !comments.error && !comments.data?.length && (
+                <Empty>还没有评论，来聊聊你的看法。</Empty>
+              )}
+            </div>
+            <footer className="conversation-footer">
+              <Actions
+                detail
+                post={post}
+                onChange={() => setVersion((current) => current + 1)}
+              />
+              <form onSubmit={submit}>
+                <input
+                  id="post-comment-input"
+                  aria-label="评论内容"
+                  name="content"
+                  required
+                  maxLength={1000}
+                  placeholder="说点什么…"
+                />
+                <button
+                  className="comment-send"
+                  aria-label="发表评论"
+                  disabled={sending}
+                >
+                  <Send size={20} />
+                </button>
+              </form>
+            </footer>
+          </section>
+        </div>
+      )}
+      {zoomed && !!post?.images?.length && (
+        <Modal title="查看原图" className="post-photo-viewer"
+          closeLabel="关闭图片预览" compactHeader onClose={() => setZoomed(false)}>
+          <div className="post-photo-swipe" tabIndex={0} role="group"
+            aria-label="原图预览，左右滑动或使用方向键切换"
+            onTouchStart={startSwipe} onTouchEnd={endSwipe}
+            onKeyDown={handleGalleryKeyDown}>
+            <img src={mediaUrl(post.images[slide])} alt={"配图 " + (slide + 1) + "，原图预览"} />
+            {imageCount > 1 && (
+              <div className="post-photo-viewer-controls" aria-label="原图翻页">
+                <button type="button" aria-label="上一张" disabled={slide === 0}
+                  onClick={() => moveSlide(-1)}><ChevronLeft size={20} /></button>
+                <span>{slide + 1} / {imageCount}</span>
+                <button type="button" aria-label="下一张" disabled={slide === imageCount - 1}
+                  onClick={() => moveSlide(1)}><ChevronRight size={20} /></button>
+              </div>
+            )}
+          </div>
+        </Modal>
+      )}
+      {remove && (
+        <Modal title="删除这条动态？" onClose={() => setRemove(false)}>
+          <p>动态和评论将被删除。这个操作无法撤销。</p>
+          <Button
+            onClick={async () => {
+              try {
+                await api(`/api/posts/${id}`, { method: "DELETE" });
+                notify("动态已删除");
+                window.dispatchEvent(
+                  new CustomEvent("super-agent-post-changed", {
+                    detail: { id: Number(id), deleted: true },
+                  }),
+                );
+                close();
+              } catch (requestError) {
+                notify(requestError.message);
+              }
+            }}
+          >
+            删除动态
+          </Button>
+        </Modal>
+      )}
+    </Modal>
+  );
+}

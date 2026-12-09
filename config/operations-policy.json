@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "backup": {
+    "daily": {
+      "retention_days": 7,
+      "max_copies": 7
+    },
+    "release": {
+      "max_copies": 3
+    },
+    "legacy": {
+      "retention_days": 7,
+      "max_copies": 7
+    }
+  },
+  "release": {
+    "max_installed": 3,
+    "min_build_mem_available_mib": 1536,
+    "min_build_disk_free_gib": 8
+  },
+  "native_settings": {
+    "daily_backup_schedule": {
+      "source": "systemd_unit",
+      "path": "ops/super-agent-backup-daily.timer"
+    },
+    "backup_verification_schedule": {
+      "source": "systemd_unit",
+      "path": "ops/super-agent-backup-verify.timer"
+    }
+  },
+  "maintenance": {
+    "dsa_update": {
+      "max_snapshots": 2
+    }
+  }
+}

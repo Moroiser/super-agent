@@ -1,0 +1,14 @@
+.git
+.github
+**/node_modules
+web/dist
+**/__pycache__
+**/*.pyc
+**/*.sqlite
+**/*.sqlite-*
+**/*.log
+.env
+.env.*
+!.env.example
+docs
+mcp-operator

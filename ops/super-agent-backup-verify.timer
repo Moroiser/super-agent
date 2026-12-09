@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily verification of the newest Super Agent daily backup
+
+[Timer]
+OnCalendar=*-*-* 04:10:00 Asia/Shanghai
+RandomizedDelaySec=10m
+Persistent=true
+Unit=super-agent-backup-verify.service
+
+[Install]
+WantedBy=timers.target

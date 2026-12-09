@@ -1,0 +1,27 @@
+{
+  "name": "@super-agent/web",
+  "version": "0.1.0-preview",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5178",
+    "build": "vite build",
+    "test": "node --test test/*.test.js",
+    "design:sources": "node scripts/check-design-sources.mjs"
+  },
+  "dependencies": {
+    "@radix-ui/react-toggle-group": "1.1.19",
+    "lucide-react": "^0.577.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.0.0",
+    "vite": "^7.1.0"
+  },
+  "license": "MIT",
+  "description": "Super Agent Core web portal (React 19 + Vite 7) with unified studio design tokens.",
+  "engines": {
+    "node": ">=22"
+  }
+}

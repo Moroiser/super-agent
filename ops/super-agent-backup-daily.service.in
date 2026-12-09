@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily consistent Super Agent backup
+
+[Service]
+EnvironmentFile=-/etc/super-agent/instance.env
+Type=oneshot
+ExecStart=/usr/bin/python3 @@CURRENT@@/ops/backup.py --kind daily
+Nice=10
+UMask=0077

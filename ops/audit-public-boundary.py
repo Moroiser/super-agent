@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Public Framework Boundary, Secret, Link & Living Constraints Auditor.
+
+Zero-dependency hygiene gate shipped with the public Super Agent repository.
+Verifies:
+  1. Zero embedded secret patterns (private keys, API keys, PATs);
+  2. Zero hardcoded local workstation paths (e.g. Windows user profile paths);
+  3. Zero broken relative Markdown links across all docs;
+  4. Zero unreviewed binary assets outside approved `docs/assets/preview-*.png`;
+  5. Healthy `aneca.living_constraints` governance (Tier 0 invariants, Agent
+     Evolution Proposal duty, `Verified` freshness, and ADR `## Review Triggers`).
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import pathlib
+import re
+import sys
+from typing import Any
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+SECRET_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    ("pem_private_key", re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----")),
+    ("aws_access_key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
+    ("github_pat", re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b")),
+    ("github_fine_pat", re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b")),
+    ("anthropic_key", re.compile(r"\bsk-ant-[A-Za-z0-9\-_]{20,}\b")),
+    ("openai_key", re.compile(r"\bsk-(?:proj-)?[A-Za-z0-9\-_]{24,}\b")),
+    ("google_api_key", re.compile(r"\bAIza[0-9A-Za-z\-_]{35}\b")),
+    ("slack_token", re.compile(r"\bxox[baprs]-[0-9A-Za-z\-]{10,}\b")),
+]
+
+LOCAL_PATH_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    ("windows_user_path", re.compile(r"[A-Za-z]:\\Users\\")),
+]
+
+MD_LINK_PATTERN = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+FENCED_CODE_PATTERN = re.compile(r"```[\s\S]*?```")
+ALLOWLIST = frozenset({"ops/audit-public-boundary.py"})
+
+
+def _is_binary(raw: bytes) -> bool:
+    return bool(raw) and b"\x00" in raw[:8192]
+
+
+def audit_repository(root: pathlib.Path, *, check_living_constraints: bool = True) -> dict[str, Any]:
+    root = root.resolve()
+    findings: list[dict[str, Any]] = []
+    binaries: list[dict[str, Any]] = []
+    text_files_scanned = 0
+
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = sorted(d for d in dirnames if d not in {".git", "node_modules", "dist"})
+        filenames.sort()
+        rel_dir = pathlib.Path(dirpath).relative_to(root)
+        if "__pycache__" in rel_dir.parts:
+            findings.append({
+                "category": "bytecode_artifact_present",
+                "file": rel_dir.as_posix(),
+                "line": 0,
+                "detail": "__pycache__ must not exist in repository",
+            })
+            dirnames[:] = []
+            continue
+        for fname in filenames:
+            fpath = pathlib.Path(dirpath) / fname
+            rel = fpath.relative_to(root).as_posix()
+            if " " in rel:
+                findings.append({"category": "space_in_path", "file": rel, "line": 0, "detail": "Paths must not contain spaces"})
+            if rel.endswith((".pyc", ".pyo")):
+                findings.append({"category": "bytecode_artifact_present", "file": rel, "line": 0, "detail": "Compiled Python bytecode not allowed"})
+                continue
+            raw = fpath.read_bytes()
+
+            if _is_binary(raw):
+                binaries.append({
+                    "file": rel,
+                    "size_bytes": len(raw),
+                    "sha256": hashlib.sha256(raw).hexdigest()[:16],
+                })
+                if not re.fullmatch(r"docs/assets/preview-[a-z0-9-]+\.png", rel):
+                    findings.append({
+                        "category": "unreviewed_binary_asset",
+                        "file": rel,
+                        "line": 0,
+                        "detail": f"Unreviewed binary file ({len(raw)} bytes)",
+                    })
+                continue
+
+            text_files_scanned += 1
+            if raw.startswith(b"\xef\xbb\xbf"):
+                findings.append({"category": "format:utf8_bom", "file": rel, "line": 0, "detail": "UTF-8 BOM not allowed"})
+            if b"\r\n" in raw:
+                findings.append({"category": "format:crlf", "file": rel, "line": 0, "detail": "CRLF line endings not allowed (use LF)"})
+            if raw and not raw.endswith(b"\n"):
+                findings.append({"category": "format:no_trailing_newline", "file": rel, "line": 0, "detail": "File must end with trailing LF"})
+            if rel.endswith(".json"):
+                try:
+                    json.loads(raw.decode("utf-8"))
+                except Exception as exc:
+                    findings.append({"category": "format:invalid_json", "file": rel, "line": 0, "detail": f"Invalid JSON: {exc}"})
+            if rel in ALLOWLIST:
+                continue
+            text = raw.decode("utf-8", errors="replace")
+
+            for lineno, line in enumerate(text.splitlines(), start=1):
+                for name, pat in SECRET_PATTERNS:
+                    if pat.search(line):
+                        findings.append({"category": f"secret:{name}", "file": rel, "line": lineno, "detail": f"Matched {name}"})
+                for name, pat in LOCAL_PATH_PATTERNS:
+                    if pat.search(line):
+                        findings.append({"category": f"local_path:{name}", "file": rel, "line": lineno, "detail": f"Matched {name}"})
+
+            if rel.endswith(".md"):
+                cleaned = FENCED_CODE_PATTERN.sub("", text)
+                for lineno, line in enumerate(cleaned.splitlines(), start=1):
+                    for match in MD_LINK_PATTERN.finditer(line):
+                        target = match.group(1).strip().split()[0]
+                        if not target or target.startswith(("#", "http://", "https://", "mailto:")):
+                            continue
+                        target_rel = target.split("#", 1)[0].split("?", 1)[0]
+                        if not target_rel:
+                            continue
+                        if not (fpath.parent / target_rel).resolve().exists():
+                            findings.append({
+                                "category": "broken_markdown_link",
+                                "file": rel,
+                                "line": lineno,
+                                "detail": f"Broken relative link: {target}",
+                            })
+
+    living_report: dict[str, Any] | None = None
+    if check_living_constraints:
+        aneca_dir = root / "modules" / "engineering-continuity"
+        if aneca_dir.is_dir():
+            prev_dont_write = sys.dont_write_bytecode
+            sys.dont_write_bytecode = True
+            sys.path.insert(0, str(aneca_dir))
+            try:
+                from aneca.living_constraints import audit_repository as audit_living  # type: ignore
+
+                living_report = audit_living(root)
+                if living_report.get("status") != "healthy":
+                    findings.append({
+                        "category": "living_constraints_review_needed",
+                        "file": "AGENTS.md",
+                        "line": 0,
+                        "detail": f"Living constraints status={living_report.get('status')}",
+                    })
+            finally:
+                if sys.path and sys.path[0] == str(aneca_dir):
+                    sys.path.pop(0)
+                sys.dont_write_bytecode = prev_dont_write
+
+    return {
+        "target": str(root),
+        "text_files_scanned": text_files_scanned,
+        "binary_files": binaries,
+        "living_constraints_status": living_report.get("status") if living_report else "skipped",
+        "blocking_findings_count": len(findings),
+        "blocking_findings": findings,
+        "passed": len(findings) == 0,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Audit public repository boundaries, links, secrets, and living constraints.")
+    parser.add_argument("--root", type=pathlib.Path, default=REPO_ROOT, help="Repository root to audit")
+    parser.add_argument("--skip-living-constraints", action="store_true", help="Skip ANECA living constraints freshness check")
+    args = parser.parse_args(argv)
+
+    report = audit_repository(args.root, check_living_constraints=not args.skip_living_constraints)
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+    return 0 if report["passed"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

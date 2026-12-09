@@ -1,0 +1,17 @@
+node_modules/
+dist/
+*.log
+*.sqlite
+*.sqlite-*
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+*.tar.gz
+.DS_Store
+# Instance-rendered deployment files (generated from ops/*.in).
+/ops/super-agent-*.service
+/ops/dsa-release-override.conf
+/ops/nginx.conf
+

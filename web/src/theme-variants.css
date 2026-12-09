@@ -1,0 +1,2069 @@
+/* Super Agent — single canonical modern minimalist light design system ("studio").
+ * Imported last across first-party shells and synchronized one-way into Server Console.
+ * index.html selects studio before JS executes; never injects styles into upstream iframes.
+ */
+/* Canonical studio scale & semantic atom tokens (shared one-way with first-party shells). */
+:root {
+  --text-xs:12px;
+  --text-sm:13px;
+  --text-body:14px;
+  --text-md:16px;
+  --text-lg:20px;
+  --text-xl:26px;
+  --ds-title-hero:clamp(30px,3.3vw,40px);
+  --ds-title-page:24px;
+  --ds-title-section:18px;
+  --ds-title-card:16px;
+  --ds-text-body:var(--text-body);
+  --ds-text-label:var(--text-sm);
+  --ds-text-caption:var(--text-xs);
+  --leading-body:1.6;
+  --leading-reading:1.75;
+  --ds-gap:16px;
+  --ds-panel-padding:16px;
+  --ds-section-gap:20px;
+  --ds-page-gutter:20px;
+  --ds-control-main:42px;
+  --ds-control-sub:38px;
+  --ds-control-tag:24px;
+  --control-topbar-size:var(--ds-control-main);
+  --control-page-size:var(--ds-control-sub);
+  --control-menu-size:var(--ds-control-sub);
+  --control-token-size:var(--ds-control-tag);
+  --page-toolbar-height:var(--ds-control-main);
+  --page-start-gap:8px;
+  --badge-size:var(--ds-control-tag);
+  --layout-gutter:var(--ds-page-gutter);
+  --ui-border-control:1px;
+  --ui-border-panel:1px;
+  --ui-border-card:1px;
+  --ui-color-control:#f1f5f9;
+  --ui-color-control-hover:#e2e8f0;
+  --ui-color-control-selected:#eff6ff;
+  --ui-color-primary:#2563eb;
+  --ui-color-input:#ffffff;
+  --ui-color-muted:#526071;
+  --ui-color-feedback:#eff6ff;
+  --ui-color-error:#dc2626;
+  --ui-color-success:#15803d;
+  --ui-color-warning:#b45309;
+  --ui-dot-size:8px;
+  --ui-line-width:1px;
+}
+
+/* Shared semantic atoms: passive readouts/statuses vs interactive controls. */
+.ui-label,.ui-caption,.ui-note,.ui-readout,.ui-status,.ui-badge,.ui-step,.ui-divider,.ui-progress { cursor:default; }
+.ui-caption,.ui-note,.ui-help { font-size:var(--ds-text-caption);line-height:1.6;color:var(--ui-color-muted); }
+.ui-label { font-size:var(--ds-text-label);line-height:1.45;font-weight:700; }
+.ui-note { padding:var(--space-3);background:var(--t-accent-soft);border-left:1px solid var(--t-muted); }
+.ui-note[data-tone="warning"] { background:#fef3c7;border-left-color:var(--ui-color-warning); }
+.ui-note[data-tone="error"] { background:#fee2e2;border-left-color:var(--ui-color-error); }
+.ui-divider { height:0;border:0;border-top:var(--ui-line-width) solid var(--t-border);margin:var(--space-3) 0; }
+.ui-badge,.ui-status {
+  display:inline-flex;align-items:center;gap:6px;
+  min-height:var(--ds-control-tag);padding:2px 8px;
+  border:1px solid var(--t-border);border-radius:var(--t-radius);
+  background:var(--t-muted-surface);color:var(--t-ink);
+  font-size:var(--ds-text-caption);line-height:1.3;font-weight:700;box-shadow:none;
+}
+.ui-status[data-tone="ok"],.ui-status:is(.ok,.is-ok) { background:#dcfce7;color:#166534; }
+.ui-status[data-tone="warning"],.ui-status:is(.warn,.warning,.is-warning) { background:#fef3c7;color:#92400e; }
+.ui-status[data-tone="error"],.ui-status:is(.bad,.error,.is-error) { background:#fee2e2;color:#991b1b; }
+.ui-status[data-tone="neutral"],.ui-status:is(.neutral,.is-neutral) { background:var(--t-muted-surface);color:var(--t-muted); }
+.ui-status-dot {
+  display:inline-block;flex:none;width:var(--ui-dot-size);height:var(--ui-dot-size);
+  background:currentColor;border:1px solid currentColor;border-radius:50%;
+}
+.ui-icon-button {
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:var(--ds-control-sub);min-height:var(--ds-control-sub);
+  border:var(--ui-border-control) solid var(--t-border);border-radius:var(--t-radius);
+  background:var(--t-muted-surface);color:var(--t-ink);box-shadow:none;
+}
+.ui-icon-button:hover:not(:disabled) { background:var(--t-soft-hover); }
+.ui-icon-button:disabled { opacity:.55;cursor:not-allowed; }
+.ui-icon-button:focus-visible { outline:2px solid var(--t-accent);outline-offset:2px; }
+.ui-progress { height:10px;background:var(--t-muted-surface);border:1px solid var(--t-border);overflow:hidden;border-radius:999px; }
+.ui-progress>span { display:block;height:100%;background:var(--ui-color-primary); }
+.ui-step {
+  display:inline-grid;place-items:center;min-width:32px;min-height:32px;
+  padding:3px 5px;border:1px solid var(--t-border);background:var(--t-muted-surface);
+  font-size:var(--ds-text-label);font-weight:800;color:var(--t-ink);border-radius:var(--t-radius);
+}
+
+/* First-party semantic component primitives (flat studio treatment, zero legacy pixel styles). */
+.studio-surface,.studio-card { background:var(--t-paper);color:var(--t-ink);border:1px solid var(--t-border);border-radius:var(--t-card-radius);box-shadow:none; }
+.studio-readout { display:block;background:var(--t-muted-surface);color:var(--t-muted);border:1px solid var(--t-border);border-radius:var(--t-radius);box-shadow:none;cursor:default; }
+.studio-input { background:var(--t-paper);color:var(--t-ink);border:1px solid var(--t-border);border-radius:var(--t-radius);box-shadow:none; }
+.studio-button {
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:var(--ds-control-sub);padding:8px 12px;
+  border:1px solid var(--t-border);border-radius:var(--t-radius);
+  background:var(--t-muted-surface);color:var(--t-ink);
+  font:600 var(--ds-text-label)/1.35 var(--font-ui);box-shadow:none;cursor:pointer;
+}
+.studio-button:disabled,.studio-button[aria-disabled="true"] { cursor:not-allowed;opacity:.58;box-shadow:none; }
+.studio-button:focus-visible { outline:2px solid var(--t-accent);outline-offset:2px; }
+.studio-menu-action {
+  display:flex;align-items:center;justify-content:flex-start;gap:8px;
+  min-width:0;min-height:var(--ds-control-sub);padding:6px 10px;
+  color:var(--t-ink);font-size:var(--ds-text-label);font-weight:600;
+  text-decoration:none;text-align:left;background:transparent;border:0;border-radius:var(--t-radius);box-shadow:none;
+}
+.studio-menu-action svg { flex:0 0 auto; }
+.studio-menu-action:disabled { cursor:not-allowed;opacity:.58;box-shadow:none; }
+.studio-menu-action:focus-visible { outline:2px solid var(--t-accent);outline-offset:2px; }
+
+/* Super Agent layout essentials: footer, feed cards, compact account popover, responsive nav. */
+.site-footer { color:var(--color-muted); }
+.site-footer a:hover { color:var(--color-ink); }
+body:has(.app-body.native-open) .main-content { /* Embedded upstream workbench remains untouched. */ }
+.main-content .content-card-title { display:-webkit-box;min-height:28px;padding-top:2px;padding-bottom:2px; }
+.main-content .post.feed-card .content-card-title { width:calc(100% - 28px);min-width:0;margin:12px 14px 2px;padding:0;min-height:0;text-align:left;line-height:1.55; }
+.main-content .post.feed-card .content-card-meta { margin:0 14px 10px;padding:2px 0;min-width:0; }
+.main-content .post-delete-action {
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  min-height:36px;padding:6px 10px;border:1px solid var(--t-border);border-radius:var(--t-radius);
+  background:var(--t-muted-surface);color:var(--t-ink);box-shadow:none;cursor:pointer;
+}
+.main-content .post-delete-action:hover { background:#dc2626;border-color:#dc2626;color:#ffffff; }
+.main-content .post-delete-action:focus-visible { outline:2px solid var(--t-accent);outline-offset:2px; }
+.floating-popover-panel.account-popover {
+  box-sizing:border-box;width:202px;max-width:calc(100vw - 16px);
+  max-height:min(420px,calc(100dvh - 16px));overflow-y:auto;padding:5px;gap:0;
+}
+.account-popover .account-popover-group { padding:2px 0;display:grid;gap:1px; }
+.account-popover .account-popover-group + .account-popover-group { border-top:1px solid var(--t-border);padding-top:4px;margin-top:3px; }
+.account-popover .account-menu-heading { display:block;padding:3px 8px 2px;font-size:11px;font-weight:700;line-height:1.25; }
+.floating-popover-panel.account-popover .studio-menu-action { min-height:32px;padding:5px 8px;background:transparent;border:0; }
+.portal-nav > .vertical-menu { flex:0 0 auto; }
+@media (max-width:920px) {
+  .portal-nav { justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none; }
+  .portal-nav::-webkit-scrollbar { display:none; }
+}
+@media (max-width:750px) {
+  .portal-navigation-island .vertical-menu > .floating-popover-trigger { width:auto;min-width:74px;padding-inline:12px;gap:5px; }
+  .portal-navigation-island .community-menu > .floating-popover-trigger { width:auto;min-width:108px;padding-inline:12px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .portal-nav .floating-popover-trigger,.main-content .page-nav .tabs button { transition:none; }
+}
+
+html[data-super-agent-theme="studio"] {
+  color-scheme:light;
+  --t-canvas:#f8fafc;--t-paper:#ffffff;--t-muted-surface:#f1f5f9;
+  --t-ink:#0f172a;--t-muted:#526071;--t-border:#e2e8f0;--t-border-strong:#cbd5e1;
+  --t-header:#ffffff;--t-header-ink:#0f172a;--t-navfill:#ffffff;
+  --t-accent:#2563eb;--t-accent-hover:#1d4ed8;--t-accent-ink:#ffffff;
+  --t-selected:#eff6ff;--t-soft-hover:#f1f5f9;
+  --t-accent-soft:#eff6ff;--t-accent-border:#bfdbfe;
+  --t-canvas-decoration:none;
+}
+
+html[data-super-agent-theme] {
+  --color-canvas:var(--t-canvas);--color-surface:var(--t-paper);
+  --color-subtle:var(--t-muted-surface);--color-subtle-strong:var(--t-border);
+  --color-ink:var(--t-ink);--color-muted:var(--t-muted);
+  --color-tertiary:var(--t-muted);--color-line:var(--t-border);
+  --color-line-strong:var(--t-border);--color-accent:var(--t-accent);
+  --color-accent-hover:var(--t-accent-hover);--color-selection:var(--t-selected);
+  --studio-panel:var(--t-paper);--studio-ink:var(--t-ink);
+  --studio-neutral:var(--t-muted-surface);--studio-neutral-hover:var(--t-soft-hover);
+  --studio-green:var(--t-accent);--studio-green-hover:var(--t-accent-hover);
+  --studio-border:var(--t-border);--studio-focus:var(--t-accent);
+  --studio-nav-surface:var(--t-header);--studio-text-on-dark:var(--t-header-ink);
+  --glass-surface:var(--t-paper);--glass-surface-strong:var(--t-paper);
+  --glass-hover:var(--t-soft-hover);--glass-selected:var(--t-selected);
+  --glass-line:var(--t-border);--glass-edge:var(--t-border);
+  --glass-shadow:var(--t-shadow);--glass-blur:0px;
+  --radius-sm:4px;--radius-md:var(--t-radius);
+  --radius-lg:var(--t-card-radius);--radius-control:var(--t-radius);
+  --radius-panel:var(--t-card-radius);
+  --shadow-card:var(--t-shadow);--shadow-float:var(--t-shadow);
+  --font-ui:Inter,"Inter Variable","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --ds-title-page:24px;--ds-title-section:18px;--ds-title-card:16px;
+  --ds-control-main:42px;--ds-control-sub:38px;
+  --header-height:64px;--header-island-height:48px;
+  --sa-topbar-hit-size:42px;
+}
+
+/* Root shell: remove the legacy checkerboard and hardcoded stone panels. */
+html[data-super-agent-theme] { scrollbar-color: var(--t-border-strong) var(--t-canvas); }
+html[data-super-agent-theme] body {
+  background:var(--t-canvas-decoration) var(--t-canvas) fixed;
+  background-color:var(--t-canvas);
+  background-size:cover;
+  color:var(--t-ink);
+  font-family:var(--font-ui);
+}
+html[data-super-agent-theme] .app-body {color:var(--t-ink);}
+html[data-super-agent-theme] .main-content {
+  color:var(--t-ink);
+  padding-bottom:max(100px,env(safe-area-inset-bottom));
+}
+html[data-super-agent-theme] .portal-header {
+  color:var(--t-header-ink);
+  background:rgb(255 255 255 / 92%);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--t-border);
+  box-shadow:var(--t-shadow);
+}
+html[data-super-agent-theme] .portal-navigation-island,
+html[data-super-agent-theme] .portal-header .portal-actions {
+  color:var(--t-header-ink);
+  background:transparent;
+  box-shadow:none;
+}
+html[data-super-agent-theme] .portal-brand {
+  color:var(--t-header-ink);
+  font-family:var(--font-ui);
+  font-size:19px;
+  font-weight:760;
+  letter-spacing:-.035em;
+}
+html[data-super-agent-theme] .portal-navigation-island :is(.portal-nav>a,.server-tabs>button,.floating-popover-trigger) {
+  min-height:var(--sa-topbar-hit-size);height:var(--sa-topbar-hit-size);padding:0 13px;
+  background:transparent;
+  color:var(--t-header-ink);
+  border:1px solid transparent;
+  border-radius:var(--t-radius);
+  font-weight:560;font-size:13.5px;
+  transition:background-color 140ms ease,color 140ms ease;
+}
+html[data-super-agent-theme] .portal-navigation-island :is(.portal-nav>a.selected,.server-tabs>button.selected,.vertical-menu.selected>.floating-popover-trigger),
+html[data-super-agent-theme] .portal-navigation-island .vertical-menu.is-open>.floating-popover-trigger {
+  background:var(--t-selected);color:var(--t-accent-hover);
+  border-color:transparent;
+  font-weight:640;
+}
+html[data-super-agent-theme] .portal-navigation-island :is(.portal-nav>a,.server-tabs>button,.floating-popover-trigger):hover:not(.selected):not(:active) {
+  background:var(--t-soft-hover);color:var(--t-ink);
+  border-color:transparent;
+}
+html[data-super-agent-theme] .portal-header .portal-actions :is(.icon,.account-trigger),
+html[data-super-agent-theme] .portal-header .portal-actions :is(.icon,.account-trigger):hover {
+  color:var(--t-header-ink);
+  background:transparent;
+  border-radius:var(--t-radius);
+  transition:background-color 140ms ease,color 140ms ease;
+}
+html[data-super-agent-theme] .portal-header .portal-actions :is(.icon,.account-trigger):hover {background:var(--t-soft-hover);}
+
+/* Shared first-party surfaces and cards across community, app directory and admin. */
+html[data-super-agent-theme] .main-content :is(
+  .panel,.admin-panel,.admin-card,.account-card,.post.feed-card,.project-card,
+  .content-card,.compose-card,.source-card,.metric-card,.storefront,
+  .governance-center,.operations-card,.workbench-card,.page-section-surface
+) {
+  background:var(--t-paper);
+  color:var(--t-ink);
+  border:1px solid var(--t-border);
+  border-radius:var(--t-card-radius);
+  box-shadow:var(--t-shadow);
+}
+html[data-super-agent-theme] .main-content :is(.page-head,.section-head,.page-head h1,.section-head h2,.content-card-title,.project-name,.card-title) {
+  color:var(--t-ink);
+}
+html[data-super-agent-theme] .main-content :is(.page-head p,.section-head p,.card-meta,small,.muted,.project-kind,.project-description) {
+  color:var(--t-muted);
+}
+html[data-super-agent-theme] .main-content :is(.panel,.admin-card,.account-card,.post.feed-card,.project-card,.content-card):hover {
+  box-shadow:var(--t-shadow);
+}
+html[data-super-agent-theme] .main-content :is(.page-nav .tabs,.facet-toolbar,.admin-nav .tabs,.store-nav .tabs),
+html[data-super-agent-theme] .main-content :is(.studio-surface,.studio-card,.studio-readout) {
+  background:var(--t-paper);
+  color:var(--t-ink);
+  border:1px solid var(--t-border);
+  border-radius:var(--t-radius);
+  box-shadow:none;
+}
+html[data-super-agent-theme] .main-content :is(.tabs button,.page-nav .tabs button) {
+  min-height:34px;
+  background:var(--t-muted-surface);
+  color:var(--t-ink);
+  border:1px solid var(--t-border);
+  border-radius:var(--t-radius);
+  font-weight:600;
+}
+html[data-super-agent-theme] .main-content :is(.tabs button.selected,.page-nav .tabs button.selected),
+html[data-super-agent-theme] .main-content .tabs button.selected,
+html[data-super-agent-theme] .main-content .page-nav .tabs button.selected {
+  background:var(--t-selected);color:var(--t-ink);
+  border-color:var(--t-accent);
+  box-shadow:none;
+}
+html[data-super-agent-theme] .main-content :is(input:not([type=checkbox]):not([type=radio]),textarea,select) {
+  background:var(--t-paper);color:var(--t-ink);
+  border:1px solid var(--t-border);
+  border-radius:var(--t-radius);
+}
+
+/* Buttons: one accent and one neutral scale, no fake inset bevel. */
+html[data-super-agent-theme] :is(.main-content,.portal-actions,.shell,.portal-navigation-island) :is(.button,button.primary,.pixel-button),
+html[data-super-agent-theme] .main-content .studio-button.primary {
+  background:var(--t-accent);color:var(--t-accent-ink);
+  border:1px solid var(--t-accent);
+  border-radius:var(--t-radius);font-weight:680;
+  box-shadow:none;
+}
+html[data-super-agent-theme] :is(.main-content,.portal-actions,.shell,.portal-navigation-island) :is(.button,button.primary,.pixel-button):hover:not(:disabled):not(:active),
+html[data-super-agent-theme] .main-content .studio-button.primary:hover {
+  background:var(--t-accent-hover);color:var(--t-accent-ink);border-color:var(--t-accent-hover);
+}
+html[data-super-agent-theme] :is(.main-content,.portal-actions,.shell) :is(.button.secondary,.pixel-button.secondary,.studio-button--neutral) {
+  background:var(--t-muted-surface);color:var(--t-ink);
+  border:1px solid var(--t-border);border-radius:var(--t-radius);
+}
+
+/* Floating navigation belongs to the current portal theme, not the voxel base. */
+html[data-super-agent-theme] .floating-popover-panel {
+  background:var(--t-paper);color:var(--t-ink);
+  border:1px solid var(--t-border);
+  border-radius:var(--t-card-radius);
+  box-shadow:var(--t-shadow);
+}
+/* Account and site-management screens share the same surfaces and semantic
+ * colors and studio semantic primitives. */
+html[data-super-agent-theme] .main-content .account-page .account-surface,
+html[data-super-agent-theme] .main-content .admin-page .admin-panel:not(.admin-card),
+html[data-super-agent-theme] .main-content .admin-page .admin-card,
+html[data-super-agent-theme] .main-content .admin-page .governance-center.studio-surface,
+html[data-super-agent-theme] .main-content .admin-page .admin-projects-card.studio-card,
+html[data-super-agent-theme] .main-content .store-page .storefront.studio-surface,
+html[data-super-agent-theme] .main-content .store-page .store-product.studio-card {
+  background:var(--t-paper);color:var(--t-ink);
+  border:1px solid var(--t-border);
+  border-radius:var(--t-card-radius);box-shadow:var(--t-shadow);
+}
+html[data-super-agent-theme] .main-content .account-page :is(.account-records .legacy-records,.account-settings-page.account-surface .settings),
+html[data-super-agent-theme] .main-content .admin-page .governance-metrics .studio-stat.studio-readout {
+  background:var(--t-muted-surface);
+  color:var(--t-ink);
+  border:1px solid var(--t-border);
+  border-radius:var(--t-radius);
+  box-shadow:none;
+}
+html[data-super-agent-theme] .main-content .admin-page .governance-metrics .studio-stat :is(small,strong),
+html[data-super-agent-theme] .main-content .account-page :is(.wallet-ledger,.wallet-summary) :is(h3,p) {
+  color:var(--t-ink);
+}
+html[data-super-agent-theme] .main-content .admin-page .admin-panel tbody td,
+html[data-super-agent-theme] .main-content .account-page :is(.wallet-ledger,.account-records) tbody td {
+  background:transparent;
+  color:var(--t-ink);
+  border:0;
+  border-bottom:1px solid var(--t-border);
+  border-radius:0;
+  box-shadow:none;
+}
+html[data-super-agent-theme] .main-content .admin-page .admin-panel tbody tr:hover td,
+html[data-super-agent-theme] .main-content .account-page :is(.wallet-ledger,.account-records) tbody tr:hover td {
+  background:var(--t-soft-hover);
+}
+html[data-super-agent-theme] .main-content .admin-page .admin-capacity-form .studio-input {
+  background:var(--t-paper);color:var(--t-ink);
+  border:1px solid var(--t-border);
+  border-radius:var(--t-radius);
+}
+html[data-super-agent-theme] .main-content :is(.page-head,.section-head) :is(p,small),
+html[data-super-agent-theme] .main-content .project-card :is(small,p),
+html[data-super-agent-theme] .main-content .post.feed-card :is(small,.muted) {
+  color:var(--t-muted);
+}
+html[data-super-agent-theme] .main-content .project-card :is(h2,header,footer),
+html[data-super-agent-theme] .main-content .post.feed-card :is(h2,.content-card-title),
+html[data-super-agent-theme] .main-content :is(.section-head h2,.page-head h1) {color:var(--t-ink);}
+/* The primary purpose and supporting provenance share semantic text colors. */
+html[data-super-agent-theme] .main-content .project-card > p:not(.project-card-detail) {
+  color:var(--t-ink);
+}
+html[data-super-agent-theme] .main-content .project-card .project-kind {
+  background:var(--t-muted-surface);color:var(--t-ink);
+  border:1px solid var(--t-border);
+}
+html[data-super-agent-theme] .main-content .project-card .project-action {
+  color:var(--t-accent);
+}
+
+/* Studio minimalist detailing: crisp badges, hairline borders, and focus rings. */
+html[data-super-agent-theme="studio"] .main-content .project-card .project-symbol {
+  background:var(--t-accent-soft);
+  color:var(--t-accent-hover);
+  border:1px solid var(--t-accent-border);
+  border-radius:var(--t-radius);
+}
+html[data-super-agent-theme="studio"] .main-content .project-card:hover {
+  border-color:var(--t-border-strong);
+}
+html[data-super-agent-theme="studio"] .main-content .project-card .project-kind {
+  background:var(--t-muted-surface);
+  color:var(--t-muted);
+  border-color:var(--t-border);
+}
+html[data-super-agent-theme] .main-content :is(.page-head h1,.section-head h2) {
+  letter-spacing:-.022em;
+}
+html[data-super-agent-theme="studio"] .main-content :is(.page-head,.section-head) :is(small,.muted),
+html[data-super-agent-theme="studio"] .account-popover .account-menu-heading {
+  color:var(--t-muted);
+}
+html[data-super-agent-theme="studio"] .main-content :is(input,textarea,select):focus-visible,
+html[data-super-agent-theme="studio"] .floating-popover-panel.account-popover .studio-menu-action:focus-visible {
+  outline:2px solid var(--t-accent);
+  outline-offset:2px;
+}
+
+/* Shared first-party geometry: same control contract in every palette.
+ * Linen is still the production default; other palettes change presentation,
+ * not navigation, hit targets, spacing, or business behavior. */
+html[data-super-agent-theme] {
+  --sa-page-gap:20px;
+  --sa-section-gap:20px;
+  --sa-card-gap:14px;
+  /* Editorial content is deliberately more open than dense workbench cards. */
+  --sa-feed-column-min:280px;
+  --sa-feed-column-gap:24px;
+  --sa-feed-row-gap:18px;
+  --sa-panel-padding:20px;
+  --sa-page-gutter:clamp(14px,2vw,24px);
+  --sa-surface-radius:12px;
+  --sa-control-radius:8px;
+  --t-radius:var(--sa-control-radius);
+  --t-card-radius:var(--sa-surface-radius);
+  --t-shadow:none;
+  --sa-reading-measure:68ch;
+  --sa-settings-width:1120px;
+  --sa-control-measure:520px;
+  --sa-overlay-radius:12px;
+  --sa-dialog-padding:20px;
+  --sa-overlay-shadow:0 12px 32px rgb(15 23 42 / 9%), 0 2px 6px rgb(15 23 42 / 5%);
+  --sa-heart-red:#ce394b;
+  --layout-gutter:var(--sa-page-gutter);
+  --ds-panel-padding:var(--sa-panel-padding);
+  --page-start-gap:var(--sa-card-gap);
+  --page-toolbar-gap:var(--sa-card-gap);
+  --radius-sm:var(--sa-control-radius);
+  --radius-md:var(--sa-surface-radius);
+  --radius-lg:var(--sa-surface-radius);
+  --radius-panel:var(--sa-surface-radius);
+  --radius-control:var(--sa-control-radius);
+  --shadow-card:var(--t-shadow);
+}
+
+/* The header ends above content, not directly on the masonry photos. */
+html[data-super-agent-theme] .app-body:not(.native-open) .main-content {
+  padding-top:var(--sa-page-gap);
+}
+/* Reference-informed editorial rhythm: larger cards and air between media.
+ * The same layout applies to every color palette. Other masonry consumers
+ * (saved items, account content and app directory) retain their own density. */
+html[data-super-agent-theme] .feed-page .masonry {
+  margin-top:0;
+  --masonry-min-column-width:var(--sa-feed-column-min);
+  --masonry-max-columns:5;
+  --masonry-row-gap:var(--sa-feed-row-gap);
+  column-gap:var(--sa-feed-column-gap);
+}
+html[data-super-agent-theme] .feed-page .feed-skeleton {
+  grid-template-columns:repeat(auto-fit,minmax(min(var(--sa-feed-column-min),100%),1fr));
+  gap:var(--sa-feed-row-gap) var(--sa-feed-column-gap);
+}
+html[data-super-agent-theme] .main-content .feed-page .post.feed-card {
+  border-color:var(--t-border);
+  box-shadow:none;
+  transition:border-color 150ms ease;
+}
+html[data-super-agent-theme] .main-content .feed-page .post.feed-card:hover {
+  border-color:var(--t-border-strong);
+}
+@media (max-width:720px) {
+  html[data-super-agent-theme] .feed-page .masonry {
+    --masonry-min-column-width:168px;
+    --masonry-max-columns:2;
+    --masonry-row-gap:var(--sa-card-gap);
+    column-gap:var(--sa-card-gap);
+  }
+  html[data-super-agent-theme] .feed-page .feed-skeleton {
+    grid-template-columns:repeat(auto-fit,minmax(min(168px,100%),1fr));
+    gap:var(--sa-card-gap);
+  }
+}
+html[data-super-agent-theme] .page-shell > .page-nav {margin-bottom:var(--sa-section-gap);}
+html[data-super-agent-theme] .main-content .page-section {margin-bottom:var(--sa-section-gap);}
+html[data-super-agent-theme] .main-content .page-head {
+  min-height:0;
+  padding:0;
+}
+html[data-super-agent-theme] .main-content .section-head {
+  min-height:0;
+  margin-bottom:var(--sa-card-gap);
+  gap:var(--sa-card-gap);
+}
+html[data-super-agent-theme] .main-content .page-section-surface {
+  padding:var(--sa-panel-padding);
+}
+html[data-super-agent-theme] .main-content .page-start {margin-top:0;}
+
+/* Sitewide shape roles: content panels=8, interactive controls=5, no corner drift. */
+html[data-super-agent-theme] .main-content :is(
+  .panel,.admin-panel,.admin-card,.account-card,.account-surface,.post.feed-card,
+  .project-card,.content-card,.compose-card,.source-card,.metric-card,.storefront,
+  .store-product,.governance-center,.operations-card,.flywheel-station,
+  .flywheel-path-workspace,.flywheel-source-card,.flywheel-object-card,
+  .flywheel-station-work,.flywheel-metric-strip,.flywheel-run-history,
+  .flywheel-production-line,.flywheel-runtime-line
+) {
+  border-radius:var(--sa-surface-radius);
+}
+html[data-super-agent-theme] .main-content :is(
+  .button,.studio-button,.tabs button,.page-nav button,.feed-query,
+  input:not([type=checkbox]):not([type=radio]),select,textarea,.badge,.pill,
+  .flywheel-page button,.flywheel-page select,.flywheel-page input
+) {
+  border-radius:var(--sa-control-radius);
+}
+
+/* A single topbar hit target size regardless of label length or icon. */
+html[data-super-agent-theme] .portal-navigation-island :is(.portal-nav>a,.server-tabs>button,.floating-popover-trigger) {
+  height:42px;min-height:42px;
+  padding-inline:12px;
+  border-radius:var(--sa-control-radius);
+}
+html[data-super-agent-theme] .portal-actions .account-trigger {
+  height:42px;width:42px;min-width:42px;
+  border-radius:var(--sa-control-radius);
+}
+html[data-super-agent-theme] .portal-actions .account-trigger .avatar {
+  height:36px;width:36px;
+  border-radius:var(--sa-control-radius);
+}
+html[data-super-agent-theme] .portal-header .portal-actions > .icon {
+  height:42px;width:42px;
+  border-radius:var(--sa-control-radius);
+}
+
+/* A liked heart is an emotional state, not another brand-green selection. */
+html[data-super-agent-theme] .main-content .post-actions button[aria-label="取消点赞"] {
+  color:var(--sa-heart-red);
+}
+html[data-super-agent-theme] .main-content .post-actions button[aria-label="取消点赞"] .action-glyph {
+  stroke:var(--sa-heart-red);
+  fill:var(--sa-heart-red);
+}
+html[data-super-agent-theme] .main-content .post-actions button[aria-label="取消点赞"]:hover {
+  color:#a82839;
+}
+
+/* Account subnavigation is text navigation: no extra outer box or mini cards. */
+html[data-super-agent-theme] .account-page .page-nav .tabs {
+  display:flex;align-items:center;gap:var(--sa-card-gap);
+  padding:0;margin:0;
+  background:transparent;border:0;border-radius:0;box-shadow:none;
+}
+html[data-super-agent-theme] .account-page .page-nav .tabs button {
+  background:transparent;border:0;border-bottom:2px solid transparent;
+  box-shadow:none;border-radius:0;
+  min-height:36px;padding:7px 3px;
+  color:var(--t-muted);font-weight:600;
+}
+html[data-super-agent-theme] .account-page .page-nav .tabs button:hover {
+  background:transparent;color:var(--t-ink);
+  border-bottom-color:var(--t-border);
+}
+html[data-super-agent-theme] .account-page .page-nav .tabs button.selected {
+  background:transparent;color:var(--t-accent-hover);
+  border:0;border-bottom:2px solid var(--t-accent);
+  box-shadow:none;
+}
+
+/* Wallet balance belongs in the toolbar baseline, not a heavy framed tile. */
+html[data-super-agent-theme] .store-page .store-nav .store-balance.studio-readout {
+  display:inline-flex;align-items:center;justify-content:flex-end;
+  min-height:36px;padding:0 4px;margin-left:auto;
+  background:transparent;border:0;border-radius:0;box-shadow:none;
+  color:var(--t-accent-hover);font-size:13px;font-weight:700;
+}
+html[data-super-agent-theme] .store-page .store-nav .tabs {
+  margin:0;
+}
+
+/* Admin: heading + tabs + independent cards, never a box around boxes. */
+html[data-super-agent-theme] .admin-page .admin-workspace {
+  display:block;min-width:0;
+}
+html[data-super-agent-theme] .admin-page .admin-workspace > .admin-panel {
+  display:grid;gap:var(--sa-section-gap);
+  margin:0;padding:0;min-width:0;
+  background:transparent;border:0;border-radius:0;box-shadow:none;
+}
+html[data-super-agent-theme] .admin-page .governance-heading {
+  margin:0;padding:0;
+  color:var(--t-ink);
+}
+html[data-super-agent-theme] .admin-page .governance-toolbar {
+  margin:0;padding:0;border:0;
+}
+html[data-super-agent-theme] .admin-page :is(.operations-metrics,.operations-grid,.admin-content-grid,.governance-metrics) {
+  gap:var(--sa-card-gap);margin:0;
+}
+html[data-super-agent-theme] .admin-page :is(.operations-metrics > div,.operations-card,.admin-card) {
+  margin:0;border-radius:var(--sa-surface-radius);
+}
+html[data-super-agent-theme] .admin-page .operations-metrics > div {
+  background:var(--t-paper);color:var(--t-ink);
+  border:1px solid var(--t-border);box-shadow:none;
+}
+html[data-super-agent-theme] .admin-page .admin-users.admin-card,
+html[data-super-agent-theme] .admin-page .admin-content-list {
+  min-width:0;background:var(--t-paper);
+  border:1px solid var(--t-border);
+  padding:var(--sa-section-gap);
+}
+html[data-super-agent-theme] .admin-page .admin-content.admin-panel {
+  display:block;padding:0;border:0;background:transparent;
+}
+html[data-super-agent-theme] .admin-page .operations-center .operations-card {
+  background:var(--t-paper);border:1px solid var(--t-border);
+  padding:var(--sa-section-gap);
+}
+
+/* First-party flywheel controls use the same panel and control geometry. */
+html[data-super-agent-theme] .flywheel-page :is(
+  .flywheel-path-workspace,.flywheel-station,.flywheel-source-card,
+  .flywheel-object-card,.flywheel-station-work,.flywheel-metric-strip
+) {border-radius:var(--sa-surface-radius);}
+html[data-super-agent-theme] .flywheel-page :is(
+  .flywheel-path-workspace button,.flywheel-station button,
+  .flywheel-source-card button,.flywheel-station select
+) {border-radius:var(--sa-control-radius);}
+
+/* A page is a canvas; only independent functional content is a surface.
+ * These more-specific linen rules resolve old voxel/portal CSS overrides
+ * without forced declarations, duplicate tokens or native application changes. */
+html[data-super-agent-theme] .main-content .admin-page .admin-workspace > .admin-panel.governance-center,
+html[data-super-agent-theme] .main-content .admin-page .admin-workspace > .admin-panel.operations-center {
+  display:grid;
+  gap:var(--sa-section-gap);
+  padding:0;
+  margin:0;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  border-radius:0;
+}
+html[data-super-agent-theme] .main-content .admin-page .admin-workspace > .admin-panel :is(.governance-heading,.governance-toolbar) {
+  padding:0;margin:0;background:transparent;border:0;box-shadow:none;
+}
+html[data-super-agent-theme] .main-content .admin-page .admin-workspace .operations-center .operations-metrics,
+html[data-super-agent-theme] .main-content .admin-page .admin-workspace .operations-center .operations-grid,
+html[data-super-agent-theme] .main-content .admin-page .admin-workspace .governance-center .admin-content-grid {
+  gap:var(--sa-card-gap);
+  margin:0;
+}
+html[data-super-agent-theme] .main-content .admin-page .admin-workspace :is(.operations-metrics > div,.operations-card,.admin-users.admin-card,.admin-content-list) {
+  border:1px solid var(--t-border);
+  border-radius:var(--sa-surface-radius);
+  background:var(--t-paper);
+  box-shadow:var(--t-shadow);
+}
+
+/* Account settings: no white outer tray surrounding three boxed forms. */
+html[data-super-agent-theme] .main-content .account-page .account-settings-page.account-surface {
+  padding:0;
+  margin:0;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  border-radius:0;
+}
+html[data-super-agent-theme] .main-content .account-page .account-settings-page.account-surface .account-settings-grid {
+  gap:var(--sa-card-gap);
+}
+html[data-super-agent-theme] .main-content .account-page .account-settings-page.account-surface .settings {
+  background:var(--t-paper);
+  color:var(--t-ink);
+  border:1px solid var(--t-border);
+  box-shadow:var(--t-shadow);
+  border-radius:var(--sa-surface-radius);
+  padding:var(--sa-section-gap);
+}
+
+/* Personal lists and record tables are functional surfaces, not inventory wells. */
+html[data-super-agent-theme] .main-content .account-page .account-relations .service-row {
+  min-height:0;
+  padding:var(--sa-card-gap) 0;
+  margin:0;
+  background:transparent;
+  border:0;
+  border-bottom:1px solid var(--t-border);
+  border-radius:0;
+}
+html[data-super-agent-theme] .main-content .account-page .account-relations .service-row:last-child {
+  border-bottom:0;
+}
+html[data-super-agent-theme] .main-content .account-page .account-relations .service-row .person-row {
+  padding:0;min-height:0;
+}
+html[data-super-agent-theme] .main-content .account-page .account-saves > .empty {
+  margin:0;padding:var(--sa-panel-padding);
+  background:var(--t-paper);
+  border:1px solid var(--t-border);border-radius:var(--sa-surface-radius);
+}
+html[data-super-agent-theme] .main-content .account-page .account-records {
+  padding:var(--sa-panel-padding);
+}
+html[data-super-agent-theme] .main-content .account-page .account-settings-page .settings form {
+  padding-block:var(--sa-card-gap);
+}
+html[data-super-agent-theme] .main-content .account-settings-page input[type=file]::file-selector-button {
+  font:inherit;color:var(--t-ink);background:var(--t-muted-surface);
+  border:1px solid var(--t-border);border-radius:var(--sa-control-radius);
+  padding:var(--space-1) var(--space-3);margin-inline-end:var(--space-3);cursor:pointer;
+}
+html[data-super-agent-theme] .main-content .account-settings-page input[type=file]::file-selector-button:hover {
+  background:var(--t-soft-hover);
+}
+
+/* Store category toolbar stays open, while each product is a standalone card. */
+html[data-super-agent-theme] .main-content .store-page .storefront.studio-surface {
+  padding:0;
+  margin:0;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  border-radius:0;
+}
+html[data-super-agent-theme] .main-content .store-page .storefront.studio-surface .store-products {
+  gap:var(--sa-card-gap);
+}
+html[data-super-agent-theme] .main-content .store-page .storefront.studio-surface .store-product.studio-card {
+  background:var(--t-paper);
+  border:1px solid var(--t-border);
+  box-shadow:var(--t-shadow);
+  border-radius:var(--sa-surface-radius);
+}
+
+html[data-super-agent-theme] .main-content .store-page .store-product .store-price {
+  margin:var(--space-2) 0;color:var(--t-muted);
+  font-variant-numeric:tabular-nums;
+}
+html[data-super-agent-theme] .main-content .store-page .store-product .store-price strong {
+  color:var(--t-ink);font-size:var(--text-xl);font-weight:650;line-height:1.2;
+}
+/* Guest workbench alternatives are plain navigation links, not oversized keys. */
+html[data-super-agent-theme] .native-gate .native-guest-links {
+  width:min(480px,100%);
+  display:flex;justify-content:center;align-items:center;flex-wrap:wrap;
+  gap:var(--sa-card-gap);margin-top:var(--sa-card-gap);
+  color:var(--t-muted);font-size:13px;line-height:1.5;
+}
+html[data-super-agent-theme] .native-gate .native-guest-links a {
+  color:var(--t-accent-hover);font-weight:650;text-decoration:underline;
+  text-underline-offset:3px;
+}
+html[data-super-agent-theme] .native-gate .native-guest-links a:focus-visible {
+  outline:2px solid var(--t-accent);outline-offset:3px;
+}
+
+/* Native guest retention belongs to the existing governance card grid. */
+html[data-super-agent-theme] .admin-guest-workspace { display:grid;gap:12px; }
+html[data-super-agent-theme] .admin-guest-policy form { display:grid;grid-template-columns:auto 92px auto minmax(0,1fr);align-items:center;gap:12px;margin-top:12px; }
+@media (max-width:720px) {
+  html[data-super-agent-theme] .admin-guest-policy form {grid-template-columns:minmax(0,1fr) auto;}
+  html[data-super-agent-theme] .admin-guest-policy form .muted {grid-column:1 / -1;}
+}
+html[data-super-agent-theme] .admin-guest-policy input { max-width:92px; }
+html[data-super-agent-theme] .admin-guest-policy form button { justify-self:start; }
+
+
+/* Unified first-party component roles — source of truth for menu, key, tabs,
+ * and content surfaces. Keep this after the old voxel compatibility layer.
+ * Neither embedded/native app DOM nor Server/MCSkin styles are targeted. */
+html[data-super-agent-theme] {
+  --sa-menu-row-size:38px;
+  --sa-control-outline:2px solid var(--t-accent);
+}
+
+/* The studio-button remains the shared primitive; presentation comes from its
+ * semantic role, with identical neutral/primary colors across first-party pages. */
+html[data-super-agent-theme] .main-content .studio-button.secondary,
+html[data-super-agent-theme] .main-content .studio-button--neutral {
+  background:var(--t-muted-surface);
+  color:var(--t-ink);
+  border:1px solid var(--t-border);
+  border-radius:var(--t-radius);
+  box-shadow:none;
+  text-shadow:none;
+  font-size:13px;
+  font-weight:650;
+  min-height:38px;
+}
+html[data-super-agent-theme] .main-content .studio-button.secondary:hover:not([aria-disabled="true"]),
+html[data-super-agent-theme] .main-content .studio-button--neutral:hover:not([aria-disabled="true"]) {
+  background:var(--t-soft-hover);
+  color:var(--t-ink);
+  border-color:var(--t-accent);
+}
+html[data-super-agent-theme] .main-content .studio-button.secondary:active,
+html[data-super-agent-theme] .main-content .studio-button--neutral:active,
+html[data-super-agent-theme] .main-content .studio-button.secondary.selected {
+  background:var(--t-selected);
+  color:var(--t-ink);
+  border-color:var(--t-accent);
+}
+html[data-super-agent-theme] .main-content .store-product-action.studio-button {
+  min-height:38px;
+  padding:8px 14px;
+  background:var(--t-accent);
+  color:var(--t-accent-ink);
+  border:1px solid var(--t-accent);
+  border-radius:var(--t-radius);
+  box-shadow:none;
+}
+html[data-super-agent-theme] .main-content .store-product-action.studio-button:hover:not(:disabled) {
+  background:var(--t-accent-hover);
+  color:var(--t-accent-ink);
+  border-color:var(--t-accent-hover);
+}
+/* Page-level navigation is a flat row; nested work-area filters form one
+ * compact segmented control. Avoid a border around every border. */
+html[data-super-agent-theme] .main-content .page-nav .tabs {
+  gap:10px;
+  padding:0;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+}
+html[data-super-agent-theme] .main-content .page-nav .tabs button {
+  min-height:38px;
+  padding:8px 5px;
+  background:transparent;
+  color:var(--t-muted);
+  border:0;
+  border-bottom:2px solid transparent;
+  border-radius:0;
+  box-shadow:none;
+}
+html[data-super-agent-theme] .main-content .page-nav .tabs button:hover {
+  background:transparent;
+  color:var(--t-ink);
+  border-bottom-color:var(--t-border);
+}
+html[data-super-agent-theme] .main-content .page-nav .tabs button.selected {
+  background:transparent;
+  color:var(--t-accent-hover);
+  border:0;
+  border-bottom:2px solid var(--t-accent);
+  border-radius:0;
+  box-shadow:none;
+}
+html[data-super-agent-theme] .main-content .admin-page .governance-toolbar .tabs {
+  gap:4px;
+  padding:3px;
+  background:var(--t-muted-surface);
+  border:1px solid var(--t-border);
+  border-radius:var(--t-radius);
+}
+html[data-super-agent-theme] .main-content .admin-page .governance-toolbar .tabs button {
+  min-height:34px;
+  padding:6px 12px;
+  background:transparent;
+  color:var(--t-ink);
+  border:1px solid transparent;
+  border-radius:var(--t-radius);
+}
+html[data-super-agent-theme] .main-content .admin-page .governance-toolbar .tabs button:hover {
+  background:var(--t-soft-hover);
+  border-color:var(--t-border);
+}
+html[data-super-agent-theme] .main-content .admin-page .governance-toolbar .tabs button.selected {
+  background:var(--t-selected);
+  color:var(--t-ink);
+  border:1px solid var(--t-accent);
+  border-radius:var(--t-radius);
+}
+
+/* Restore missed first-party scenes from hardcoded stone borders. */
+html[data-super-agent-theme] .main-content .hot-control-page .operations-metrics > div,
+html[data-super-agent-theme] .main-content .hot-control-page .page-section-surface {
+  background:var(--t-paper);
+  color:var(--t-ink);
+  border:1px solid var(--t-border);
+  border-radius:var(--t-card-radius);
+  box-shadow:none;
+  padding:16px;
+}
+html[data-super-agent-theme] .main-content .post-view .post-actions button {
+  min-height:38px;
+  background:transparent;
+  border:1px solid var(--t-border);
+  border-radius:var(--t-radius);
+  box-shadow:none;
+}
+html[data-super-agent-theme] .main-content .post-view .post-actions button:hover:not(:disabled) {
+  background:var(--t-soft-hover);
+  border-color:var(--t-accent);
+}
+html[data-super-agent-theme] .main-content .post-view .conversation-footer input {
+  background:var(--t-paper);
+  color:var(--t-ink);
+  border:1px solid var(--t-border);
+  border-radius:var(--t-radius);
+}
+html[data-super-agent-theme] .main-content :is(.studio-button,.tabs button,.project-action,a[role="menuitem"]):focus-visible {
+  outline:var(--sa-control-outline);
+  outline-offset:2px;
+}
+@media (max-width:720px) {
+  html[data-super-agent-theme] {--sa-topbar-hit-size:38px;}
+  html[data-super-agent-theme] .portal-navigation-island :is(.portal-nav>a,.server-tabs>button,.floating-popover-trigger) {
+    min-height:38px;
+    height:38px;
+  }
+  html[data-super-agent-theme] .main-content .hot-control-page .page-section-surface {
+    padding:12px;
+  }
+}
+
+/* Uniform popover component contract: same paper, border, row and focus logic.
+ * Roles keep their content geometry (choice, facet, domain, account), but none
+ * may reinstate per-option stone borders or a separate gray visual system. */
+html[data-super-agent-theme] {
+  --sa-popover-account-width:216px;
+}
+html[data-super-agent-theme] .floating-popover-panel:is(
+  .account-popover,.vertical-menu-panel,.choice-popover-panel,.facet-popover-panel
+) {
+  padding:6px;
+  gap:2px;
+  background:var(--t-paper);
+  color:var(--t-ink);
+  border:1px solid var(--t-border);
+  border-radius:var(--sa-overlay-radius,var(--t-card-radius));
+  box-shadow:var(--sa-overlay-shadow,var(--t-shadow));
+  max-width:calc(100vw - 16px);
+}
+/* The field menu follows the width of its trigger, which FloatingPopover
+ * measures on every open and resize. Account menus keep content width. */
+html[data-super-agent-theme] .floating-popover-panel.vertical-menu-panel {
+  box-sizing:border-box;
+  min-width:0;
+  width:auto;
+  grid-template-columns:minmax(0,1fr);
+}
+html[data-super-agent-theme] .floating-popover-panel.account-popover {
+  width:var(--sa-popover-account-width);
+  min-width:0;
+}
+html[data-super-agent-theme] .floating-popover-panel .studio-menu-action {
+  min-height:var(--sa-menu-row-size);
+  padding:8px 12px;
+  border:1px solid transparent;
+  border-radius:var(--t-radius);
+  background:transparent;
+  box-shadow:none;
+  color:var(--t-ink);
+  font-size:13px;
+  font-weight:600;
+  line-height:1.35;
+}
+html[data-super-agent-theme] .floating-popover-panel.vertical-menu-panel a,
+html[data-super-agent-theme] .floating-popover-panel.choice-popover-panel button {
+  min-height:var(--sa-menu-row-size);
+  padding:8px 12px;
+  background:transparent;
+  color:var(--t-ink);
+  border:1px solid transparent;
+  border-radius:var(--t-radius);
+  box-shadow:none;
+  font-size:13px;
+  line-height:1.35;
+}
+/* Matching avatar/menu row geometry, with wrapping rather than clipping
+ * when a narrow field label is shorter than one of its destinations. */
+html[data-super-agent-theme] .floating-popover-panel.vertical-menu-panel a {
+  box-sizing:border-box;
+  min-width:0;
+  width:100%;
+  max-width:100%;
+  justify-content:flex-start;
+  padding-inline:12px;
+  text-align:left;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  transition:background-color 120ms ease;
+}
+html[data-super-agent-theme] .floating-popover-panel.account-popover .studio-menu-action:hover:not(:disabled),
+html[data-super-agent-theme] .floating-popover-panel.vertical-menu-panel a:hover,
+html[data-super-agent-theme] .floating-popover-panel.choice-popover-panel button:hover,
+html[data-super-agent-theme] .floating-popover-panel.facet-popover-panel .facet-popover-options button:hover {
+  background:var(--t-soft-hover);
+  color:var(--t-ink);
+  border-color:var(--t-border);
+}
+html[data-super-agent-theme] .floating-popover-panel.account-popover .studio-menu-action[aria-current="page"],
+html[data-super-agent-theme] .floating-popover-panel.vertical-menu-panel a.selected,
+html[data-super-agent-theme] .floating-popover-panel.vertical-menu-panel a[aria-current="page"],
+html[data-super-agent-theme] .floating-popover-panel.choice-popover-panel button.selected,
+html[data-super-agent-theme] .floating-popover-panel.facet-popover-panel .facet-popover-options button.selected {
+  background:var(--t-selected);
+  color:var(--t-ink);
+  border-color:var(--t-accent);
+}
+html[data-super-agent-theme] .floating-popover-panel :is(
+  a,button,[role="menuitem"]
+):focus-visible {
+  outline:2px solid var(--t-accent);
+  outline-offset:2px;
+}
+html[data-super-agent-theme] .floating-popover-panel .account-menu-heading,
+html[data-super-agent-theme] .floating-popover-panel .facet-popover-group > strong {
+  color:var(--t-muted);
+  font-size:12px;
+  font-weight:650;
+}
+html[data-super-agent-theme] .floating-popover-panel.account-popover .account-popover-group + .account-popover-group,
+html[data-super-agent-theme] .floating-popover-panel.facet-popover-panel .facet-popover-group.is-subdomain {
+  border-top:1px solid var(--t-border);
+}
+html[data-super-agent-theme] .floating-popover-panel.facet-popover-panel .facet-popover-options button {
+  min-height:28px;
+  background:transparent;
+  color:var(--t-ink);
+  border:1px solid transparent;
+  border-radius:var(--t-radius);
+}
+html[data-super-agent-theme] .floating-popover-panel.facet-popover-panel .facet-popover-options button.selected {
+  background:var(--t-selected);
+  color:var(--t-ink);
+  border-color:var(--t-accent);
+}
+
+/* Account settings: common two-panel layout; infrequent controls expand in
+ * place, without dedicated empty inventory surfaces. */
+html[data-super-agent-theme] .main-content .account-page .account-settings-page .account-settings-grid {
+  grid-template-areas:"profile security";
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:start;
+  gap:var(--sa-section-gap);
+}
+html[data-super-agent-theme] .main-content .account-page .account-settings-page .settings-blocks {
+  grid-area:auto;
+  grid-column:1 / -1;
+}
+html[data-super-agent-theme] .account-settings-page .settings-disclosure {
+  margin-top:10px;
+  border-top:1px solid var(--t-border);
+}
+html[data-super-agent-theme] .account-settings-page .settings-disclosure > summary {
+  padding:12px 4px;
+  color:var(--t-ink);
+  font-size:13px;
+  font-weight:650;
+  cursor:pointer;
+}
+html[data-super-agent-theme] .account-settings-page .settings-disclosure > summary:hover {
+  color:var(--t-accent-hover);
+  background:var(--t-soft-hover);
+}
+html[data-super-agent-theme] .account-settings-page .settings-disclosure > summary:focus-visible {
+  outline:2px solid var(--t-accent);
+  outline-offset:2px;
+}
+html[data-super-agent-theme] .account-settings-page .settings-disclosure .service-row:last-child {
+  border-bottom:0;
+}
+@media(max-width:800px) {
+  html[data-super-agent-theme] .main-content .account-page .account-settings-page .account-settings-grid {
+    grid-template-areas:"profile" "security";
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+
+/* User-centered layout hierarchy: canvas > navigation > group > actionable
+ * object. Width reflects the user's task, not arbitrary nested wrappers:
+ * decisions have balanced columns; catalogs favor scanning; forms favor focus. */
+html[data-super-agent-theme] .main-content .page-head p,
+html[data-super-agent-theme] .main-content .section-head p {
+  max-width:var(--sa-reading-measure);
+  line-height:1.6;
+}
+html[data-super-agent-theme] .main-content .account-page .account-settings-page.account-surface {
+  width:100%;
+  max-width:var(--sa-settings-width);
+  margin-left:0;
+  margin-right:auto;
+}
+html[data-super-agent-theme] .main-content .account-settings-page .settings-security > form {
+  width:100%;
+  max-width:var(--sa-control-measure);
+}
+html[data-super-agent-theme] .main-content .account-settings-page .settings-profile > form {
+  max-width:var(--sa-control-measure);
+}
+html[data-super-agent-theme] .main-content .account-settings-page .settings :is(input,select) {
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+}
+html[data-super-agent-theme] .main-content .directory-page .project-grid {
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--project-directory-card-min-width)),1fr));
+}
+/* Search is a focused task; its results reuse the contact-row vocabulary. */
+html[data-super-agent-theme] .main-content .member-search-panel {
+  width:min(100%,var(--sa-control-measure));
+  padding:var(--sa-panel-padding);
+  background:var(--t-paper);border:1px solid var(--t-border);
+  border-radius:var(--sa-surface-radius);
+}
+html[data-super-agent-theme] .main-content .member-search-panel form {
+  display:flex;align-items:flex-end;gap:var(--sa-card-gap);flex-wrap:nowrap;
+}
+html[data-super-agent-theme] .main-content .member-search-panel form label {
+  flex:1;min-width:0;
+}
+html[data-super-agent-theme] .main-content .member-search-panel form input {
+  min-width:0;width:100%;box-sizing:border-box;
+}
+html[data-super-agent-theme] .main-content .member-search-panel .member-results {
+  list-style:none;padding:0;margin:var(--sa-card-gap) 0 0;
+}
+html[data-super-agent-theme] .main-content .member-search-panel .person-row {
+  display:flex;align-items:center;gap:var(--sa-card-gap);
+  border-top:1px solid var(--t-border);padding:var(--sa-card-gap) 0;
+  color:var(--t-ink);
+}
+html[data-super-agent-theme] .main-content .member-search-panel .person-row:hover {
+  background:var(--t-soft-hover);
+}
+/* Ledger: dates and amounts are comparable data, not decorative labels. */
+html[data-super-agent-theme] .main-content .wallet-ledger :is(th,td):nth-child(n+3) {
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+}
+html[data-super-agent-theme] .main-content .wallet-ledger :is(th,td):first-child {
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+
+/* First-party management and messaging closure: roles follow the user's task.
+ * Desktop communication is a bounded two-pane workspace. On a handset a
+ * single pane owns the screen: inbox until selected, then thread plus Back. */
+html[data-super-agent-theme] .main-content .messages-page .chat-layout {
+  width:100%;
+  max-width:1280px;
+  min-width:0;
+  grid-template-columns:280px minmax(0,1fr);
+  gap:12px;
+  margin:0;
+}
+html[data-super-agent-theme] .main-content .messages-page .chat-list,
+html[data-super-agent-theme] .main-content .messages-page .chat-thread {
+  min-width:0;
+  border:1px solid var(--t-border);
+  border-radius:var(--t-card-radius);
+  background:var(--t-paper);
+  box-shadow:none;
+}
+html[data-super-agent-theme] .main-content .messages-page .chat-list {
+  padding:8px;
+}
+html[data-super-agent-theme] .main-content .messages-page .chat-list > button {
+  min-height:60px;
+  gap:10px;
+  padding:10px 12px;
+  border:1px solid transparent;
+  border-radius:var(--t-radius);
+}
+html[data-super-agent-theme] .main-content .messages-page .chat-list > button:hover {
+  background:var(--t-soft-hover);
+}
+html[data-super-agent-theme] .main-content .messages-page .chat-list > button.selected {
+  border-color:var(--t-border);
+  background:var(--t-selected);
+}
+html[data-super-agent-theme] .main-content .messages-page .chat-thread > header {
+  flex:none;
+  gap:10px;
+  padding:10px 16px;
+  min-height:54px;
+  border-bottom:1px solid var(--t-border);
+}
+html[data-super-agent-theme] .main-content .messages-page .chat-thread > header h2 {
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:var(--t-ink);
+}
+html[data-super-agent-theme] .main-content .messages-page .chat-back {
+  display:none;
+  align-items:center;
+  gap:6px;
+  flex:none;
+  min-height:38px;
+  padding:6px 8px;
+  border:0;
+  border-radius:var(--t-radius);
+  background:transparent;
+  color:var(--t-accent-hover);
+  font-size:13px;
+  font-weight:650;
+}
+html[data-super-agent-theme] .main-content .messages-page .chat-back:hover {
+  background:var(--t-soft-hover);
+}
+html[data-super-agent-theme] .main-content .messages-page .messages-scroll {
+  min-width:0;
+  min-height:0;
+  overflow:auto;
+  padding:16px;
+}
+html[data-super-agent-theme] .main-content .messages-page .message {
+  min-width:0;
+  max-width:min(78%,560px);
+}
+html[data-super-agent-theme] .main-content .messages-page .message p {
+  overflow-wrap:anywhere;
+  color:var(--t-ink);
+}
+html[data-super-agent-theme] .main-content .messages-page .chat-composer {
+  flex:none;
+  gap:10px;
+  padding:12px;
+  border-top:1px solid var(--t-border);
+}
+html[data-super-agent-theme] .main-content .messages-page .chat-composer textarea {
+  flex:1;
+  min-width:0;
+  min-height:42px;
+  padding:10px 12px;
+  border:1px solid var(--t-border);
+  border-radius:var(--t-radius);
+  background:var(--t-muted-surface);
+  color:var(--t-ink);
+}
+
+/* Admin table rows compare attributes: the table, not the entire page, scrolls. */
+html[data-super-agent-theme] .main-content .admin-page .admin-users .table-scroll {
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  overflow-x:auto;
+  overscroll-behavior-inline:contain;
+}
+html[data-super-agent-theme] .main-content .admin-page .admin-users table {
+  width:100%;
+  min-width:780px;
+  border-collapse:collapse;
+  border-spacing:0;
+}
+html[data-super-agent-theme] .main-content .admin-page .admin-users th {
+  color:var(--t-muted);
+  background:transparent;
+  border-bottom:1px solid var(--t-border);
+  text-align:left;
+  white-space:nowrap;
+}
+html[data-super-agent-theme] .main-content .admin-page .admin-users tbody td {
+  padding:12px;
+  border-bottom:1px solid var(--t-border);
+  background:transparent;
+  border-radius:0;
+  color:var(--t-ink);
+}
+html[data-super-agent-theme] .main-content .admin-page .admin-users tbody tr:hover td {
+  background:var(--t-soft-hover);
+}
+html[data-super-agent-theme] .main-content .admin-page .admin-users td .actions {
+  gap:6px;
+  flex-wrap:wrap;
+}
+html[data-super-agent-theme] .main-content .admin-page .admin-users td .button {
+  min-height:36px;
+  padding:7px 10px;
+}
+html[data-super-agent-theme] .main-content .admin-page .admin-content-list .empty {
+  min-height:60px;
+  padding:15px;
+  background:transparent;
+}
+html[data-super-agent-theme] .main-content .admin-page .admin-audit-list > div,
+html[data-super-agent-theme] .main-content .admin-page .admin-content-item {
+  padding:var(--space-3) 0;
+  border-bottom:1px solid var(--t-border);
+  border-radius:0;
+  background:transparent;
+}
+html[data-super-agent-theme] .main-content .admin-page :is(.admin-audit-list > div,.admin-content-item):last-child {
+  border-bottom:0;
+}
+html[data-super-agent-theme] .main-content .admin-page .operations-grid {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+html[data-super-agent-theme] .main-content .admin-page .operations-metrics strong {
+  font-size:var(--text-xl);font-variant-numeric:tabular-nums;
+}
+html[data-super-agent-theme] .main-content .admin-page .admin-audit-list {
+  gap:0;
+}
+html[data-super-agent-theme] .main-content .admin-page .admin-content-list > div {
+  gap:0;max-height:none;overflow:visible;
+}
+html[data-super-agent-theme] .main-content .admin-page .admin-content-item :is(p,h3) {
+  margin:0 0 var(--space-2);
+  line-height:1.5;
+}
+html[data-super-agent-theme] .main-content .admin-page .admin-content-item .preserve-text {
+  margin:0 0 var(--space-2);font-size:14px;
+}
+html[data-super-agent-theme] .main-content .admin-page .admin-content-item a {
+  color:var(--t-accent-hover);font-size:13px;
+}
+@media(max-width:780px) {
+  html[data-super-agent-theme] .main-content .admin-page .operations-grid,
+  html[data-super-agent-theme] .main-content .admin-page .admin-content-grid {
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+@media(max-width:720px) {
+  html[data-super-agent-theme] .main-content .messages-page .chat-layout {
+    display:block;
+    height:auto;
+    min-height:0;
+  }
+  html[data-super-agent-theme] .main-content .messages-page .chat-layout:not(.has-current) .chat-thread {
+    display:none;
+  }
+  html[data-super-agent-theme] .main-content .messages-page .chat-layout.has-current .chat-list {
+    display:none;
+  }
+  html[data-super-agent-theme] .main-content .messages-page .chat-layout.has-current .chat-thread {
+    display:flex;
+    flex-direction:column;
+    height:clamp(420px,calc(100dvh - 250px),780px);
+    min-height:0;
+  }
+  html[data-super-agent-theme] .main-content .messages-page .chat-list {
+    max-height:calc(100dvh - 220px);
+    min-height:220px;
+  }
+  html[data-super-agent-theme] .main-content .messages-page .chat-back {
+    display:inline-flex;
+  }
+  html[data-super-agent-theme] .main-content .messages-page .message {
+    max-width:92%;
+  }
+  html[data-super-agent-theme] .main-content .messages-page .chat-composer {
+    padding:10px;
+  }
+}
+
+
+/* Shared floating interaction geometry: all first-party menus and filters
+ * use the same visible-viewport constraint and allow internal scrolling.
+ * A popover never pushes its first action out of a short phone viewport. */
+html[data-super-agent-theme] .floating-popover-panel {
+  max-width:calc(100vw - 16px);
+  max-height:calc(100dvh - 16px);
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  box-sizing:border-box;
+}
+html[data-super-agent-theme] .floating-popover-panel.vertical-menu-panel a {
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+html[data-super-agent-theme] .floating-popover-panel.account-popover :is(a,button) {
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+html[data-super-agent-theme] .floating-popover-panel.facet-popover-panel {
+  max-height:calc(100dvh - 16px);
+}
+
+/* Modal dialogs use the same first-party surface vocabulary as all menus.
+ * Only first-party .modal surfaces are restyled: external/native tools own
+ * their own dialogs and CSS. */
+html[data-super-agent-theme] .modal {
+  box-sizing:border-box;
+  width:min(460px,calc(100vw - 24px));
+  max-width:calc(100vw - 24px);
+  max-height:min(88dvh,calc(100dvh - 24px));
+  padding:var(--sa-dialog-padding,16px);
+  background:var(--t-paper);
+  color:var(--t-ink);
+  border:1px solid var(--t-border);
+  border-radius:var(--sa-overlay-radius,var(--t-card-radius));
+  box-shadow:var(--sa-overlay-shadow,var(--t-shadow));
+  overscroll-behavior:contain;
+}
+html[data-super-agent-theme] .modal.wide {
+  width:min(660px,calc(100vw - 24px));
+}
+/* Post detail is a media workspace, not a 460px confirmation dialog.
+ * The desktop two-column gallery reserves >=360px for the conversation. */
+html[data-super-agent-theme] .modal.post-view {
+  width:min(1040px,calc(100vw - 24px));
+  max-width:calc(100vw - 24px);
+  height:min(720px,calc(100dvh - 24px));
+  max-height:calc(100dvh - 24px);
+  padding:0;
+  border:1px solid var(--t-border);
+  border-radius:var(--sa-overlay-radius,var(--t-card-radius));
+}
+@media(max-width:720px) {
+  html[data-super-agent-theme] .modal.post-view {
+    width:100vw;
+    max-width:none;
+    height:100dvh;
+    max-height:none;
+    padding:0;
+    border:0;
+    border-radius:0;
+  }
+}
+html[data-super-agent-theme] .modal > header {
+  gap:12px;
+  min-width:0;
+  margin-bottom:12px;
+  border-bottom:1px solid var(--t-border);
+}
+html[data-super-agent-theme] .modal h2 {
+  color:var(--t-ink);
+  font-size:18px;
+  line-height:1.4;
+}
+html[data-super-agent-theme] .modal :is(input,textarea,select) {
+  max-width:100%;
+  min-width:0;
+  border-radius:var(--t-radius);
+  color:var(--t-ink);
+}
+html[data-super-agent-theme] .modal :is(.modal-return,button.secondary) {
+  border-radius:var(--t-radius);
+}
+@media(max-width:620px) {
+  html[data-super-agent-theme] .modal {
+    width:calc(100vw - 20px);
+    max-width:calc(100vw - 20px);
+    max-height:calc(100dvh - 20px);
+    padding:16px;
+  }
+}
+
+
+/* Dialog control hierarchy is shared regardless of the dialog portal's place
+ * in the document tree; .main-content button styles cannot reach it. */
+html[data-super-agent-theme] .modal :is(input:not([type=checkbox]):not([type=radio]),textarea,select) {
+  min-height:40px;
+  background:var(--t-paper);
+  color:var(--t-ink);
+  border:1px solid var(--t-border);
+  border-radius:var(--t-radius);
+}
+html[data-super-agent-theme] .modal :is(.button,button.primary) {
+  min-height:40px;
+  background:var(--t-accent);
+  color:var(--t-accent-ink);
+  border:1px solid var(--t-accent);
+  border-radius:var(--t-radius);
+  box-shadow:none;
+}
+html[data-super-agent-theme] .modal :is(.button,button.primary):hover:not(:disabled) {
+  background:var(--t-accent-hover);
+  color:var(--t-accent-ink);
+  border-color:var(--t-accent-hover);
+}
+html[data-super-agent-theme] .modal :is(.button.secondary,button.secondary,.modal-return) {
+  min-height:38px;
+  background:var(--t-muted-surface);
+  color:var(--t-ink);
+  border:1px solid var(--t-border);
+  border-radius:var(--t-radius);
+  box-shadow:none;
+}
+html[data-super-agent-theme] .modal :is(.button.secondary,button.secondary,.modal-return):hover:not(:disabled) {
+  background:var(--t-soft-hover);
+  color:var(--t-ink);
+}
+html[data-super-agent-theme] .modal :is(button,input,select,textarea):focus-visible {
+  outline:2px solid var(--t-accent);
+  outline-offset:2px;
+}
+
+/* Account sections must keep their intrinsic height; scrolling belongs to
+ * the popover, not to compressed menu groups when extra links are added. */
+html[data-super-agent-theme] .floating-popover-panel.account-popover > .account-popover-group {
+  flex:0 0 auto;
+  min-height:min-content;
+}
+
+
+/* Unified portal interactions: administrative navigation scrolls away, only
+ * content-level tables scroll independently. */
+html[data-super-agent-theme] .admin-page .page-nav.admin-nav {
+  position:static;
+  top:auto;
+}
+
+/* Native-size images stay contained in the original gallery and may be
+ * expanded to a full-viewport image dialog without a new modal component. */
+html[data-super-agent-theme] .post-gallery-expand {
+  display:flex;
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  align-items:center;
+  justify-content:center;
+  padding:0;
+  border:0;
+  background:transparent;
+  cursor:zoom-in;
+}
+html[data-super-agent-theme] .post-gallery-expand > img {
+  display:block;
+  max-width:100%;
+  max-height:100%;
+  width:auto;
+  height:auto;
+  object-fit:contain;
+}
+html[data-super-agent-theme] .modal.post-photo-viewer[open] {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:min(1600px, calc(100vw - 24px));
+  max-width:none;
+  height:min(1100px, calc(100dvh - 24px));
+  max-height:none;
+  padding:16px;
+  overflow:hidden;
+}
+html[data-super-agent-theme] .modal.post-photo-viewer[open] > header {
+  position:absolute;
+  top:12px;
+  left:12px;
+  z-index:1;
+}
+html[data-super-agent-theme] .modal.post-photo-viewer[open] > img {
+  display:block;
+  max-width:100%;
+  max-height:100%;
+  width:auto;
+  height:auto;
+  object-fit:contain;
+}
+html[data-super-agent-theme] .post-delete-action {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:38px;
+  padding:0 12px;
+  border:1px solid var(--t-border);
+  border-radius:var(--t-radius);
+  color:var(--t-ink);
+  background:var(--t-paper);
+  font:inherit;
+  cursor:pointer;
+}
+html[data-super-agent-theme] .post-delete-action:hover {
+  background:var(--t-soft-hover);
+}
+html[data-super-agent-theme] .post-delete-action:focus-visible {
+  outline:2px solid var(--t-accent);
+  outline-offset:2px;
+}
+
+
+/* Wallet is a reading workflow, not a second dashboard. Keep a compact
+ * balance summary above a full-width ledger; use the same row system for
+ * personal activity and wallet transactions. */
+html[data-super-agent-theme] .main-content .account-page :is(.wallet-page,.account-saves).account-surface {
+  padding:0;margin:0;background:transparent;border:0;box-shadow:none;
+}
+html[data-super-agent-theme] .main-content .account-page .wallet-layout {
+  grid-template-columns:minmax(0,1fr);
+  align-items:stretch;
+  gap:var(--sa-section-gap);
+}
+html[data-super-agent-theme] .main-content .account-page .wallet-summary {
+  display:grid;
+  grid-template-columns:auto auto minmax(0,1fr);
+  align-items:center;
+  gap:16px;
+  min-width:0;
+  padding:var(--sa-panel-padding);
+  background:var(--t-paper);
+  border:1px solid var(--t-border);
+  border-radius:var(--sa-surface-radius);
+}
+html[data-super-agent-theme] .main-content .account-page .wallet-summary .wallet-label {
+  margin:0;
+  white-space:nowrap;
+}
+html[data-super-agent-theme] .main-content .account-page .wallet-summary .balance {
+  padding:0;
+  font-size:var(--text-xl);
+  font-weight:650;
+  color:var(--t-ink);
+  font-variant-numeric:tabular-nums;
+}
+html[data-super-agent-theme] .main-content .account-page .wallet-summary .muted {
+  margin:0;
+}
+html[data-super-agent-theme] .main-content .account-page .wallet-ledger {
+  background:var(--t-paper);
+  border:1px solid var(--t-border);
+  border-radius:var(--sa-surface-radius);
+  box-shadow:none;
+  padding:var(--sa-panel-padding);
+}
+html[data-super-agent-theme] .main-content .account-page .wallet-ledger .section-card-title {
+  margin:0 0 var(--sa-card-gap);
+}
+html[data-super-agent-theme] .main-content .account-page :is(.wallet-ledger,.account-records) table {
+  width:100%;
+  border-collapse:collapse;
+  border-spacing:0;
+}
+html[data-super-agent-theme] .main-content .account-page :is(.wallet-ledger,.account-records) :is(th,td) {
+  padding:10px 12px;
+  line-height:1.45;
+  vertical-align:middle;
+}
+html[data-super-agent-theme] .main-content .account-page :is(.wallet-ledger,.account-records) th {
+  font-size:13px;
+  font-weight:650;
+  color:var(--t-muted);
+  border-bottom:1px solid var(--t-border);
+  background:transparent;
+  text-align:left;
+  white-space:nowrap;
+}
+html[data-super-agent-theme] .main-content .account-page :is(.wallet-ledger,.account-records) td {
+  font-size:14px;
+}
+html[data-super-agent-theme] .main-content .account-page .account-records :is(th,td):first-child {
+  width:170px;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+html[data-super-agent-theme] .main-content .account-page .account-records :is(th,td):last-child {
+  width:120px;
+}
+html[data-super-agent-theme] .main-content .account-page .wallet-ledger :is(th,td):first-child {
+  width:170px;
+}
+html[data-super-agent-theme] .main-content .account-page .wallet-ledger :is(th,td):nth-child(n+3) {
+  width:105px;
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+/* Narrow record reading must expose every field without a sideways gesture. */
+html[data-super-agent-theme] .main-content .account-page .record-list {
+  display:none;list-style:none;margin:0;padding:0;
+}
+@media(max-width:760px) {
+  html[data-super-agent-theme] .main-content .account-page :is(.wallet-ledger,.account-records) > .table-scroll {
+    display:none;
+  }
+  html[data-super-agent-theme] .main-content .account-page .record-list {
+    display:block;
+  }
+  html[data-super-agent-theme] .main-content .account-page .record-list > li {
+    padding:var(--sa-card-gap) 0;overflow-wrap:anywhere;
+    border-bottom:1px solid var(--t-border);
+  }
+  html[data-super-agent-theme] .main-content .account-page .record-list > li:first-child {padding-top:0;}
+  html[data-super-agent-theme] .main-content .account-page .record-list > li:last-child {border-bottom:0;padding-bottom:0;}
+  html[data-super-agent-theme] .main-content .account-page .record-list strong {
+    color:var(--t-ink);font-weight:var(--weight-semibold);
+  }
+  html[data-super-agent-theme] .main-content .account-page .record-list dl {
+    display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-2) var(--sa-card-gap);
+    margin:var(--space-3) 0 0;font-size:var(--text-body);
+  }
+  html[data-super-agent-theme] .main-content .account-page .record-list dt {color:var(--t-muted);}
+  html[data-super-agent-theme] .main-content .account-page .record-list dd {
+    margin:0;text-align:right;min-width:0;font-variant-numeric:tabular-nums;
+  }
+}
+@media(max-width:760px) {
+  html[data-super-agent-theme] .main-content .account-page .wallet-summary {
+    grid-template-columns:minmax(0,1fr) auto;
+  }
+  html[data-super-agent-theme] .main-content .account-page .wallet-summary .muted {
+    grid-column:1 / -1;
+  }
+}
+
+
+/* Messaging: a contact is a list row, not a card inside another card.
+ * Shared semantic typography, interactive row height, and no duplicate
+ * page introduction above the actual inbox controls. */
+html[data-super-agent-theme] .main-content .messages-page .contacts-section {
+  max-width:960px;
+  gap:12px;
+}
+html[data-super-agent-theme] .main-content .messages-page .contacts-toolbar {
+  min-height:38px;
+  margin:0;
+}
+html[data-super-agent-theme] .main-content .messages-page .contacts-section .contact-list {
+  padding:0;
+  margin:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+html[data-super-agent-theme] .main-content .messages-page .contact-list .person-row {
+  box-sizing:border-box;
+  display:flex;
+  width:100%;
+  min-width:0;
+  min-height:60px;
+  align-items:center;
+  gap:12px;
+  padding:10px 14px;
+  margin:0;
+  border:0;
+  border-bottom:1px solid var(--t-border);
+  border-radius:0;
+  background:transparent;
+  color:var(--t-ink);
+  text-decoration:none;
+}
+html[data-super-agent-theme] .main-content .messages-page .contact-list .person-row:hover {
+  background:var(--t-soft-hover);
+}
+html[data-super-agent-theme] .main-content .messages-page .contact-list .person-row:focus-visible {
+  outline:2px solid var(--t-accent);
+  outline-offset:-2px;
+}
+html[data-super-agent-theme] .main-content .messages-page .contact-list .person-row span {
+  min-width:0;
+}
+html[data-super-agent-theme] .main-content .messages-page .contact-list .person-row strong {
+  font-size:14px;
+  font-weight:650;
+}
+html[data-super-agent-theme] .main-content .messages-page .contact-list .person-row small {
+  font-size:12px;
+  color:var(--t-muted);
+}
+html[data-super-agent-theme] .main-content .messages-page .chat-list > header h2 {
+  margin:0;
+  font-size:16px;
+  font-weight:650;
+  color:var(--t-ink);
+}
+
+/* Shared first-party transient surfaces. Embedded native dialogs keep their own UI. */
+html[data-super-agent-theme] :is(.toast,.tooltip,[role="tooltip"],.drawer){
+  background:var(--t-paper);
+  color:var(--t-ink);
+  border:1px solid var(--t-border);
+  border-radius:var(--sa-overlay-radius);
+  box-shadow:var(--sa-overlay-shadow);
+}
+
+/* Shared shell geometry is constant across color palettes. */
+html[data-super-agent-theme] .portal-navigation-island :is(
+  .portal-nav > a,.portal-nav .floating-popover-trigger
+){border-radius:var(--sa-control-radius);}
+html[data-super-agent-theme] .main-content .auth-gate{
+  box-sizing:border-box;
+  width:min(460px,100%);max-width:calc(100vw - 24px);
+  margin:clamp(24px,5vh,60px) auto;padding:clamp(20px,4vw,32px);
+  border:1px solid var(--t-border);border-radius:8px;
+  background:var(--t-paper);color:var(--t-ink);box-shadow:none;
+}
+html[data-super-agent-theme] .main-content .auth-gate-brand{
+  display:block;width:52px;height:52px;margin:0 auto 16px;
+  border:0;border-radius:0;background:transparent;box-shadow:none;
+}
+html[data-super-agent-theme] .main-content .auth-gate h2{
+  color:var(--t-ink);font-size:20px;margin:0 0 10px;
+}
+html[data-super-agent-theme] .main-content .auth-gate p{
+  color:var(--t-muted);margin:0 auto 20px;max-width:40ch;line-height:1.65;
+}
+/* Back action: transparent shell + exactly one framed icon. */
+html[data-super-agent-theme] .modal.post-view > header{
+  width:44px;height:44px;min-height:44px;margin:0;padding:0;
+  background:transparent;border:0;border-radius:0;box-shadow:none;
+}
+html[data-super-agent-theme] .modal.post-view > header .modal-return{
+  display:inline-flex;align-items:center;justify-content:center;
+  box-sizing:border-box;width:42px;height:42px;min-width:42px;min-height:42px;
+  padding:0;background:var(--t-paper);color:var(--t-ink);
+  border:1px solid var(--t-border);border-radius:5px;box-shadow:none;
+}
+html[data-super-agent-theme] .modal.post-view > header .modal-return:hover{
+  background:var(--t-soft-hover);border-color:var(--t-accent);
+}
+
+/* Gallery gestures preserve vertical page scrolling and browser pinch zoom. */
+html[data-super-agent-theme] .post-view .post-gallery:has(img),
+html[data-super-agent-theme] .post-photo-swipe {
+  touch-action:pan-y pinch-zoom;
+}
+html[data-super-agent-theme] .modal.post-photo-viewer[open] > .post-photo-swipe{
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+  width:100%;height:100%;min-width:0;min-height:0;
+  outline-offset:-4px;
+}
+html[data-super-agent-theme] .post-photo-swipe > img {
+  display:block;width:auto;height:auto;
+  max-width:100%;max-height:100%;
+  object-fit:contain;
+}
+html[data-super-agent-theme] .post-photo-viewer-controls {
+  position:absolute;left:50%;bottom:12px;
+  transform:translateX(-50%);
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  min-height:42px;padding:4px 6px;
+  background:var(--t-paper);color:var(--t-ink);
+  border:1px solid var(--t-border);border-radius:5px;
+  box-shadow:none;
+  font-variant-numeric:tabular-nums;
+}
+html[data-super-agent-theme] .post-photo-viewer-controls button {
+  display:grid;place-items:center;
+  width:36px;height:36px;min-height:36px;padding:0;
+  border:0;border-radius:5px;
+  background:transparent;color:var(--t-ink);
+}
+html[data-super-agent-theme] .post-photo-viewer-controls button:hover:not(:disabled){
+  background:var(--t-soft-hover);
+}
+html[data-super-agent-theme] .post-photo-viewer-controls button:disabled{
+  opacity:.4;cursor:not-allowed;
+}
+html[data-super-agent-theme] .post-photo-viewer-controls button:focus-visible{
+  outline:2px solid var(--t-accent);outline-offset:1px;
+}
+/* Local compose preview belongs to the authoring dialog, not the feed. */
+html[data-super-agent-theme] .compose-video-preview {
+  display:grid;justify-items:start;gap:8px;
+  padding:12px;
+  background:var(--t-muted-surface);
+  border:1px solid var(--t-border);border-radius:8px;
+}
+html[data-super-agent-theme] .compose-video-preview video {
+  display:block;
+  width:min(100%,560px);
+  max-height:300px;
+  background:#0c1017;object-fit:contain;border-radius:5px;
+}
+html[data-super-agent-theme] .compose-video-preview small {
+  color:var(--t-muted);font-size:12px;
+}
+
+/* Real still-frame posters for validated videos, with a legible play affordance. */
+html[data-super-agent-theme] .feed-video-placeholder {
+  isolation:isolate;color:#fff;
+}
+html[data-super-agent-theme] .feed-video-placeholder .feed-video-poster {
+  position:absolute;inset:0;
+  width:100%;height:100%;max-height:none;
+  opacity:1;object-fit:cover;transition:none;
+}
+html[data-super-agent-theme] .feed-video-placeholder:has(.feed-video-poster)::after{
+  position:absolute;inset:0;content:"";
+  background:linear-gradient(180deg,rgb(0 0 0 / 10%),rgb(0 0 0 / 50%));
+  pointer-events:none;
+}
+html[data-super-agent-theme] .feed-video-placeholder > :is(svg,span) {
+  position:relative;z-index:1;
+  filter:drop-shadow(0 1px 2px rgb(0 0 0 / 45%));
+}
+
+/* Medium desktop has seven destinations: compact whole labels rather than a
+ * cut-off half-button at the left edge of a horizontal nav rail. */
+@media (min-width:921px) and (max-width:1280px) {
+  html[data-super-agent-theme] .portal-nav {gap:2px;}
+  html[data-super-agent-theme] .portal-navigation-island .vertical-menu:not(.community-menu) > .floating-popover-trigger {
+    width:66px;min-width:66px;padding-inline:6px;gap:4px;
+  }
+  html[data-super-agent-theme] .portal-navigation-island .community-menu > .floating-popover-trigger {
+    width:94px;min-width:94px;padding-inline:8px;gap:5px;
+  }
+  html[data-super-agent-theme] .portal-navigation-island .portal-nav > a {
+    flex:0 0 auto;padding-inline:9px;
+  }
+}
+
+/* Separate the utility row from primary navigation on phones. The same
+ * registry and menu instances remain in use; only geometry changes. On the
+ * smallest screens native scrolling remains available with edge cues. */
+@media (max-width:720px) {
+  html[data-super-agent-theme] {
+    --header-island-height:44px;
+    --header-height:calc(2 * var(--header-island-height) + var(--space-1));
+  }
+  html[data-super-agent-theme] .portal-nav-rail {position:relative;}
+  html[data-super-agent-theme] .portal-nav {gap:2px;}
+  html[data-super-agent-theme] .portal-navigation-island .vertical-menu > .floating-popover-trigger,
+  html[data-super-agent-theme] .portal-navigation-island .community-menu > .floating-popover-trigger,
+  html[data-super-agent-theme] .portal-navigation-island .portal-nav > a {
+    width:auto;min-width:var(--ds-control-sub);padding-inline:var(--space-1);
+    gap:2px;font-size:12px;justify-content:center;
+  }
+  html[data-super-agent-theme] .portal-nav-rail[data-nav-more-left]::before,
+  html[data-super-agent-theme] .portal-nav-rail[data-nav-more-right]::after {
+    position:absolute;top:50%;transform:translateY(-50%);
+    display:grid;place-items:center;box-sizing:border-box;
+    width:18px;height:34px;z-index:1;
+    pointer-events:none;
+    color:var(--t-header-ink);background:var(--t-header);
+    font-family:var(--font-ui);font-size:22px;font-weight:600;line-height:1;
+  }
+  html[data-super-agent-theme] .portal-nav-rail[data-nav-more-left]::before {
+    content:"‹";left:3px;
+    background:linear-gradient(to right,var(--t-header) 72%,transparent);
+  }
+  html[data-super-agent-theme] .portal-nav-rail[data-nav-more-right]::after {
+    content:"›";right:3px;
+    background:linear-gradient(to left,var(--t-header) 72%,transparent);
+  }
+}
+
+/* A detail dialog follows the same semantic type, input and single-frame
+ * control vocabulary as the public feed and settings pages. */
+html[data-super-agent-theme] .modal.post-view :is(
+  .post-conversation,.detail-author,.detail-author .author,
+  .detail-author strong,.post-discussion-scroll,.post-discussion-scroll h1,
+  .detail-copy,.post-conversation .comment,.post-conversation .comment strong,
+  .post-conversation .comment p,.conversation-footer
+){color:var(--t-ink);background-color:var(--t-paper);}
+html[data-super-agent-theme] .modal.post-view :is(
+  .detail-author small,.comment small,.comments-heading,.detail-tags button
+){color:var(--t-muted);}
+html[data-super-agent-theme] .modal.post-view .detail-author {
+  min-height:0;padding:var(--sa-panel-padding);
+  border-bottom:1px solid var(--t-border);
+}
+/* The media well may remain neutral/dark for photographs; its separation
+ * follows the same thin semantic divider as the conversation. */
+html[data-super-agent-theme] .modal.post-view .post-gallery {
+  border-right:1px solid var(--t-border);
+  border-bottom:0;
+}
+@media(max-width:920px) {
+  html[data-super-agent-theme] .modal.post-view .post-gallery {
+    border-right:0;
+    border-bottom:1px solid var(--t-border);
+  }
+}
+/* On text-only posts the back control shares the author row, not a photo.
+ * Reserve its slot only where the centered reading column can intersect it. */
+@media(max-width:860px) {
+  html[data-super-agent-theme] .modal.post-view .text-only .detail-author {
+    padding-inline-start:calc(var(--sa-panel-padding) + var(--ds-control-main) + var(--space-2));
+  }
+}
+html[data-super-agent-theme] .modal.post-view .post-discussion-scroll {
+  padding:var(--sa-panel-padding);
+}
+html[data-super-agent-theme] .modal.post-view .post-discussion-scroll h1 {
+  font-size:var(--text-lg);font-weight:650;line-height:1.45;margin:0 0 var(--sa-card-gap);
+}
+html[data-super-agent-theme] .modal.post-view .detail-copy {
+  font-size:14px;line-height:1.6;
+}
+html[data-super-agent-theme] .modal.post-view .detail-tags {
+  margin:var(--sa-card-gap) 0;
+}
+html[data-super-agent-theme] .modal.post-view .detail-tags button {
+  color:var(--t-accent-hover);
+}
+html[data-super-agent-theme] .modal.post-view .comments-heading {
+  margin-top:var(--sa-section-gap);padding-top:var(--sa-card-gap);
+  border-top:1px solid var(--t-border);font-weight:650;
+}
+html[data-super-agent-theme] .modal.post-view .post-discussion-scroll .empty {
+  padding:var(--sa-panel-padding) 0;color:var(--t-muted);
+}
+html[data-super-agent-theme] .modal.post-view .conversation-footer {
+  border-top:1px solid var(--t-border);
+}
+html[data-super-agent-theme] .modal.post-view .gallery-controls{
+  gap:4px;bottom:16px;padding:4px;
+  color:var(--t-ink);background:var(--t-paper);
+  border:1px solid var(--t-border);border-radius:5px;box-shadow:none;
+}
+html[data-super-agent-theme] .modal.post-view .gallery-controls button{
+  width:36px;height:36px;min-height:36px;padding:0;
+  color:var(--t-ink);background:transparent;
+  border:0;border-radius:5px;box-shadow:none;
+}
+html[data-super-agent-theme] .modal.post-view .gallery-controls button:hover:not(:disabled){
+  background:var(--t-soft-hover);
+}
+html[data-super-agent-theme] .modal.post-view .gallery-controls button:disabled {
+  color:var(--t-muted);opacity:.45;
+}
+html[data-super-agent-theme] .modal.post-view .conversation-footer .post-actions button {
+  color:var(--t-muted);background:transparent;
+  border:0;box-shadow:none;
+}
+html[data-super-agent-theme] .modal.post-view .conversation-footer .post-actions button[aria-label="取消点赞"] .action-glyph {
+  color:var(--sa-heart-red);fill:var(--sa-heart-red);
+}
+html[data-super-agent-theme] .modal.post-view .conversation-footer .post-actions button:hover {
+  color:var(--t-ink);
+}
+html[data-super-agent-theme] .modal.post-view .conversation-footer input {
+  background:var(--t-muted-surface);color:var(--t-ink);
+  border:1px solid var(--t-border);border-radius:5px;
+}
+html[data-super-agent-theme] .modal.post-view .conversation-footer .comment-send {
+  background:var(--t-accent);color:var(--t-accent-ink);
+  border:1px solid var(--t-accent);border-radius:5px;box-shadow:none;
+}
+
+/* Clean global studio controls & badges — zero legacy border/radius bleed outside .main-content. */
+html[data-super-agent-theme] :is(.button,.studio-button) {
+  border-radius:var(--t-radius);
+  box-shadow:none;
+}
+html[data-super-agent-theme] :is(.button.primary,.studio-button.primary) {
+  background:var(--t-accent);
+  color:var(--t-accent-ink);
+  border:1px solid var(--t-accent);
+}
+html[data-super-agent-theme] :is(.button.primary,.studio-button.primary):hover:not(:disabled) {
+  background:var(--t-accent-hover);
+  border-color:var(--t-accent-hover);
+  color:var(--t-accent-ink);
+}
+html[data-super-agent-theme] :is(.button.secondary,.studio-button.secondary,.studio-button--neutral) {
+  background:var(--t-muted-surface);
+  color:var(--t-ink);
+  border:1px solid var(--t-border);
+}
+html[data-super-agent-theme] :is(.button.secondary,.studio-button.secondary,.studio-button--neutral):hover:not(:disabled) {
+  background:var(--t-soft-hover);
+  border-color:var(--t-border-strong);
+  color:var(--t-ink);
+}
+html[data-super-agent-theme] :is(.project-kind,.project-action,.badge,.pill,.status-tag,.ui-status,.ui-badge) {
+  border-radius:6px;
+}

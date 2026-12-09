@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    name: Server & portable modules
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+        working-directory: server
+      - run: npm test
+        working-directory: server
+      - name: Validate Core-only instance profile
+        run: SUPER_AGENT_FIELDS= npm run instance:check
+        working-directory: server
+      - name: Validate Example Field Pack instance profile
+        run: SUPER_AGENT_FIELDS=example npm run instance:check
+        working-directory: server
+      - name: Install standalone Operator dependencies
+        run: npm ci
+        working-directory: modules/server-infrastructure/operator
+      - name: Verify portable Operator contracts
+        run: npm test
+        working-directory: modules/server-infrastructure/operator
+      - name: Verify portable Server Console contracts
+        run: npm test
+        working-directory: modules/server-infrastructure/console
+
+  web:
+    name: Web build & tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: npm test
+        working-directory: web
+      - name: Build Core-only instance
+        run: SUPER_AGENT_FIELDS= npm run build
+        working-directory: web
+      - name: Build Example Field Pack instance
+        run: SUPER_AGENT_FIELDS=example npm run build
+        working-directory: web
+
+  ops:
+    name: Continuity, Living Constraints & Ops
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify portable engineering continuity contract
+        run: PYTHONPATH=modules/engineering-continuity python -m unittest discover -s modules/engineering-continuity/tests -v
+      - name: Verify Living Constraints governance & freshness
+        run: PYTHONPATH=modules/engineering-continuity python -m aneca.living_constraints --root . --strict
+      - name: Verify public boundary, secrets, links & binaries
+        run: python3 ops/audit-public-boundary.py
+      - name: Verify portable infrastructure registration
+        run: PYTHONPATH=modules/server-infrastructure python -m unittest discover -s modules/server-infrastructure/tests -v
+      - name: Test native status collectors
+        run: PYTHONPATH=modules/server-infrastructure python -m unittest discover -s modules/server-infrastructure/status/tests -v
+      - name: Check Python syntax
+        run: python -m py_compile ops/*.py
+      - name: Check shell syntax (if present)
+        shell: bash
+        run: shopt -s nullglob; for f in ops/*.sh; do bash -n "$f"; done
+      - name: Verify release build isolation and rollback
+        run: python3 ops/test-release-prebuild.py
+      - name: Verify operations policy override contract
+        run: python3 ops/test-operations-policy-override.py
+      - name: Validate portable instance rendering
+        run: python3 ops/validate-instance-render.py

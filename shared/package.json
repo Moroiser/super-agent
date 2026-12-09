@@ -1,0 +1,11 @@
+{
+  "name": "@super-agent/shared",
+  "private": true,
+  "type": "module",
+  "description": "Shared identity, Field Pack registry, and domain tracker contracts for Super Agent.",
+  "version": "0.1.0-preview",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  }
+}

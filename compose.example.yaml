@@ -1,0 +1,60 @@
+# Super Agent — Portable One-Command Local & Self-Hosted Stack
+#
+# Quick start:
+#   docker compose -f compose.example.yaml up --build
+#   Open http://127.0.0.1:8080
+#
+# Set SUPER_AGENT_FIELDS="" for a blank Core-only site, or "example" to preview
+# the minimal fictional Field Pack. AI is disabled by default (no API keys needed).
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "3010"
+      SUPER_AGENT_DATA_DIR: "/data"
+      SUPER_AGENT_BRAND: "${SUPER_AGENT_BRAND:-Super Agent}"
+      SUPER_AGENT_FIELDS: "${SUPER_AGENT_FIELDS:-example}"
+      SUPER_AGENT_CATALOG_PROJECTS: "${SUPER_AGENT_CATALOG_PROJECTS:-example-app,example-reference,example-tool}"
+      SUPER_AGENT_PUBLIC_ORIGIN: "${SUPER_AGENT_PUBLIC_ORIGIN:-http://127.0.0.1:8080}"
+      SUPER_AGENT_AI_PROVIDER: "${SUPER_AGENT_AI_PROVIDER:-none}"
+    volumes:
+      - super_agent_data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+      args:
+        SUPER_AGENT_BRAND: "${SUPER_AGENT_BRAND:-Super Agent}"
+        SUPER_AGENT_FIELDS: "${SUPER_AGENT_FIELDS:-example}"
+        SUPER_AGENT_CATALOG_PROJECTS: "${SUPER_AGENT_CATALOG_PROJECTS:-example-app,example-reference,example-tool}"
+        SUPER_AGENT_PUBLIC_ORIGIN: "${SUPER_AGENT_PUBLIC_ORIGIN:-http://127.0.0.1:8080}"
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${SUPER_AGENT_PORT:-8080}:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  super_agent_data:

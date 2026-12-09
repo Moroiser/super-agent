@@ -1,0 +1,28 @@
+{
+  "name": "@super-agent/server",
+  "version": "0.1.0-preview",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js",
+    "media:backfill": "node scripts/backfill-thumbnails.js",
+    "instance:check": "node scripts/validate-instance.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.1",
+    "bcryptjs": "^3.0.2",
+    "better-sqlite3": "^12.0.0",
+    "cheerio": "^1.1.2",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.0.0",
+    "fast-xml-parser": "^5.0.0",
+    "multer": "^2.4.0",
+    "sharp": "0.35.5"
+  },
+  "license": "MIT",
+  "description": "Super Agent Core API server (Express 5 + SQLite) with fail-closed auth and Field Pack seams."
+}

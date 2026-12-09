@@ -1,0 +1,49 @@
+# DESIGN.md — Super Agent `studio` Design System
+
+- **Tier**: 1 (Visual & Interaction Contract)
+- **Verified**: 2026-12-09
+- **Review-After-Days**: 90
+
+Super Agent uses **one unified minimalist light design system (`studio`)** across all first-party shells (Core Portal, Field Pack directories, shared `hot-tracker-kit` dashboards, and the Portable Server Console). Third-party native applications retain their own upstream UIs—Super Agent never injects CSS overrides into external software.
+
+---
+
+## 1. Visual Principles
+
+1. **Calm, High-Contrast Editorial Clarity**: Warm-neutral off-white canvas (`#f6f7f9`) paired with crisp pure-white elevated surfaces (`#ffffff`), hairline borders (`rgba(15, 23, 42, 0.08)`), and deep ink typography (`#0f172a`).
+2. **Restrained Functional Accent**: A single cobalt accent (`#2563eb` / `#1d4ed8`) reserved strictly for primary actions, active navigation states, and focus rings—never decorative rainbow badges or neon gradients.
+3. **Information Density with Breathing Room**: Generous whitespace around clear typographic hierarchy; compact metadata chips only when they carry actionable semantics (status, timestamp, provenance).
+4. **Zero Layout Thrash & Accessible Controls**: Full keyboard navigation (`Tab`, `Enter`, `Escape`), visible `:focus-visible` rings, `44px` minimum touch targets on mobile viewports, and zero horizontal overflow from `375px` to `1440px+`.
+
+---
+
+## 2. Canonical Token Reference
+
+The single source of truth for CSS variables lives in `web/src/theme.css` and `web/src/theme-variants.css` (mirrored to standalone shells such as `modules/server-infrastructure/console/`):
+
+| Token Role | Reference Value | Usage |
+| --- | --- | --- |
+| `--bg` / Canvas | `#f6f7f9` | Page backdrop |
+| `--surface` / Card | `#ffffff` | Primary cards, top navigation island, modals |
+| `--surface-subtle` | `#f1f5f9` | Secondary badges, hover backgrounds, code pills |
+| `--text` / Primary Ink | `#0f172a` | Headings, body copy, primary labels |
+| `--text-muted` | `#475569` | Secondary descriptions, timestamps, captions |
+| `--border` | `#e2e8f0` | Hairline dividers and card outlines |
+| `--accent` | `#2563eb` | Active tabs, primary buttons, links, focus outlines |
+| `--ok` / `--warn` / `--err` | `#0f766e` / `#b45309` / `#be123c` | Semantic runtime health states only |
+
+---
+
+## 3. Navigation & Shell Boundaries
+
+- **Top Navigation Island**: Houses the brand mark, Community entrypoint, enabled Field Pack menus (hidden automatically in Core-only mode), Applications directory, and account/session trigger.
+- **Native App & Intelligence Engine Boundary**: Clicking an external native application or configured native HOT engine opens or navigates cleanly to its own origin—first-party navigation chrome does not attempt to iframe or skin external tools.
+- **Portable Console (`modules/server-infrastructure/console/`)**: Renders as a zero-dependency standalone HTML/CSS/JS shell sharing the same calm light visual grammar, placing **ANECA Engineering Continuity** front-and-center above runtime service telemetry.
+
+---
+
+## Review Triggers
+
+Revisit this design specification whenever:
+1. A formal dark-mode token set is requested and verified end-to-end across Core and standalone shells;
+2. Core navigation structure adds persistent sidebar or multi-workspace switching primitives.
