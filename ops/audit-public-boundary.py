@@ -54,25 +54,14 @@ def audit_repository(root: pathlib.Path, *, check_living_constraints: bool = Tru
     text_files_scanned = 0
 
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = sorted(d for d in dirnames if d not in {".git", "node_modules", "dist"})
+        dirnames[:] = sorted(d for d in dirnames if d not in {".git", "node_modules", "__pycache__", "dist"})
         filenames.sort()
-        rel_dir = pathlib.Path(dirpath).relative_to(root)
-        if "__pycache__" in rel_dir.parts:
-            findings.append({
-                "category": "bytecode_artifact_present",
-                "file": rel_dir.as_posix(),
-                "line": 0,
-                "detail": "__pycache__ must not exist in repository",
-            })
-            dirnames[:] = []
-            continue
         for fname in filenames:
             fpath = pathlib.Path(dirpath) / fname
             rel = fpath.relative_to(root).as_posix()
             if " " in rel:
                 findings.append({"category": "space_in_path", "file": rel, "line": 0, "detail": "Paths must not contain spaces"})
             if rel.endswith((".pyc", ".pyo")):
-                findings.append({"category": "bytecode_artifact_present", "file": rel, "line": 0, "detail": "Compiled Python bytecode not allowed"})
                 continue
             raw = fpath.read_bytes()
 

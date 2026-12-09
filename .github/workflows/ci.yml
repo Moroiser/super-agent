@@ -67,17 +67,19 @@ jobs:
   ops:
     name: Continuity, Living Constraints & Ops
     runs-on: ubuntu-24.04
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Verify portable engineering continuity contract
-        run: PYTHONPATH=modules/engineering-continuity python -m unittest discover -s modules/engineering-continuity/tests -v
-      - name: Verify Living Constraints governance & freshness
-        run: PYTHONPATH=modules/engineering-continuity python -m aneca.living_constraints --root . --strict
       - name: Verify public boundary, secrets, links & binaries
-        run: python3 ops/audit-public-boundary.py
+        run: python3 -B ops/audit-public-boundary.py
+      - name: Verify Living Constraints governance & freshness
+        run: PYTHONPATH=modules/engineering-continuity python3 -B -m aneca.living_constraints --root . --strict
+      - name: Verify portable engineering continuity contract
+        run: PYTHONPATH=modules/engineering-continuity python3 -B -m unittest discover -s modules/engineering-continuity/tests -v
       - name: Verify portable infrastructure registration
         run: PYTHONPATH=modules/server-infrastructure python -m unittest discover -s modules/server-infrastructure/tests -v
       - name: Test native status collectors
