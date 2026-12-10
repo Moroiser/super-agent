@@ -30,7 +30,6 @@ export default function Auth() {
       title={register ? "创建账号" : "登录 " + site.brand}
       onClose={() => setAuth(false)}
     >
-      <p className="muted">同一个账号，连接你的内容、工具与同道。</p>
       <form onSubmit={submit}>
         <label>
           用户名
@@ -59,7 +58,7 @@ export default function Auth() {
             注册获得 100 狗狗币站内积分；密码至少 8 个字符，最多 72 字节。
           </p>
         )}
-        {error && <p className="error">{error}</p>}
+        {error && <p className="error" role="alert">{error}</p>}
         <Button disabled={busy}>
           {busy ? "正在连接…" : register ? "注册并登录" : "登录"}
         </Button>

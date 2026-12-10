@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ArrowUpRight, Award, Coins, Crown, Flame, Gem, Gift, Heart, Sparkles, Star } from "lucide-react";
 import { api, date, num, route } from "../lib/api";
 import { useApp, useResource } from "../lib/state";
@@ -44,9 +44,8 @@ export default function Account({ tab = "wallet" }) {
   return (
     <PageShell
       title="个人中心"
-      description="狗狗币、收藏、使用记录、关系，以及账号与安全管理。"
+      description={session?.token ? session.username : undefined}
       className="account-page"
-      showHead={false}
     >
       {session?.token && (
         <PageNav>
@@ -81,7 +80,7 @@ export function Store({ tab = "gifts" }) {
   const { session } = useApp();
   const activeTab = storeTabs.some(([id]) => id === tab) ? tab : "gifts";
   return (
-    <PageShell title="商店" className="store-page" showHead={false}>
+    <PageShell title="狗狗币商店" className="store-page" showHead={!session?.token}>
       <AuthGate key={session?.id}>
         <StoreContent activeTab={activeTab} />
       </AuthGate>
@@ -112,12 +111,8 @@ function StoreContent({ activeTab }) {
     <>
       <section className="store-hero" aria-label="狗狗币商店概览">
         <div className="store-hero-copy">
-          <span className="store-hero-kicker">
-            <Sparkles size={13} aria-hidden="true" />
-            <span>DOGECOIN BOUTIQUE</span>
-          </span>
-          <h1>狗狗币礼遇商店</h1>
-          <p>用站内狗狗币为好友挑选专属亲密礼物与限定纪念品，传递心意并提升双方亲密度。</p>
+          <h2>挑选送给好友的礼物</h2>
+          <p>使用站内狗狗币兑换。赠送亲密礼物可提升双方亲密值。</p>
         </div>
         <div className="store-hero-wallet">
           <div className="store-wallet-label">
@@ -455,6 +450,17 @@ function Settings() {
   const state = useResource("/api/presence/preferences"),
     devices = useResource("/api/me/sessions", version),
     blocks = useResource("/api/me/blocks", version);
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [avatarPreview, setAvatarPreview] = useState("");
+  useEffect(() => {
+    if (!avatarFile) {
+      setAvatarPreview("");
+      return;
+    }
+    const preview = URL.createObjectURL(avatarFile);
+    setAvatarPreview(preview);
+    return () => URL.revokeObjectURL(preview);
+  }, [avatarFile]);
   async function perform(fn) {
     if (busy) return;
     setBusy(true);
@@ -477,19 +483,37 @@ function Settings() {
       <div className="account-settings-grid">
         <section className="panel settings settings-profile">
         <div className="person-row">
-          <Avatar user={session} size="lg" />
-          <h3 className="section-card-title">{session.username}</h3>
+          {avatarPreview ? (
+            <img className="avatar avatar-lg" src={avatarPreview} alt="待保存的头像" />
+          ) : <Avatar user={session} size="lg" />}
+          <div className="settings-profile-identity">
+            <h2 className="section-card-title">公开资料</h2>
+            <p className="muted" aria-live="polite">{avatarPreview ? "预览 · 尚未保存" : session.username}</p>
+          </div>
         </div>
         <form onSubmit={event=>{
           event.preventDefault();
-          const data = new FormData(event.currentTarget);
+          const form = event.currentTarget;
+          const data = new FormData(form);
           perform(async ()=>{
             const result = await api("/api/me/avatar",{method:"PUT",body:data});
             save({...session,avatar:result.avatar});
+            form.reset();
+            setAvatarFile(null);
             notify("本社区头像已更新");
           });
         }}>
-          <label>本社区头像<input type="file" name="media" accept="image/png,image/jpeg,image/webp" required /></label>
+          <label>
+            本社区头像
+            <input
+              type="file"
+              name="media"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={(event) => setAvatarFile(event.currentTarget.files?.[0] ?? null)}
+              disabled={busy}
+              required
+            />
+          </label>
           <Button disabled={busy}>保存头像</Button>
         </form>
         <form

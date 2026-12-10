@@ -94,10 +94,12 @@ export default function Admin() {
 
   if (instance.forumOrigin === location.origin)
     return <PageShell title="站点管理" className="admin-page"><Empty>公共社区不提供站主管理接口。<a href={new URL("/admin", instance.publicOrigin).href}>前往站主管理</a></Empty></PageShell>;
-  if (session?.role !== "admin") return <Empty>此页面仅向管理员开放。</Empty>;
+  if (session?.role !== "admin") {
+    return <PageShell title="站点管理" className="admin-page"><Empty>此页面仅向管理员开放。</Empty></PageShell>;
+  }
 
   return (
-    <PageShell title="站点管理" className="admin-page" showHead={false}>
+    <PageShell title="站点管理" className="admin-page">
       <PageNav className="admin-nav">
         <Tabs items={SYSTEM_SECTIONS} value={activeTab} onChange={selectTab} label="站点管理页面" />
       </PageNav>

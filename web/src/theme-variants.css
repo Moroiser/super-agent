@@ -2558,3 +2558,321 @@ html[data-super-agent-theme] .main-content .admin-page .admin-users td button {
   font-size:12.5px;
   border-radius:8px;
 }
+
+/* First-party page rhythm and keyboard navigation. */
+.portal-skip-link {
+  position:fixed;
+  inset:12px auto auto 16px;
+  z-index:100;
+  padding:10px 16px;
+  border-radius:8px;
+  background:var(--t-accent-hover);
+  color:var(--t-accent-ink);
+  transform:translateY(calc(-100% - 16px));
+}
+.portal-skip-link:focus-visible { transform:none; }
+.main-content[tabindex]:focus { outline:none; }
+html[data-super-agent-theme] .portal-header {
+  background:rgb(255 255 255 / 86%);
+  border-bottom-color:#d7e1f0;
+}
+html[data-super-agent-theme] .portal-header .portal-brand {
+  letter-spacing:-.055em;
+}
+html[data-super-agent-theme] .portal-header .portal-brand > img {
+  width:32px;
+  height:32px;
+  border-radius:9px;
+  box-shadow:0 3px 10px rgb(23 53 118 / 25%);
+}
+html[data-super-agent-theme] .main-content .page-shell > .page-head {
+  position:relative;
+  align-items:center;
+  gap:16px;
+  min-width:0;
+  min-height:0;
+  padding:clamp(18px, 3vw, 34px) 0 clamp(16px, 2.8vw, 28px);
+  margin:0 0 16px;
+  border-bottom:1px solid var(--t-border);
+}
+html[data-super-agent-theme] .main-content .page-shell > .page-head h1 {
+  font-size:clamp(28px, 4.2vw, 58px);
+  line-height:1.13;
+  font-weight:800;
+  letter-spacing:-.055em;
+  text-wrap:balance;
+}
+html[data-super-agent-theme] .main-content .page-shell > .page-head p {
+  max-width:62ch;
+  margin:10px 0 0;
+}
+html[data-super-agent-theme] .main-content .feed-page > .page-head {
+  padding-bottom:0;
+  margin-bottom:12px;
+  border:0;
+}
+html[data-super-agent-theme] .main-content .feed-stage-bar {
+  min-height:40px;
+  margin:0 0 14px;
+  align-items:center;
+}
+html[data-super-agent-theme] .main-content .feed-stage-meta {
+  color:var(--t-muted);
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+}
+html[data-super-agent-theme] .main-content .feed-view-switcher {
+  border-color:var(--t-border);
+  border-radius:12px;
+  background:rgb(255 255 255 / 70%);
+}
+html[data-super-agent-theme] .main-content .feed-view-btn.is-active {
+  background:var(--t-accent);
+  color:#fff;
+  box-shadow:0 3px 8px rgb(36 83 199 / 20%);
+}
+
+/* The lead story owns the canvas. Media never covers the story controls. */
+html[data-super-agent-theme] .main-content .feed-hero-bento {
+  gap:clamp(12px, 1.55vw, 22px);
+}
+html[data-super-agent-theme] .main-content .feed-hero-lead .post-variant-hero.post-has-media {
+  position:relative;
+  isolation:isolate;
+  min-height:clamp(280px, 35vw, 470px);
+  overflow:clip;
+  border:1px solid rgb(22 40 79 / 18%);
+  background:#101d35;
+  border-radius:20px;
+  box-shadow:0 14px 34px -22px rgb(22 40 79 / 62%);
+}
+html[data-super-agent-theme] .main-content .feed-hero-lead .post-variant-hero.post-has-media .post-media {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  max-height:none;
+  border-radius:0;
+}
+.feed-hero-lead .post-has-media .post-media:focus-visible {
+  outline-offset:-4px;
+  z-index:2;
+}
+.feed-hero-lead .post-variant-hero.post-has-media .post-media::after {
+  position:absolute;
+  inset:0;
+  background:linear-gradient(180deg, transparent 41%, rgb(7 17 37 / 54%) 68%, rgb(7 17 37 / 94%) 100%);
+  content:"";
+  pointer-events:none;
+}
+html[data-super-agent-theme] .main-content .feed-hero-lead .post-variant-hero.post-has-media .content-card-title {
+  z-index:1;
+  margin: auto clamp(16px, 2vw, 30px) 6px;
+  width:auto;
+  color:#fff;
+  font-size:clamp(20px, 2.3vw, 34px);
+  font-weight:780;
+  line-height:1.22;
+  letter-spacing:-.032em;
+  text-shadow:0 2px 14px rgb(0 0 0 / 35%);
+  -webkit-line-clamp:2;
+}
+html[data-super-agent-theme] .main-content .feed-hero-lead .post-variant-hero.post-has-media .content-card-meta {
+  position:relative;
+  z-index:1;
+  margin:0 clamp(16px, 2vw, 30px) 14px;
+  color:#e9f1ff;
+}
+.feed-hero-lead .post-has-media .content-card-meta :is(.author, .card-like) { color:inherit; }
+html[data-super-agent-theme] .main-content .feed-hero-side .post-variant-spotlight {
+  min-height:0;
+  border-radius:16px;
+}
+html[data-super-agent-theme] .main-content .feed-hero-side .post-variant-spotlight .content-card-title {
+  font-size:clamp(15px, 1.5vw, 20px);
+  letter-spacing:-.025em;
+}
+html[data-super-agent-theme] .main-content .feed-stream-divider {
+  margin-block:26px 15px;
+  color:var(--t-ink);
+  font-size:14px;
+  font-weight:730;
+}
+@media (max-width:620px) {
+  html[data-super-agent-theme] .main-content .page-shell > .page-head {
+    padding-top:14px;
+    flex-wrap:wrap;
+  }
+  html[data-super-agent-theme] .main-content .feed-hero-lead .post-variant-hero.post-has-media {
+    min-height:300px;
+    border-radius:15px;
+  }
+  html[data-super-agent-theme] .main-content .feed-stage-bar { flex-wrap:wrap; }
+  html[data-super-agent-theme] .main-content .feed-stage-meta { font-size:12px; }
+}
+
+/* Account and storefront keep actions, balances, and personal information legible. */
+html[data-super-agent-theme] .floating-popover-panel.account-popover {
+  width:264px;
+  border-radius:16px;
+  padding:9px;
+  box-shadow:0 22px 52px -26px rgb(23 40 76 / 52%);
+}
+html[data-super-agent-theme] .main-content .store-page .store-hero {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  min-height:220px;
+  padding:clamp(20px, 4vw, 52px);
+  gap:clamp(20px, 4vw, 52px);
+  border:1px solid #ccd9ef;
+  border-radius:22px;
+  color:var(--t-ink);
+  box-shadow:0 20px 44px -37px rgb(23 49 99 / 58%);
+  background:
+    radial-gradient(ellipse at 95% 0%, #d7e6fc, transparent 57%),
+    linear-gradient(115deg, #fff 12%, #edf4ff 100%);
+}
+.store-hero::before {
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:repeating-linear-gradient(132deg, transparent 0 28px, rgb(50 93 185 / 7%) 29px 30px);
+  mask-image:linear-gradient(90deg, transparent 36%, #000);
+  content:"";
+  pointer-events:none;
+}
+.store-hero-copy h2 {
+  max-width:13em;
+  margin:0 0 12px;
+  color:var(--t-ink);
+  font-size:clamp(28px, 4.2vw, 56px);
+  font-weight:800;
+  letter-spacing:-.055em;
+  line-height:1.1;
+  text-wrap:balance;
+}
+.store-hero-copy p {
+  color:var(--t-muted);
+  max-width:38ch;
+}
+html[data-super-agent-theme] .main-content .store-page .store-hero-wallet {
+  border-radius:15px;
+  border-color:#29487d;
+  background:linear-gradient(125deg, #11264e, #204581);
+  box-shadow:0 16px 38px -24px rgb(26 52 106 / 65%);
+}
+html[data-super-agent-theme] .main-content .store-page .store-product {
+  border-radius:16px;
+}
+html[data-super-agent-theme] .main-content .store-page .store-product-stage {
+  min-height:150px;
+}
+html[data-super-agent-theme] .main-content .store-page .store-product-emblem {
+  box-shadow:0 9px 22px -9px rgb(21 42 84 / 25%);
+}
+html[data-super-agent-theme] .main-content .store-page .store-product-desc {
+  text-wrap:pretty;
+}
+html[data-super-agent-theme] .main-content .account-page :is(.wallet-page, .settings, .account-records, .account-surface.panel) {
+  border-color:#dbe4f2;
+  border-radius:15px;
+}
+html[data-super-agent-theme] .main-content .account-page .settings-profile .person-row {
+  align-items:center;
+  margin-bottom:16px;
+  padding:18px;
+  border:1px solid var(--t-border);
+  border-radius:14px;
+  background:linear-gradient(110deg, #eaf1fc, #f8fbff 65%);
+}
+.settings-profile-identity {
+  flex:1 1 auto;
+  min-width:0;
+}
+.settings-profile-identity :is(h2, p) {
+  margin:0;
+  overflow-wrap:anywhere;
+}
+.settings-profile-identity h2 { font-size:18px; }
+.settings-profile-identity p { margin-top:4px; }
+html[data-super-agent-theme] .main-content .account-page .settings-profile input[type=file] {
+  max-width:100%;
+  padding:5px;
+  font-size:var(--ds-text-caption);
+}
+html[data-super-agent-theme] .main-content .account-page .settings-profile input[type=file]::file-selector-button {
+  max-width:100%;
+  padding:7px 10px;
+  margin-inline-end:9px;
+  border:0;
+  border-radius:7px;
+  background:var(--t-accent-soft);
+  color:var(--t-accent-hover);
+  font:inherit;
+  cursor:pointer;
+}
+
+/* Operational views share the same hierarchy without adding chrome between tasks. */
+html[data-super-agent-theme] .main-content .page-shell :is(.chat-list, .chat-main, .contact-list, .mail-body, .admin-card, .hot-control-candidate) {
+  border-color:#dbe4f2;
+  border-radius:14px;
+}
+html[data-super-agent-theme] .main-content .messages-page :is(.contacts-toolbar, .chat-list > header) {
+  gap:12px;
+  min-height:48px;
+}
+html[data-super-agent-theme] .main-content .messages-page .chat-list > button.selected {
+  border-color:#c7d8ff;
+  background:var(--t-accent-soft);
+}
+html[data-super-agent-theme] .main-content .messages-page :is(.contacts-section, .chat-layout) {
+  padding-top:7px;
+}
+html[data-super-agent-theme] .main-content .admin-page .admin-workspace {
+  padding-top:12px;
+}
+html[data-super-agent-theme] .main-content .admin-page :is(.admin-card, .operations-center .panel) {
+  box-shadow:0 9px 26px -24px rgb(17 36 70 / 50%);
+}
+html[data-super-agent-theme] .main-content :is(.directory-page .project-card, .sources-page .source-project, .sources-page .source-kind-grid > div) {
+  border-radius:15px;
+  border-color:#dbe4f2;
+}
+html[data-super-agent-theme] .main-content .sources-page .source-kind-grid > div {
+  padding:clamp(15px, 2.5vw, 27px);
+  background:linear-gradient(150deg, #fff, #f3f7fe);
+}
+html[data-super-agent-theme] .main-content :is(.auth-gate, .not-found-page .page-shell-body) {
+  padding:clamp(24px, 5vw, 58px);
+  border:1px solid var(--t-border);
+  border-radius:20px;
+  background:radial-gradient(ellipse at 50% 0%, #edf4ff, #fff 76%);
+}
+html[data-super-agent-theme] .main-content .auth-gate h2 {
+  font-size:clamp(21px, 3vw, 34px);
+  letter-spacing:-.045em;
+}
+html[data-super-agent-theme] .modal {
+  border-color:#d7e2f1;
+  box-shadow:0 24px 64px -19px rgb(12 28 53 / 34%);
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  html[data-super-agent-theme] .main-content :is(.store-product, .project-card, .source-project) {
+    transition:border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+  }
+  html[data-super-agent-theme] .main-content :is(.store-product, .project-card, .source-project):hover {
+    transform:translateY(-3px);
+    border-color:#c1d1eb;
+    box-shadow:0 15px 29px -21px rgb(20 48 104 / 35%);
+  }
+}
+@media (max-width:620px) {
+  html[data-super-agent-theme] .main-content .store-page .store-hero {
+    padding:21px;
+    border-radius:15px;
+  }
+  html[data-super-agent-theme] .main-content .store-page .store-product-stage {
+    min-height:116px;
+  }
+}

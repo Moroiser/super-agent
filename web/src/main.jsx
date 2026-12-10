@@ -284,6 +284,7 @@ function App() {
       <div
         className={`app-body${["workbench", "native-section"].includes(view.type) ? " native-open" : ""}`}
       >
+        <a className="portal-skip-link" href="#main-content">跳到正文</a>
         <header className="portal-header">
           <div className="portal-header-inner">
               <div className="portal-navigation-island glass-island">
@@ -348,7 +349,7 @@ function App() {
               </div>
           </div>
         </header>
-        <main className="main-content">
+        <main className="main-content" id="main-content" tabIndex={-1}>
           <Suspense fallback={<Status loading />}>
             {view.type === "native-section" ? (
               <NativeSection url={view.externalUrl} key={view.key} title={view.sectionConfig?.label || "领域服务"} adminField={view.sectionConfig?.adminOnly && view.sectionConfig?.view === "admin" ? view.sectionConfig.verticalId : null} />

@@ -30,14 +30,13 @@ export default function Messages({ tab = "chat", relation = "friends", id = "" }
     : legacyRelation || "friends";
   return (
     <PageShell
-      title="消息"
-      description="会话、联系人关系与站内邮件统一在这里处理。"
+      title="消息与联系人"
       className="messages-page"
-      showHead={false}
     >
       <PageNav>
         <Tabs
           items={tabs}
+          label="消息与联系人页面"
           value={activeTab}
           onChange={(value) =>
             route(value === "contacts" ? "/messages?tab=contacts&relation=friends" : "/messages?tab=" + value)

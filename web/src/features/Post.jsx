@@ -401,7 +401,7 @@ export function PostCard({ post, onChange, priority = false, variant = "default"
   const mediaRatio = variant === "hero" ? 16 / 10 : variant === "spotlight" ? 16 / 10 : variant === "cinema" ? 4 / 3 : ratio;
 
   return (
-    <ContentCard className={cardVariantClass}>
+    <ContentCard className={[cardVariantClass, hasMedia && "post-has-media"].filter(Boolean).join(" ")}>
       {hasMedia ? (
         <button
           className={`post-media${previewing ? " is-previewing" : ""}`}

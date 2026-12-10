@@ -102,11 +102,9 @@ export default function Feed({ query = "", requestedSort = "latest" }) {
 
   return (
     <PageShell
-      title="社区动态"
-      description="站内公开动态与关注内容。"
+      title={query ? "社区搜索" : sort === "hot" ? "热门动态" : sort === "following" ? "关注动态" : "社区动态"}
       className="feed-page"
       ariaLabel="社区动态"
-      showHead={false}
     >
       {query && <PageNav className="feed-page-nav">
         <button className="feed-query" onClick={() => route("/")}>
@@ -119,8 +117,7 @@ export default function Feed({ query = "", requestedSort = "latest" }) {
         <div className="feed-stage-bar" role="toolbar" aria-label="内容展示视图">
           <div className="feed-stage-meta">
             <span className="feed-stage-dot" aria-hidden="true" />
-            <span>{query ? `#${query}` : sort === "hot" ? "热门精选" : sort === "following" ? "关注动态" : "社区精选"}</span>
-            <small>{posts.length} 条动态</small>
+            <span>{posts.length} 条动态</span>
           </div>
           <div className="feed-view-switcher">
             {[
