@@ -317,9 +317,9 @@ function App() {
                             activePrimarySection === item.key ? "page" : undefined
                           }
                         >
-                          <span className="nav-label-long">{item.key === "onlineProjects" ? "Apps" : item.label}</span>
+                          <span className="nav-label-long">{item.key === "onlineProjects" ? (isZh ? "应用" : "Apps") : item.label}</span>
                           <span className="nav-label-short" aria-hidden="true">
-                            {item.key === "onlineProjects" ? "Apps" : item.shortLabel || item.label}
+                            {item.key === "onlineProjects" ? (isZh ? "应用" : "Apps") : item.shortLabel || item.label}
                           </span>
                         </SiteLink>
                       ),
@@ -341,7 +341,7 @@ function App() {
                   onClick={() => requireUser(() => setCompose({}))}
                 >
                   <PenLine size={15} />
-                  <span className="publish-label">New Post</span>
+                  <span className="publish-label">{isZh ? "发布" : "New Post"}</span>
                 </Button>
                 <AccountMenu key={session?.id || "guest"} />
               </div>

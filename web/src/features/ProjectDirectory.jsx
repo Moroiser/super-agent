@@ -21,6 +21,7 @@ import {
   Paintbrush,
   Warehouse,
 } from "lucide-react";
+import { instance } from "../config/instance";
 import {
   kinds,
   projectsForArea,

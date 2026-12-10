@@ -14,5 +14,5 @@ test("Community modes are in the shared topbar popover and not duplicated in Fee
  assert.match(main,/<Feed requestedSort=\{feedSort\}/);
  assert.doesNotMatch(feed + menu,/location\.search/);
  assert.doesNotMatch(feed,/<Tabs/);
- assert.match(main,/item.key === "onlineProjects" \? "Apps"/);
+ assert.match(main,/item.key === "onlineProjects" \? \(isZh \? "应用" : "Apps"\)/);
 });
