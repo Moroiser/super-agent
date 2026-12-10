@@ -13,8 +13,8 @@ export const mediaPolicy = Object.freeze({
   thumbnailQuality: 74,
 });
 
-// Deployers declare optional native application policies in config/native-projects.json.
-import nativePolicyData from "../../config/native-projects.json" with { type: "json" };
+// Deployers declare optional native application policies in shared/native-projects.json.
+import nativePolicyData from "../../shared/native-projects.json" with { type: "json" };
 export const nativeProjectPolicy = Object.freeze(
   nativePolicyData && typeof nativePolicyData === "object" ? nativePolicyData : {},
 );
