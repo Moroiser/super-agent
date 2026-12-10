@@ -13,6 +13,9 @@ import {
   Trash2,
   Volume2,
   VolumeX,
+  ZoomIn,
+  ZoomOut,
+  RotateCcw,
 } from "lucide-react";
 import { api, date, mediaUrl, route } from "../lib/api";
 import { useApp, useResource } from "../lib/state";
@@ -27,6 +30,7 @@ import {
 import { ContentCard, ContentCardMeta, ContentCardTitle } from "../components/ContentCard.jsx";
 import { site } from "../config/site";
 import { swipeDirection } from "../lib/gallery-swipe.js";
+import { captureCardOrigin, consumeCardOrigin, consumeVideoHandoff, setVideoHandoff } from "../lib/media-transition.js";
 
 function emitPost(post) {
   window.dispatchEvent(
@@ -178,6 +182,7 @@ function Actions({ post, onChange, detail = false }) {
 }
 
 function DeferredVideo({
+  postId,
   source,
   poster,
   title,
@@ -284,6 +289,7 @@ function DeferredVideo({
           onTimeUpdate={(event) => {
             const v = event.currentTarget;
             if (v.duration > 0) setProgress(Math.min(1, v.currentTime / v.duration));
+            if (previewing && v.currentTime > 0.12) setVideoHandoff(postId, v.currentTime);
           }}
           onError={() => setFailed(true)}
         />
@@ -343,7 +349,7 @@ function FeedImage({ post, priority, onRatio }) {
   );
 }
 
-export function PostCard({ post, onChange, priority = false }) {
+export function PostCard({ post, onChange, priority = false, variant = "default" }) {
   const { requireUser, notify } = useApp();
   const [busy, setBusy] = useState(false);
   const [hovering, setHovering] = useState(false);
@@ -386,13 +392,21 @@ export function PostCard({ post, onChange, priority = false }) {
     }
   }
 
+  const openDetail = (event) => {
+    const mediaEl = event?.currentTarget?.closest(".post-media") || event?.currentTarget;
+    captureCardOrigin(post.id, mediaEl);
+    route(`/post/${post.id}`);
+  };
+  const cardVariantClass = variant && variant !== "default" ? `post-variant-${variant}` : "";
+  const mediaRatio = variant === "hero" ? 16 / 10 : variant === "spotlight" ? 16 / 10 : variant === "cinema" ? 4 / 3 : ratio;
+
   return (
-    <ContentCard>
+    <ContentCard className={cardVariantClass}>
       {hasMedia ? (
         <button
           className={`post-media${previewing ? " is-previewing" : ""}`}
-          style={{ aspectRatio: ratio }}
-          onClick={() => route(`/post/${post.id}`)}
+          style={{ aspectRatio: mediaRatio }}
+          onClick={openDetail}
           onPointerEnter={(event) => {
             if (post.video && event.pointerType !== "touch") setHovering(true);
           }}
@@ -403,6 +417,7 @@ export function PostCard({ post, onChange, priority = false }) {
         >
           {post.video ? (
             <DeferredVideo
+              postId={post.id}
               source={mediaUrl(post.video)}
               poster={post.thumbnails?.[0] ? mediaUrl(post.thumbnails[0]) : null}
               title={cardTitle}
@@ -421,9 +436,8 @@ export function PostCard({ post, onChange, priority = false }) {
           {/* 视频与多图共用同一个右上角徽标：图标接近正圆，数量变长后向左延展。 */}
           {post.video ? (
             previewing ? (
-              <MediaBadge className="is-previewing" label="静音预览中">
-                <VolumeX size={12} strokeWidth={2.2} aria-hidden="true" />
-                <span>预览</span>
+              <MediaBadge className="is-previewing" icon={VolumeX} iconFill="none" label="静音预览中">
+                预览
               </MediaBadge>
             ) : (
               <MediaBadge icon={Play} label="视频" />
@@ -471,7 +485,7 @@ export function PostCard({ post, onChange, priority = false }) {
   );
 }
 
-function DetailVideoPlayer({ src, poster, title, onDoubleTap }) {
+function DetailVideoPlayer({ postId, src, poster, title, onDoubleTap }) {
   const videoRef = useRef(null);
   const [mutedFallback, setMutedFallback] = useState(false);
 
@@ -479,8 +493,21 @@ function DetailVideoPlayer({ src, poster, title, onDoubleTap }) {
     const vid = videoRef.current;
     if (!vid) return undefined;
     setMutedFallback(false);
+    const resumeAt = consumeVideoHandoff(postId);
+    const applyResume = () => {
+      if (resumeAt > 0.12 && (!Number.isFinite(vid.duration) || resumeAt < vid.duration - 0.15)) {
+        try {
+          vid.currentTime = resumeAt;
+        } catch {}
+      }
+    };
+    if (vid.readyState >= 1) {
+      applyResume();
+    } else if (resumeAt > 0.12) {
+      vid.addEventListener("loadedmetadata", applyResume, { once: true });
+    }
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
-      return undefined;
+      return () => vid.removeEventListener("loadedmetadata", applyResume);
     }
     let cancelled = false;
     (async () => {
@@ -500,9 +527,10 @@ function DetailVideoPlayer({ src, poster, title, onDoubleTap }) {
     })();
     return () => {
       cancelled = true;
+      vid.removeEventListener("loadedmetadata", applyResume);
       vid.pause();
     };
-  }, [src]);
+  }, [postId, src]);
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -569,8 +597,10 @@ export function PostDetail({ id, onClose }) {
   const [slide, setSlide] = useState(0);
   const [remove, setRemove] = useState(false);
   const [zoomed, setZoomed] = useState(false);
+  const [zoomScale, setZoomScale] = useState(1);
   const [sending, setSending] = useState(false);
   const [heartBurst, setHeartBurst] = useState(0);
+  const detailAnchorRef = useRef(null);
   const state = useResource(`/api/posts/${id}`, version);
   const comments = useResource(`/api/posts/${id}/comments`, version);
   const post = state.data;
@@ -627,6 +657,42 @@ export function PostDetail({ id, onClose }) {
     });
   }
 
+  // Natural FLIP expand transition from the clicked feed card into detail view
+  useEffect(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return undefined;
+    const origin = consumeCardOrigin(id);
+    const modal = detailAnchorRef.current?.closest(".modal.post-view");
+    if (!origin || !modal) return undefined;
+    const target = modal.getBoundingClientRect();
+    if (!target.width || !target.height) return undefined;
+    const dx = origin.left + origin.width / 2 - (target.left + target.width / 2);
+    const dy = origin.top + origin.height / 2 - (target.top + target.height / 2);
+    const sx = Math.max(0.28, Math.min(0.92, origin.width / target.width));
+    const sy = Math.max(0.28, Math.min(0.92, origin.height / target.height));
+    const scale = Math.max(sx, sy);
+    modal.style.transition = "none";
+    modal.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+    modal.style.opacity = "0.55";
+    const raf = window.requestAnimationFrame(() => {
+      modal.style.transition = "transform 380ms cubic-bezier(0.16, 1, 0.3, 1), opacity 280ms ease";
+      modal.style.transform = "translate3d(0, 0, 0) scale(1)";
+      modal.style.opacity = "1";
+    });
+    const cleanup = window.setTimeout(() => {
+      modal.style.transition = "";
+      modal.style.transform = "";
+      modal.style.opacity = "";
+    }, 420);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(cleanup);
+    };
+  }, [id]);
+
+  useEffect(() => {
+    setZoomScale(1);
+  }, [slide, zoomed]);
+
   const close = onClose || (() => route("/"));
   return (
     <Modal
@@ -636,6 +702,7 @@ export function PostDetail({ id, onClose }) {
       compactHeader
       onClose={close}
     >
+      <span ref={detailAnchorRef} className="post-view-anchor" aria-hidden="true" />
       {!post ? (
         <div className="post-view-loading">
           <Status {...state} />
@@ -656,6 +723,7 @@ export function PostDetail({ id, onClose }) {
           >
             {post.video ? (
               <DetailVideoPlayer
+                postId={post.id}
                 src={mediaUrl(post.video)}
                 poster={post.thumbnails?.[0] ? mediaUrl(post.thumbnails[0]) : undefined}
                 title={post.title || "动态视频"}
@@ -839,19 +907,47 @@ export function PostDetail({ id, onClose }) {
         <Modal title="查看原图" className="post-photo-viewer"
           closeLabel="关闭图片预览" compactHeader onClose={() => setZoomed(false)}>
           <div className="post-photo-swipe" tabIndex={0} role="group"
-            aria-label="原图预览，左右滑动或使用方向键切换"
+            aria-label="原图预览，支持缩放、左右滑动或方向键切换"
             onTouchStart={startSwipe} onTouchEnd={endSwipe}
-            onKeyDown={handleGalleryKeyDown}>
-            <img src={mediaUrl(post.images[slide])} alt={"配图 " + (slide + 1) + "，原图预览"} />
-            {imageCount > 1 && (
-              <div className="post-photo-viewer-controls" aria-label="原图翻页">
-                <button type="button" aria-label="上一张" disabled={slide === 0}
-                  onClick={() => moveSlide(-1)}><ChevronLeft size={20} /></button>
-                <span>{slide + 1} / {imageCount}</span>
-                <button type="button" aria-label="下一张" disabled={slide === imageCount - 1}
-                  onClick={() => moveSlide(1)}><ChevronRight size={20} /></button>
+            onKeyDown={handleGalleryKeyDown}
+            onWheel={(event) => {
+              if (!event.ctrlKey && Math.abs(event.deltaY) < 4) return;
+              setZoomScale((s) => Math.max(1, Math.min(3, Number((s + (event.deltaY < 0 ? 0.25 : -0.25)).toFixed(2)))));
+            }}>
+            <img
+              className={`post-photo-zoom-img${zoomScale > 1 ? " is-zoomed" : ""}`}
+              style={{ transform: `scale(${zoomScale})` }}
+              onClick={() => setZoomScale((s) => (s > 1 ? 1 : 2))}
+              src={mediaUrl(post.images[slide])}
+              alt={"配图 " + (slide + 1) + "，原图预览"}
+            />
+            <div className="post-photo-toolbar">
+              <div className="post-photo-zoom-bar" aria-label="图片缩放控制">
+                <button type="button" aria-label="缩小" disabled={zoomScale <= 1}
+                  onClick={() => setZoomScale((s) => Math.max(1, Number((s - 0.5).toFixed(2))))}>
+                  <ZoomOut size={16} />
+                </button>
+                <span>{Math.round(zoomScale * 100)}%</span>
+                <button type="button" aria-label="放大" disabled={zoomScale >= 3}
+                  onClick={() => setZoomScale((s) => Math.min(3, Number((s + 0.5).toFixed(2))))}>
+                  <ZoomIn size={16} />
+                </button>
+                {zoomScale > 1 && (
+                  <button type="button" aria-label="重置缩放" onClick={() => setZoomScale(1)}>
+                    <RotateCcw size={15} />
+                  </button>
+                )}
               </div>
-            )}
+              {imageCount > 1 && (
+                <div className="post-photo-viewer-controls" aria-label="原图翻页">
+                  <button type="button" aria-label="上一张" disabled={slide === 0}
+                    onClick={() => moveSlide(-1)}><ChevronLeft size={20} /></button>
+                  <span>{slide + 1} / {imageCount}</span>
+                  <button type="button" aria-label="下一张" disabled={slide === imageCount - 1}
+                    onClick={() => moveSlide(1)}><ChevronRight size={20} /></button>
+                </div>
+              )}
+            </div>
           </div>
         </Modal>
       )}

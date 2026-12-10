@@ -28,6 +28,8 @@ export default function FloatingPopover({
   const closeTimer = useRef(null);
   const hoverOpenTimer = useRef(null);
   const pendingMenuFocus = useRef(null);
+  const openedAtRef = useRef(0);
+  const suppressHoverRef = useRef(false);
   const [open, setOpen] = useState(false);
   const [panelStyle, setPanelStyle] = useState(null);
 
@@ -68,15 +70,19 @@ export default function FloatingPopover({
 
   const openFromHover = (event) => {
     if (!hover || event.pointerType !== "mouse") return;
+    if (suppressHoverRef.current) return;
     cancelClose();
     cancelHoverOpen();
-    // Pointer enters before click; defer hover opening so the first
-    // intentional click never toggles an already hover-opened menu closed.
-    hoverOpenTimer.current = setTimeout(() => setOpen(true), 130);
+    // Defer hover opening slightly so quick pointer transit does not flash menus.
+    hoverOpenTimer.current = setTimeout(() => {
+      openedAtRef.current = Date.now();
+      setOpen(true);
+    }, 130);
   };
 
   const closeFromHover = (event) => {
     if (!hover || event.pointerType !== "mouse") return;
+    suppressHoverRef.current = false;
     cancelHoverOpen();
     cancelClose();
     closeTimer.current = setTimeout(() => setOpen(false), 140);
@@ -253,12 +259,17 @@ export default function FloatingPopover({
         }}
         onClick={(event) => {
           cancelHoverOpen();
-          // A menu already opened by hover remains visible on click.
-          // Outside click, pointer departure and Escape still close it.
           if (!open) {
+            suppressHoverRef.current = false;
+            openedAtRef.current = Date.now();
             if (role === "menu" && event.detail === 0)
               pendingMenuFocus.current = "first";
             setOpen(true);
+          } else if (event.detail === 0 || Date.now() - openedAtRef.current >= 150) {
+            // Clicking an already-open trigger dismisses it cleanly and holds hover
+            // suppressed until the pointer leaves, matching native macOS/Apple menus.
+            suppressHoverRef.current = true;
+            close();
           }
         }}
       >

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Image as ImageIcon, Video as VideoIcon, Send } from "lucide-react";
+import { ChevronLeft, ChevronRight, Columns3, GalleryHorizontalEnd, Image as ImageIcon, LayoutGrid, Send, Sparkles, Video as VideoIcon } from "lucide-react";
 import Masonry from "../components/Masonry";
 import { api, route } from "../lib/api";
 import { useApp } from "../lib/state";
@@ -36,7 +36,26 @@ export default function Feed({ query = "", requestedSort = "latest" }) {
   const [meta, setMeta] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [viewMode, setViewMode] = useState(() => {
+    try {
+      const saved = localStorage.getItem("sa_feed_view");
+      return saved === "masonry" || saved === "cinema" || saved === "showcase" ? saved : "showcase";
+    } catch {
+      return "showcase";
+    }
+  });
+  const cinemaRef = useRef(null);
   const generation = useRef(0);
+
+  const selectViewMode = (mode) => {
+    setViewMode(mode);
+    try {
+      localStorage.setItem("sa_feed_view", mode);
+    } catch {}
+  };
+
+  const updatePost = (next) =>
+    setPosts((current) => current.map((item) => (item.id === next.id ? next : item)));
 
   useEffect(() => {
     const changed = ({ detail }) =>
@@ -96,8 +115,92 @@ export default function Feed({ query = "", requestedSort = "latest" }) {
       </PageNav>}
 
       {meta?.site_feed_enabled && sort === "latest" && !query && <SiteFeed />}
+      {!loading && posts.length > 0 && (
+        <div className="feed-stage-bar" role="toolbar" aria-label="内容展示视图">
+          <div className="feed-stage-meta">
+            <span className="feed-stage-dot" aria-hidden="true" />
+            <span>{query ? `#${query}` : sort === "hot" ? "热门精选" : sort === "following" ? "关注动态" : "社区精选"}</span>
+            <small>{posts.length} 条动态</small>
+          </div>
+          <div className="feed-view-switcher">
+            {[
+              ["showcase", "焦点画廊", LayoutGrid],
+              ["masonry", "瀑布流", Columns3],
+              ["cinema", "影院横览", GalleryHorizontalEnd],
+            ].map(([id, label, Icon]) => (
+              <button
+                key={id}
+                type="button"
+                className={`feed-view-btn${viewMode === id ? " is-active" : ""}`}
+                aria-pressed={viewMode === id}
+                onClick={() => selectViewMode(id)}
+              >
+                <Icon size={14} aria-hidden="true" />
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {loading && !posts.length ? (
         <FeedSkeleton />
+      ) : viewMode === "cinema" && posts.length > 0 ? (
+        <section className="feed-cinema-shell" aria-label="影院横览">
+          <button
+            type="button"
+            className="feed-cinema-arrow is-prev"
+            aria-label="向左滑动"
+            onClick={() => cinemaRef.current?.scrollBy({ left: -460, behavior: "smooth" })}
+          >
+            <ChevronLeft size={20} />
+          </button>
+          <div className="feed-cinema-track" ref={cinemaRef}>
+            {posts.map((post, index) => (
+              <div className="feed-cinema-slide" key={post.id}>
+                <PostCard post={post} priority={index < 4} variant="cinema" onChange={updatePost} />
+              </div>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="feed-cinema-arrow is-next"
+            aria-label="向右滑动"
+            onClick={() => cinemaRef.current?.scrollBy({ left: 460, behavior: "smooth" })}
+          >
+            <ChevronRight size={20} />
+          </button>
+        </section>
+      ) : viewMode === "showcase" && !query && posts.length >= 3 ? (
+        <>
+          <section className="feed-hero-bento" aria-label="焦点舞台">
+            <div className="feed-hero-lead">
+              <PostCard post={posts[0]} priority variant="hero" onChange={updatePost} />
+            </div>
+            <div className="feed-hero-side">
+              <PostCard post={posts[1]} priority variant="spotlight" onChange={updatePost} />
+              <PostCard post={posts[2]} priority variant="spotlight" onChange={updatePost} />
+            </div>
+          </section>
+          {posts.length > 3 && (
+            <>
+              <div className="feed-stream-divider">
+                <Sparkles size={13} aria-hidden="true" />
+                <span>探索更多动态</span>
+              </div>
+              <Masonry>
+                {posts.slice(3).map((post, index) => (
+                  <PostCard
+                    key={post.id}
+                    post={post}
+                    priority={index < 5}
+                    onChange={updatePost}
+                  />
+                ))}
+              </Masonry>
+            </>
+          )}
+        </>
       ) : (
         <Masonry>
           {posts.map((post, index) => (
@@ -105,11 +208,7 @@ export default function Feed({ query = "", requestedSort = "latest" }) {
               key={post.id}
               post={post}
               priority={index < 8}
-              onChange={(next) =>
-                setPosts((current) =>
-                  current.map((item) => (item.id === next.id ? next : item)),
-                )
-              }
+              onChange={updatePost}
             />
           ))}
         </Masonry>

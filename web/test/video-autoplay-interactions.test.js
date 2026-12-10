@@ -31,3 +31,29 @@ test("portal polish keeps floating scroll controls hidden on native embedded sec
   assert.match(polish, /sa-back-to-top/);
   assert.match(polish, /prefers-reduced-motion: reduce/);
 });
+
+test("video click hands off preview timestamp seamlessly and captures FLIP card origin", () => {
+  const post = read("../src/features/Post.jsx");
+  const transition = read("../src/lib/media-transition.js");
+  assert.match(post, /setVideoHandoff/);
+  assert.match(post, /consumeVideoHandoff/);
+  assert.match(post, /captureCardOrigin/);
+  assert.match(post, /consumeCardOrigin/);
+  assert.match(post, /icon=\{VolumeX\} iconFill="none"/);
+  assert.match(post, /post-photo-zoom-bar/);
+  assert.match(transition, /export function setVideoHandoff/);
+  assert.match(transition, /export function captureCardOrigin/);
+});
+
+test("community feed exposes Apple showcase, masonry, and cinema modes without Tabs conflict", () => {
+  const feed = read("../src/features/Feed.jsx");
+  const community = read("../src/components/CommunityMenu.jsx");
+  const account = read("../src/features/Account.jsx");
+  assert.match(feed, /feed-hero-bento/);
+  assert.match(feed, /feed-cinema-track/);
+  assert.match(feed, /feed-view-switcher/);
+  assert.match(community, /公共社区/);
+  assert.match(community, /自建社区/);
+  assert.match(account, /store-hero/);
+  assert.match(account, /store-product-stage/);
+});

@@ -3,13 +3,14 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const get=p=>readFileSync(new URL("../src/"+p,import.meta.url),"utf8");
 const pop=get("components/FloatingPopover.jsx"),css=get("theme-variants.css");
-test("click on an open popover leaves it visible and Escape restores focus",()=>{
+test("clicking an open popover dismisses it cleanly without hover re-open and Escape restores focus",()=>{
  assert.match(pop,/onClick=\{\(event\) => \{/);
  assert.match(pop,/if \(!open\) \{/);
  assert.match(pop,/setOpen\(true\)/);
- assert.doesNotMatch(pop,/setOpen\(\(wasOpen\) => !wasOpen\)/);
+ assert.match(pop,/suppressHoverRef\.current = true/);
+ assert.match(pop,/close\(\)/);
  assert.match(pop,/cancelHoverOpen\(\)/);
- assert.match(pop,/hoverOpenTimer\.current = setTimeout\(\(\) => setOpen\(true\), 130\)/);
+ assert.match(pop,/hoverOpenTimer\.current = setTimeout\(/);
  assert.match(pop,/close\(\{ focus: true \}\)/);
  assert.match(pop,/aria-expanded=\{open\}/);
 });

@@ -125,14 +125,14 @@ export function Tabs({ items, value, onChange, label = "页面选项", counts })
 }
 // 卡片右上角的浮层徽标：数量、视频等提示共用一套几何规则。
 // 只给图标或单个字符时接近正圆，内容变长后向右固定、向左延展成胶囊。
-export function MediaBadge({ icon: Icon, children, label, className = "" }) {
+export function MediaBadge({ icon: Icon, iconFill = "currentColor", children, label, className = "" }) {
   return (
     <span
       className={`media-badge${Icon && !children ? " is-icon" : ""}${className ? " " + className : ""}`}
       aria-label={label}
       title={label}
     >
-      {Icon && <Icon size={13} fill="currentColor" aria-hidden="true" />}
+      {Icon && <Icon size={13} fill={iconFill} strokeWidth={iconFill === "none" ? 2.2 : 1.8} aria-hidden="true" />}
       {children != null && children !== "" && (
         <span className="media-badge-text">{children}</span>
       )}

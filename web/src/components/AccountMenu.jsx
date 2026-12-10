@@ -45,8 +45,8 @@ function MenuLink({ href, icon: Icon, children, close, baseOrigin }) {
         route(href);
       }}
     >
-      <Icon size={15} aria-hidden="true" />
-      <span>{children}</span>
+      <span className="account-menu-icon" aria-hidden="true"><Icon size={14} strokeWidth={2} /></span>
+      <span className="account-menu-label">{children}</span>
     </a>
   );
 }
@@ -88,8 +88,8 @@ export default function AccountMenu() {
                   rel="noopener noreferrer"
                   onClick={close}
                 >
-                  <Icon size={15} aria-hidden="true" />
-                  <span>{label}</span>
+                  <span className="account-menu-icon" aria-hidden="true"><Icon size={14} strokeWidth={2} /></span>
+                  <span className="account-menu-label">{label}</span>
                 </a>
               ))}
             </div>

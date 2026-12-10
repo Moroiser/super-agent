@@ -13,7 +13,7 @@ test("account and field navigation use one hover, exit, click and keyboard inter
   assert.match(vertical, /<FloatingPopover[\s\S]*?role="menu"/);
   assert.match(account, /<FloatingPopover/);
   assert.match(popup, /hover = true/);
-  assert.match(popup, /hoverOpenTimer\.current = setTimeout\(\(\) => setOpen\(true\), 130\)/);
+  assert.match(popup, /hoverOpenTimer\.current = setTimeout\([\s\S]*?setOpen\(true\)[\s\S]*?130\)/);
   assert.match(popup, /closeTimer\.current = setTimeout\(\(\) => setOpen\(false\), 140\)/);
   assert.match(popup, /onPointerEnter=\{cancelClose\}/);
   assert.match(popup, /onPointerLeave=\{closeFromHover\}/);

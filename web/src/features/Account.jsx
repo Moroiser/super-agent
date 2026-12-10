@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { ArrowUpRight, Award, Coins, Crown, Flame, Gem, Gift, Heart, Sparkles, Star } from "lucide-react";
 import { api, date, num, route } from "../lib/api";
 import { useApp, useResource } from "../lib/state";
 import {
@@ -88,10 +89,58 @@ export function Store({ tab = "gifts" }) {
   );
 }
 
+function storeGiftVisual(id, product, index) {
+  const name = String(product?.name || id || "");
+  const cost = Number(product?.coin_cost || 0);
+  if (/皇冠|冠|王|尊/.test(name) || cost >= 200) return { Icon: Crown, tone: "gold", tier: "臻选礼遇" };
+  if (/钻|宝石|星钻/.test(name) || cost >= 100) return { Icon: Gem, tone: "indigo", tier: "璀璨好礼" };
+  if (/玫瑰|花|心|爱|糖/.test(name)) return { Icon: Heart, tone: "rose", tier: "心动礼物" };
+  if (/火|燃|火箭|灯/.test(name)) return { Icon: Flame, tone: "amber", tier: "人气热礼" };
+  if (product?.category === "souvenirs") return { Icon: Award, tone: "sky", tier: "限定纪念" };
+  const palette = [
+    { Icon: Gift, tone: "cobalt", tier: "精选礼物" },
+    { Icon: Sparkles, tone: "violet", tier: "闪耀礼遇" },
+    { Icon: Star, tone: "amber", tier: "星光好礼" },
+  ];
+  return palette[index % palette.length];
+}
+
 function StoreContent({ activeTab }) {
   const state = useResource("/api/store");
+  const allProducts = Object.values(state.data?.products || {});
   return (
     <>
+      <section className="store-hero" aria-label="狗狗币商店概览">
+        <div className="store-hero-copy">
+          <span className="store-hero-kicker">
+            <Sparkles size={13} aria-hidden="true" />
+            <span>DOGECOIN BOUTIQUE</span>
+          </span>
+          <h1>狗狗币礼遇商店</h1>
+          <p>用站内狗狗币为好友挑选专属亲密礼物与限定纪念品，传递心意并提升双方亲密度。</p>
+        </div>
+        <div className="store-hero-wallet">
+          <div className="store-wallet-label">
+            <Coins size={15} aria-hidden="true" />
+            <span>当前可用余额</span>
+          </div>
+          <output className="store-balance studio-readout" aria-label="狗狗币余额">
+            {state.data ? `${num(state.data.balance)} 狗狗币` : "读取中…"}
+          </output>
+          <div className="store-wallet-foot">
+            <span>在售礼遇 {allProducts.length} 款</span>
+            <a
+              href="/account"
+              onClick={(event) => {
+                event.preventDefault();
+                route("/account");
+              }}
+            >
+              钱包明细 <ArrowUpRight size={13} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </section>
       <PageNav className="store-nav">
         <Tabs
           items={storeTabs}
@@ -99,9 +148,6 @@ function StoreContent({ activeTab }) {
           onChange={(value) => route("/store?tab=" + value)}
           label="商店分类"
         />
-        {state.data && (
-          <output className="store-balance studio-readout" aria-label="狗狗币余额">{num(state.data.balance)} 狗狗币</output>
-        )}
       </PageNav>
       <Storefront state={state} category={activeTab} />
     </>
@@ -223,29 +269,46 @@ function Storefront({ state, category }) {
     <section className="panel storefront studio-surface">
       <Status {...state} />
       <div className="store-products">
-        {products.map(([id, product]) => (
-          <article className="store-product studio-card" key={id}>
-            <div>
-              <h3>{product.name}</h3>
-              <p className="store-price"><strong>{num(product.coin_cost)}</strong> 狗狗币</p>
-              <small>双方亲密值 +{product.affection_value}</small>
-            </div>
-            <a
-              className="studio-button studio-button--neutral store-product-action"
-              href="/messages?tab=friends"
-              onClick={(event) => {
-                event.preventDefault();
-                route("/messages?tab=friends");
-              }}
-            >
-              选择好友
-            </a>
-          </article>
-        ))}
+        {products.map(([id, product], index) => {
+          const { Icon, tone, tier } = storeGiftVisual(id, product, index);
+          return (
+            <article className="store-product studio-card" key={id} data-tone={tone}>
+              <div className={`store-product-stage tone-${tone}`} aria-hidden="true">
+                <span className="store-tier-pill">{tier}</span>
+                <span className="store-product-emblem">
+                  <Icon size={30} strokeWidth={1.7} />
+                </span>
+                <span className="store-affection-pill">亲密值 +{product.affection_value}</span>
+              </div>
+              <div className="store-product-body">
+                <h3>{product.name}</h3>
+                <p className="store-product-desc">赠予好友即时送达，双方亲密值同步 +{product.affection_value}</p>
+              </div>
+              <div className="store-product-foot">
+                <p className="store-price">
+                  <Coins size={15} aria-hidden="true" />
+                  <strong>{num(product.coin_cost)}</strong>
+                  <span>狗狗币</span>
+                </p>
+                <a
+                  className="studio-button studio-button--neutral store-product-action"
+                  href="/messages?tab=friends"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    route("/messages?tab=friends");
+                  }}
+                >
+                  <span>赠送好友</span>
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              </div>
+            </article>
+          );
+        })}
       </div>
       {!state.loading && !products.length && (
         <Empty>
-          {category === "souvenirs" ? "纪念品暂未上架。" : "亲密礼物暂未上架。"}
+          {category === "souvenirs" ? "纪念品暂未上架，敬请期待。" : "亲密礼物暂未上架，敬请期待。"}
         </Empty>
       )}
     </section>
