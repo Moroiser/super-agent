@@ -1,7 +1,7 @@
 # Super Agent — Architecture Guide
 
 - **Tier**: 1 (Core System Architecture)
-- **Verified**: 2026-12-09
+- **Verified**: 2026-12-10
 - **Review-After-Days**: 90
 
 > **One reusable public framework, an independent private deployer instance, and an open external ecosystem.**
@@ -35,33 +35,98 @@ Super Agent is a **purpose-driven, native-first, agent-neutral** personal digita
 
 ---
 
-## 3. Multi-Entry, N-Device Decoupled Collaboration
+## 3. Dual-Mode Isomorphic Topologies (Standalone <-> Multi-Device Hub)
 
-Super Agent makes **no assumptions about hardware topology, workstation count, operating system, or AI client**. Any number of human entrypoints and AI agents collaborate over one shared, auditable source of truth:
+Super Agent makes **no assumptions about hardware topology, workstation count, operating system, or AI client**. Instead of forcing every user to provision a cloud server on day one, the exact same **three-tier contract** (AI Entrypoints -> Rules & State -> Execution Host) runs identically in two isomorphic modes:
+
+### 3.1 Mode A: Standalone Single-Host (Zero Server Required)
+
+Every tier lives inside one personal workstation—ideal for getting started with multiple local AI clients (e.g., Codex, Antigravity, Claude Code, Cursor) before adding any always-on server:
 
 ```mermaid
-flowchart LR
-    subgraph ENTRY["Arbitrary N Entrypoints (Replaceable)"]
-        D1["Workstations & Laptops<br/>CLI · IDE · SSH"]
-        D2["Web & Mobile Browsers<br/>Portal · Thin Console"]
-        D3["Any AI Agent / Model<br/>Claude · Codex · Gemini · MCP"]
-    end
+flowchart TD
+    subgraph HOST["Single Personal Workstation (Self-Contained Loop)"]
+        subgraph T1["Tier 1 · AI Entrypoints (Sessions Isolated)"]
+            C1["Desktop / CLI Agent A<br/>Thin Pointer -> Central Rules"]
+            C2["Desktop / CLI Agent B<br/>Thin Pointer -> Central Rules"]
+            C1 -.-|"Sessions isolated"| C2
+        end
 
-    subgraph CORE["Shared Engineering & Runtime Plane"]
-        A["ANECA Continuity Store<br/>Locked JSON Handoffs · Revision CAS · Git Worktrees"]
-        M["Standalone MCP Operator<br/>Scoped, Audited Host Read/Control Seam"]
-        P["Core Portal & Native App Links<br/>SQLite · Auth/OIDC · Field Packs"]
-    end
+        subgraph T2["Tier 2 · Local Rules & State Layer"]
+            R["Single-Source Hub Directory (Git)<br/>AGENTS.md · workflows/ · local skills/"]
+            H["Local Continuity<br/>Git History · HANDOFF.md"]
+        end
 
-    D1 <--> A
-    D2 <--> P
-    D3 <--> A
-    D3 <--> M
+        subgraph T3["Tier 3 · Local Execution Layer"]
+            FS["Local Project Repositories · Filesystem · Terminal"]
+        end
+
+        C1 -->|"Load rules / per-skill junction"| R
+        C2 -->|"Load rules / per-skill junction"| R
+        R --> H
+        C1 -->|"Direct local R/W"| FS
+        C2 -->|"Direct local R/W"| FS
+    end
 ```
+
+### 3.2 Mode B: Hub-and-Spoke Multi-Device (Always-On Hub + Arbitrary N Workstations)
+
+When you add multiple workstations, mobile/web AI clients, or 24/7 services, **Tier 2 elevates onto an always-on Hub node** while Tier 1 and Tier 3 scale cleanly to arbitrary N entrypoints and N replaceable hosts:
+
+```mermaid
+flowchart TD
+    subgraph T1["Tier 1 · Arbitrary N Multi-Channel Entrypoints"]
+        W1["Web AI Agent (Direct MCP)<br/>Hub MCP + Optional Per-Host MCP"]
+        W2["Web / Mobile AI Agent (Hub-Relayed)<br/>HTTPS MCP -> Hub"]
+        IM["Chat / IM Assistant<br/>Scoped Workspace · Least Privilege"]
+        OP["Operator Consoles<br/>Core Portal · Thin Console"]
+    end
+
+    subgraph T2["Tier 2 · Always-On Hub Node (Single Source of Truth)"]
+        HUB["Shared Rules & Runtime Plane<br/>AGENTS.md · WORKFLOWS.md · ANECA Handoffs · Git<br/>Standalone MCP Operator · Core Portal · Native Services"]
+    end
+
+    subgraph T3["Tier 3 · Arbitrary N Replaceable Workstations"]
+        N1["Workstation 1<br/>Local Agents (Thin Pointer) · Local Files"]
+        N2["Workstation 2<br/>Local Agents (Thin Pointer) · Domain Assets"]
+        NN["Workstation N<br/>Local Agents (Thin Pointer) · Backup / Lab"]
+        N1 x-.-x|"No P2P mesh (relay via Hub)"| N2
+        N2 x-.-x|"No P2P mesh (relay via Hub)"| NN
+    end
+
+    W1 -->|"Hub MCP"| HUB
+    W1 -.->|"Optional direct host MCP"| N1
+    W2 -->|"HTTPS MCP (relays to hosts)"| HUB
+    IM -->|"Scoped owner channel"| HUB
+    OP -->|"Authenticated HTTPS"| HUB
+
+    N1 -->|"Outbound SSH + reverse tunnel"| HUB
+    N2 -->|"Outbound SSH + reverse tunnel"| HUB
+    NN -->|"Outbound SSH + reverse tunnel"| HUB
+    HUB -->|"Loopback reverse SSH (separate key)"| N1
+    HUB -->|"Loopback reverse SSH (separate key)"| N2
+    HUB -->|"Loopback reverse SSH (separate key)"| NN
+```
+
+### 3.3 Abstract Entrypoint x Host Connection Matrix
+
+| Entrypoint Class | Standalone Mode (1 Host) | Multi-Device Mode -> Hub Node | Multi-Device Mode -> Remote Workstation |
+| --- | --- | --- | --- |
+| **Desktop IDE / CLI AI** | Direct local R/W via thin pointer | Direct Remote SSH or local `ssh hub` | Local R/W on active host; Hub-relayed SSH to peer hosts |
+| **Web / Mobile AI (MCP)** | Not required (optional local bridge) | Direct authenticated HTTPS / Tunnel MCP | Optional direct host MCP, or Hub MCP -> loopback reverse SSH |
+| **Chat / IM Assistant** | Not applicable | Runs on Hub in least-privilege sandbox | Scoped read/query via Hub only (never bypasses host approval) |
+| **Native Terminal (SSH)** | Direct local shell | Direct outbound SSH (`ssh hub`) | Local shell, or `ssh hub` -> loopback reverse SSH (`scp -3` for file relay) |
+| **Web Portal / Thin Console** | Optional local preview | Authenticated HTTPS to Hub | Read-only host telemetry; never exposes workstations to public internet |
+
+### 3.4 Zero-Rework Evolution Path (Standalone -> Multi-Device Hub)
+
+1. **Start Standalone**: Keep all global rules, topic workflows, and local tool-skills in one local Git hub directory. Use **short text thin pointers** in each AI client's global rule file (immune to cross-drive limits and `git pull` hardlink breakage) and **per-skill subdirectory junctions/symlinks** so built-in client skills (such as `.system`) are never overwritten.
+2. **Promote Tier 2 to a Hub**: Clone that exact Git repository onto an always-on server and enable `ANECA` (`modules/engineering-continuity/`) plus the standalone `MCP Operator` (`modules/server-infrastructure/operator/`).
+3. **Flip Local Pointers to Hub-First**: Replace the local global rule entry with a 5-line Hub pointer (`ssh hub 'ops context'` or MCP `server_context`, falling back offline to the local clone). **Zero client reinstallation, zero workflow rewrites, and zero lock-in.**
 
 - **Device & Role Decoupling**: Replacing a laptop, adding a mobile entrypoint, or migrating to another cloud/bare-metal host never breaks ongoing work or locks up data.
 - **Separate Privilege Planes**: The public-facing web Core (`L3`) never holds host `root`/`sudo` privileges. Host inspection and controlled operations live in the separately authenticated Infrastructure & MCP Operator plane (`L4`).
-
+- **No Peer-to-Peer Workstation Mesh**: Workstations never expose SSH ports publicly and never form fragile N x N meshes; each maintains an outbound reverse tunnel to the Hub with independent directional keys.
 ---
 
 ## 4. Engineering Continuity (`ANECA`) vs. Interoperable Context

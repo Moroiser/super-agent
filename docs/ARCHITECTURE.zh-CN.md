@@ -1,7 +1,7 @@
 # Super Agent — 系统架构指南
 
 - **Tier**: 1（核心系统架构）
-- **Verified**: 2026-12-09
+- **Verified**: 2026-12-10
 - **Review-After-Days**: 90
 
 > **一套可复用的公开框架、一个独立演进的私人部署实例，以及一个持续吸收外部进步的开放生态。**
@@ -35,33 +35,98 @@ Super Agent 是一套**目的驱动、原生优先、Agent 中立**的个人数�
 
 ---
 
-## 3. 多入口、N 设备解耦协作模型
+## 3. 双模式同构拓扑（单机闭环 <-> 多机中枢）
 
-Super Agent **不对用户的设备数量、硬件型号、操作系统或 AI 客户端做任何写死假设**。任意数量的人类操作入口与 AI Agent 均通过统一、可审计的工程与运行面协作：
+Super Agent **不对用户的设备数量、硬件型号、操作系统或 AI 客户端做任何写死假设**。你不需要第一天就买服务器——同一套**三层同构契约**（AI 入口层 -> 规则与状态层 -> 执行主机层）可以在以下两种模式间零重构演进：
+
+### 3.1 模式 A：单机闭环拓扑（零服务器门槛）
+
+全部三层完整收口在一台个人电脑内部——适合先在单台笔记本上统一管理多个本地 AI 客户端（如 Codex、Antigravity、Claude Code、Cursor 等）：
 
 ```mermaid
-flowchart LR
-    subgraph ENTRY["任意 N 个操作入口（可随时增删替换）"]
-        D1["多台个人终端与工作站<br/>CLI · IDE · SSH"]
-        D2["Web 与移动端浏览器<br/>统一门户 · 轻量控制台"]
-        D3["任意 AI Agent / 大模型<br/>Claude · Codex · Gemini · MCP"]
-    end
+flowchart TD
+    subgraph HOST["单台个人工作站（单机闭环 · 无外部中枢）"]
+        subgraph T1["第 1 层 · AI 入口层（会话彼此隔离）"]
+            C1["桌面 / CLI 客户端 A<br/>薄指针 -> 中心规则"]
+            C2["桌面 / CLI 客户端 B<br/>薄指针 -> 中心规则"]
+            C1 -.-|"会话互不相通"| C2
+        end
 
-    subgraph CORE["共享工程与运行事实面"]
-        A["ANECA 工程连续性存储<br/>带锁 JSON 交接 · 版本 CAS · Git Worktree 核验"]
-        M["独立 MCP Operator<br/>最小权限、可审计的主机读写适配层"]
-        P["Core 门户与原生应用入口<br/>SQLite · Auth/OIDC · Field Packs"]
-    end
+        subgraph T2["第 2 层 · 本机规则与状态层"]
+            R["本地单一权威目录（Git）<br/>AGENTS.md · workflows/ · local skills/"]
+            H["本地连续性<br/>Git 历史 · HANDOFF.md"]
+        end
 
-    D1 <--> A
-    D2 <--> P
-    D3 <--> A
-    D3 <--> M
+        subgraph T3["第 3 层 · 本地执行层"]
+            FS["本地项目仓库 · 文件系统 · 终端执行"]
+        end
+
+        C1 -->|"加载规则 / 按技能子目录联接"| R
+        C2 -->|"加载规则 / 按技能子目录联接"| R
+        R --> H
+        C1 -->|"直接读写本机"| FS
+        C2 -->|"直接读写本机"| FS
+    end
 ```
+
+### 3.2 模式 B：多机中枢拓扑（常驻 Hub + 任意 N 台可替换工作站）
+
+当扩展到多台电脑、网页/手机端 AI 或 7x24 运行服务时，只需将**第 2 层（规则与状态层）升维到一台常驻中枢节点（Hub）**，第 1 层与第 3 层即可平滑扩展为任意 N 个入口与任意 N 台可替换主机：
+
+```mermaid
+flowchart TD
+    subgraph T1["第 1 层 · 任意 N 个多端操作入口"]
+        W1["网页 AI（独立直连 MCP）<br/>Hub MCP + 可选单机 MCP"]
+        W2["网页 / 手机 AI（中枢中转）<br/>HTTPS MCP -> Hub"]
+        IM["IM / 自有智能助理<br/>受控工作区 · 最小权限"]
+        OP["运维与产品控制台<br/>Core 门户 · 轻量控制台"]
+    end
+
+    subgraph T2["第 2 层 · 常驻中枢节点（唯一事实源 Hub）"]
+        HUB["共享规则与运行事实面<br/>AGENTS.md · WORKFLOWS.md · ANECA 交接 · Git<br/>独立 MCP Operator · Core 门户 · 原生服务"]
+    end
+
+    subgraph T3["第 3 层 · 任意 N 台可替换工作站"]
+        N1["工作站 1<br/>本地客户端（薄指针）· 本地资产"]
+        N2["工作站 2<br/>本地客户端（薄指针）· 专业原件"]
+        NN["工作站 N<br/>本地客户端（薄指针）· 备用 / 实验环境"]
+        N1 x-.-x|"互不直连（经 Hub 中转）"| N2
+        N2 x-.-x|"互不直连（经 Hub 中转）"| NN
+    end
+
+    W1 -->|"Hub MCP"| HUB
+    W1 -.->|"可选单机直连 MCP"| N1
+    W2 -->|"HTTPS MCP（查工作站经反向 SSH 跳转）"| HUB
+    IM -->|"受控所有者通道"| HUB
+    OP -->|"鉴权 HTTPS"| HUB
+
+    N1 -->|"正向 SSH + 反向隧道保活"| HUB
+    N2 -->|"正向 SSH + 反向隧道保活"| HUB
+    NN -->|"正向 SSH + 反向隧道保活"| HUB
+    HUB -->|"回环反向 SSH（独立定向密钥）"| N1
+    HUB -->|"回环反向 SSH（独立定向密钥）"| N2
+    HUB -->|"回环反向 SSH（独立定向密钥）"| NN
+```
+
+### 3.3 通用「入口 x 主机」连接矩阵
+
+| 入口类别 | 单机模式（1 台主机） | 多机模式 -> 中枢节点（Hub） | 多机模式 -> 远端工作站 |
+| --- | --- | --- | --- |
+| **桌面 IDE / CLI 客户端** | 本机直接读写（薄指针共享规则） | Remote SSH 直连，或本机 Shell 执行 `ssh hub` | 当前所在机本机直连；跨机经 Hub 反向 SSH 跳转 |
+| **网页 / 手机 AI（MCP）** | 非必需（可选本地桥接） | 鉴权 HTTPS / 私有隧道 MCP 直连 | 可选单机独立 MCP 直连，或经 Hub MCP + 反向 SSH 中转 |
+| **IM / 自有智能助理** | 不适用 | 运行在 Hub 最小权限沙盒内 | 仅在所有者授权范围内经 Hub 受控查询（不绕过原生审批） |
+| **原生终端（OpenSSH）** | 本机 Shell 直连 | 正向 SSH 直连（`ssh hub`） | 本机 Shell；跨机经 Hub 中转（传文件用 `scp -3` 流式转发） |
+| **Web 门户 / 轻量控制台** | 可选本地预览 | 鉴权 HTTPS 访问 Hub | 仅做只读运行观测，绝不把个人工作站暴露到公网 |
+
+### 3.4 从单机零重构演进到多机中枢的 3 步路径
+
+1. **单机起步**：把全局规则、按主题拆分的工作流与少量本地工具型技能收拢到同一个本地 Git 目录；各客户端全局入口放**几行薄指针**（支持跨盘且 `git pull` 不断链），本地工具技能按**具体技能子目录**做目录联接/软链，不覆盖客户端内置 `.system` 目录。
+2. **中枢上云**：把同一份 Git 仓库原封不动克隆到常驻服务器，启用 `ANECA`（`modules/engineering-continuity/`）与独立 `MCP Operator`（`modules/server-infrastructure/operator/`）。
+3. **入口切云端指针**：将各工作站本地入口换成 5 行“联网优先读中枢、离线回退读本地”指针（`ssh hub 'ops context'` / MCP `server_context`）——**客户端零重装、资产零迁移、随时可替换**。
 
 - **设备与角色解耦**：更换个人电脑、新增移动终端或迁移云/物理主机，均不会中断进行中的工程任务或锁定个人数据。
 - **权限面严格分离**：面向公网的 Web Core（`L3`）永不持有主机 `root`/`sudo` 权限；主机诊断与受控操作收拢在独立鉴权的基础设施与 MCP Operator 平面（`L4`）。
-
+- **无 N x N 脆弱网状互联**：工作站对外零开放 SSH 端口、彼此互不直连，统一通过出站反向隧道挂载到 Hub 并使用正反向分离密钥。
 ---
 
 ## 4. 工程连续性（`ANECA`）与 Interoperable Context
