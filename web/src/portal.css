@@ -7963,3 +7963,190 @@ button.news-tag:hover {
   line-height: 1.48;
   letter-spacing: -0.005em;
 }
+
+
+/* === Luminous Studio Visual Depth & Motion System === */
+:root {
+  --sa-ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --sa-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+@keyframes sa-card-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sa-view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sa-modal-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Atmospheric porcelain-cobalt top horizon wash */
+body {
+  background-image:
+    radial-gradient(ellipse 75% 42% at 50% -10%, color-mix(in srgb, var(--color-accent, #2563eb) 7%, transparent), transparent 72%),
+    radial-gradient(ellipse 40% 30% at 88% 8%, rgba(99, 102, 241, 0.045), transparent 70%);
+  background-attachment: fixed;
+}
+
+/* Frosted navigation glass depth & tactile pill feedback */
+.portal-header {
+  backdrop-filter: saturate(185%) blur(18px);
+  -webkit-backdrop-filter: saturate(185%) blur(18px);
+}
+
+.portal-nav > a,
+.portal-nav > .vertical-menu > .floating-popover-trigger,
+.portal-nav > .community-menu > .floating-popover-trigger {
+  transition: background-color 180ms var(--sa-ease-out-expo),
+              color 180ms var(--sa-ease-out-expo),
+              box-shadow 220ms var(--sa-ease-out-expo),
+              transform 160ms var(--sa-ease-spring);
+}
+
+.portal-nav > a:active,
+.portal-nav > .vertical-menu > .floating-popover-trigger:active,
+.portal-nav > .community-menu > .floating-popover-trigger:active,
+.studio-button:active {
+  transform: scale(0.975);
+}
+
+/* View entrance choreography */
+.main-content > .page-shell,
+.main-content > .feed-page {
+  animation: sa-view-enter 320ms var(--sa-ease-out-expo) both;
+}
+
+/* Staggered card entrance for community feed & directory grids */
+.post.feed-card.content-card,
+.project-card {
+  animation: sa-card-rise 420ms var(--sa-ease-out-expo) both;
+  transition: transform 240ms var(--sa-ease-out-expo),
+              border-color 220ms var(--sa-ease-out-expo),
+              box-shadow 280ms var(--sa-ease-out-expo);
+}
+.masonry-item:nth-child(2) .content-card, .project-card:nth-child(2) { animation-delay: 30ms; }
+.masonry-item:nth-child(3) .content-card, .project-card:nth-child(3) { animation-delay: 60ms; }
+.masonry-item:nth-child(4) .content-card, .project-card:nth-child(4) { animation-delay: 90ms; }
+.masonry-item:nth-child(5) .content-card, .project-card:nth-child(5) { animation-delay: 120ms; }
+.masonry-item:nth-child(6) .content-card, .project-card:nth-child(6) { animation-delay: 150ms; }
+.masonry-item:nth-child(7) .content-card, .project-card:nth-child(7) { animation-delay: 180ms; }
+.masonry-item:nth-child(8) .content-card, .project-card:nth-child(8) { animation-delay: 210ms; }
+.masonry-item:nth-child(n+9) .content-card, .project-card:nth-child(n+9) { animation-delay: 240ms; }
+
+/* Tactile card hover elevation + cinematic media micro-zoom */
+.post.feed-card.content-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px -18px rgba(15, 23, 42, 0.22), 0 4px 12px -6px rgba(37, 99, 235, 0.12);
+}
+.post.feed-card .post-media img,
+.post.feed-card .post-media video {
+  transition: opacity var(--motion-normal) var(--motion-ease),
+              transform 540ms var(--sa-ease-out-expo);
+}
+.post.feed-card .post-media:hover img,
+.post.feed-card .post-media:hover video {
+  transform: scale(1.035);
+}
+.post.feed-card .post-media:hover .feed-video-play-chip {
+  transform: scale(1.09);
+  background: rgba(37, 99, 235, 0.88);
+  box-shadow: 0 10px 26px rgba(37, 99, 235, 0.36);
+}
+.feed-video-play-chip {
+  transition: transform 240ms var(--sa-ease-spring),
+              background-color 200ms ease,
+              box-shadow 240ms ease;
+}
+
+/* Application directory cards: luminous cobalt rim + icon lift + arrow glide */
+.project-card {
+  position: relative;
+  overflow: hidden;
+}
+.project-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, rgba(37, 99, 235, 0.55) 50%, transparent 100%);
+  opacity: 0;
+  transition: opacity 240ms var(--sa-ease-out-expo);
+  pointer-events: none;
+}
+.project-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--color-accent, #2563eb) 32%, var(--color-border, #e2e8f0));
+  box-shadow: 0 14px 32px -20px rgba(37, 99, 235, 0.28), 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+.project-card:hover::before {
+  opacity: 1;
+}
+.project-card .project-icon {
+  transition: transform 260ms var(--sa-ease-spring), background-color 200ms ease, color 200ms ease;
+}
+.project-card:hover .project-icon {
+  transform: translateY(-1px) scale(1.06);
+}
+.project-card .project-link svg {
+  transition: transform 220ms var(--sa-ease-out-expo);
+}
+.project-card:hover .project-link svg {
+  transform: translate(2px, -1px);
+}
+
+/* Modal & Popover crisp entrance */
+.modal-card,
+.floating-popover-panel {
+  animation: sa-modal-pop 220ms var(--sa-ease-out-expo) both;
+}
+
+/* Like button spring pop */
+.card-like.active .action-glyph {
+  transform: scale(1.12);
+}
+.card-like .action-glyph {
+  transition: transform 240ms var(--sa-ease-spring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main-content > .page-shell,
+  .main-content > .feed-page,
+  .post.feed-card.content-card,
+  .project-card,
+  .modal-card,
+  .floating-popover-panel {
+    animation: none !important;
+  }
+  .post.feed-card.content-card:hover,
+  .project-card:hover,
+  .post.feed-card .post-media:hover img,
+  .post.feed-card .post-media:hover video,
+  .project-card:hover .project-icon,
+  .project-card:hover .project-link svg {
+    transform: none !important;
+  }
+}

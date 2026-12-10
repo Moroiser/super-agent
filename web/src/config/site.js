@@ -32,6 +32,7 @@ export const site = {
       area: "onlineProjects",
       directoryMode: "grouped",
       cardLayout: "uniform-grid",
+      ...(Array.isArray(customSections.onlineProjects?.projectIds) ? { projectIds: customSections.onlineProjects.projectIds } : {}),
       description: customSections.onlineProjects?.description || (isZhLocale ? "跨领域工具与独立升级的原生应用目录。" : "Cross-domain tools and independently upgradeable native applications."),
       groups: customSections.onlineProjects?.groups || [
         ["all", isZhLocale ? "全部" : "All"],
