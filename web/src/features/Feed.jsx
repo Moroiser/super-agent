@@ -104,7 +104,7 @@ export default function Feed({ query = "", requestedSort = "latest" }) {
             <PostCard
               key={post.id}
               post={post}
-              priority={index < 5}
+              priority={index < 8}
               onChange={(next) =>
                 setPosts((current) =>
                   current.map((item) => (item.id === next.id ? next : item)),

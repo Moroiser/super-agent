@@ -175,7 +175,7 @@ function Actions({ post, onChange, detail = false }) {
   );
 }
 
-function DeferredVideo({ source, poster, title, onRatio }) {
+function DeferredVideo({ source, poster, title, priority = false, onRatio }) {
   const ref = useRef(null);
   const [near, setNear] = useState(false);
   const [ready, setReady] = useState(false);
@@ -196,7 +196,16 @@ function DeferredVideo({ source, poster, title, onRatio }) {
     <span ref={ref} className={`feed-media-inner feed-video-inner${isReady ? " is-ready" : ""}`}>
       {!isReady && (
         <span className="feed-video-placeholder" data-has-poster={poster ? "1" : undefined} aria-hidden="true">
-          {poster && <img className="feed-video-poster" src={poster} alt="" loading="lazy" />}
+          {poster && (
+            <img
+              className="feed-video-poster"
+              src={poster}
+              alt=""
+              loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : "auto"}
+              decoding="async"
+            />
+          )}
           <span className="feed-video-play-chip">
             <Play size={20} strokeWidth={1.8} />
             {!poster && <span>{failed ? "视频暂不可预览" : "点击查看视频"}</span>}
@@ -208,6 +217,7 @@ function DeferredVideo({ source, poster, title, onRatio }) {
           muted
           playsInline
           preload="metadata"
+          poster={poster || undefined}
           src={source}
           aria-label={title}
           onLoadedMetadata={(event) => {
@@ -323,6 +333,7 @@ export function PostCard({ post, onChange, priority = false }) {
               source={mediaUrl(post.video)}
               poster={post.thumbnails?.[0] ? mediaUrl(post.thumbnails[0]) : null}
               title={cardTitle}
+              priority={priority}
               onRatio={storedRatio ? undefined : setNaturalRatio}
             />
           ) : (
