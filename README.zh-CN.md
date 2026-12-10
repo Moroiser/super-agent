@@ -124,17 +124,26 @@ docker compose -f compose.example.yaml up --build
 ```sh
 cd modules/server-infrastructure/console
 npm start
-# 访问 http://127.0.0.1:4173（内置 ANECA 交接面板与中英文切换）
+# 访问 http://127.0.0.1:4179（内置 ANECA 交接面板与中英文切换）
 ```
 
 ### 3. 体验 Agent 中立工程连续性（`ANECA`）
 
 ```sh
-export PYTHONPATH=modules/engineering-continuity
-python3 -m aneca.cli --state-dir /tmp/aneca-demo start super-agent docs --note "初始核查"
-python3 -m aneca.cli --state-dir /tmp/aneca-demo pause <HANDOFF_ID> 1 --note "移交下一位 Agent"
-python3 -m aneca.cli --state-dir /tmp/aneca-demo context
+DEMO=$(mktemp -d)
+mkdir -p "$DEMO/root/config" "$DEMO/state"
+cp AGENTS.md "$DEMO/root/AGENTS.md"
+printf '{"projects":[{"id":"demo-app"}]}\n' > "$DEMO/root/config/project-registry.json"
+
+PYTHONPATH=modules/engineering-continuity \
+  python3 -m aneca.cli --root "$DEMO/root" --state "$DEMO/state" status
+PYTHONPATH=modules/engineering-continuity \
+  python3 -m aneca.cli --root "$DEMO/root" --state "$DEMO/state" context
+
+rm -rf "$DEMO"
 ```
+
+> 交接写入命令（`start` / `pause` / `finish`）按设计需通过特权包装器或 `sudo` 执行，防止非授权 Agent 静默篡改共享连续性状态；完整写入演示见 [ANECA 60 秒可运行演示](modules/engineering-continuity/README.md#60-second-runnable-demo)。
 
 ### 4. 运行活约束新鲜度与公私边界审计
 

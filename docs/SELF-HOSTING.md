@@ -55,12 +55,12 @@ Each infrastructure module runs without requiring the Core web portal:
 
 - **ANECA Engineering Continuity (`modules/engineering-continuity/`)**:
   ```sh
-  PYTHONPATH=modules/engineering-continuity python3 -m aneca.cli --state-dir /var/lib/aneca context
+  PYTHONPATH=modules/engineering-continuity python3 -m aneca.cli --root /srv/your-infra/repo --state /var/lib/aneca context
   ```
 - **Portable Server Console (`modules/server-infrastructure/console/`)**:
   ```sh
   cd modules/server-infrastructure/console && npm start
-  # Listens on 127.0.0.1:4173 by default; place behind authenticated reverse proxy before exposing remotely.
+  # Listens on 127.0.0.1:4179 by default; place behind authenticated reverse proxy before exposing remotely.
   ```
 - **Standalone MCP Operator (`modules/server-infrastructure/operator/`)**:
   See [`modules/server-infrastructure/operator/README.md`](../modules/server-infrastructure/operator/README.md) for configuring scoped host read/control actions for MCP-compatible AI clients.

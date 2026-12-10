@@ -124,17 +124,26 @@ docker compose -f compose.example.yaml up --build
 ```sh
 cd modules/server-infrastructure/console
 npm start
-# Open http://127.0.0.1:4173  (Live ANECA continuity panel + EN/中文 toggle)
+# Open http://127.0.0.1:4179  (Live ANECA continuity panel + EN/中文 toggle)
 ```
 
 ### 3. Try Agent-Neutral Engineering Continuity (`ANECA`)
 
 ```sh
-export PYTHONPATH=modules/engineering-continuity
-python3 -m aneca.cli --state-dir /tmp/aneca-demo start super-agent docs --note "Initial review"
-python3 -m aneca.cli --state-dir /tmp/aneca-demo pause <HANDOFF_ID> 1 --note "Handing off to next agent"
-python3 -m aneca.cli --state-dir /tmp/aneca-demo context
+DEMO=$(mktemp -d)
+mkdir -p "$DEMO/root/config" "$DEMO/state"
+cp AGENTS.md "$DEMO/root/AGENTS.md"
+printf '{"projects":[{"id":"demo-app"}]}\n' > "$DEMO/root/config/project-registry.json"
+
+PYTHONPATH=modules/engineering-continuity \
+  python3 -m aneca.cli --root "$DEMO/root" --state "$DEMO/state" status
+PYTHONPATH=modules/engineering-continuity \
+  python3 -m aneca.cli --root "$DEMO/root" --state "$DEMO/state" context
+
+rm -rf "$DEMO"
 ```
+
+> Handoff mutations (`start` / `pause` / `finish`) require a privileged wrapper or `sudo` by design so unprivileged agents cannot silently forge shared continuity state. See the full [ANECA 60-Second Runnable Demo](modules/engineering-continuity/README.md#60-second-runnable-demo).
 
 ### 4. Audit Living Constraints & Boundary Hygiene
 

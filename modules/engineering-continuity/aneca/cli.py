@@ -368,7 +368,10 @@ def update(args, history):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="Direct invocation requires: --root <INSTANCE_ROOT> --state <STATE_DIR>",
+    )
     sub = parser.add_subparsers(dest="action", required=True)
     overview = sub.add_parser("context")
     overview.add_argument("project", nargs="?")
@@ -456,7 +459,12 @@ if __name__ == "__main__":
     # Direct use by the operator. A privileged native wrapper calls run()
     # with its trusted paths and forwards only action arguments.
     parser = argparse.ArgumentParser(add_help=False)
-    parser.add_argument("--root", required=True, type=Path)
-    parser.add_argument("--state", required=True, type=Path)
+    parser.add_argument("--root", type=Path)
+    parser.add_argument("--state", type=Path)
     instance, action = parser.parse_known_args()
+    if instance.root is None or instance.state is None:
+        if any(flag in ("-h", "--help") for flag in action):
+            main(action)
+            sys.exit(0)
+        parser.error("the following arguments are required: --root, --state")
     sys.exit(run(root=instance.root, state=instance.state, argv=action))

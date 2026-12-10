@@ -46,3 +46,12 @@ class CliBoundaryTests(unittest.TestCase):
             with lock_path.open('a+') as fh, cli._exclusive_lock(fh):
                 fh.write('ok')
             self.assertEqual(lock_path.read_text(), 'ok')
+
+    def test_help_flag_works_without_instance_paths(self):
+        top = subprocess.run([sys.executable, "-m", "aneca.cli", "--help"], capture_output=True, text=True)
+        self.assertEqual(top.returncode, 0)
+        self.assertIn("--root", top.stdout)
+        self.assertIn("--state", top.stdout)
+        sub = subprocess.run([sys.executable, "-m", "aneca.cli", "start", "--help"], capture_output=True, text=True)
+        self.assertEqual(sub.returncode, 0)
+        self.assertIn("--note", sub.stdout)
