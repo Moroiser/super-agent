@@ -176,18 +176,25 @@ try:
     if INSTANCE_OVERLAY is not None:
         apply_instance_overlay(INSTANCE_OVERLAY, release)
         run(["chown", "-R", SERVICE_USER, str(release)])
-        for directory, command in [
-            (release / "server", ["npm", "run", "instance:check"]),
-            (release / "web", ["npm", "run", "build"]),
-        ]:
-            run(
-                command,
-                cwd=directory,
-                user=SERVICE_USER,
-                env={**WEB_BUILD_ENV, "NODE_OPTIONS": "--max-old-space-size=768"}
-                if directory == release / "web" and command[-1] == "build"
-                else None,
-            )
+        web_nm = release / "web/node_modules"
+        if not web_nm.exists():
+            web_nm.symlink_to(SOURCE / "web/node_modules", target_is_directory=True)
+        try:
+            for directory, command in [
+                (release / "server", ["npm", "run", "instance:check"]),
+                (release / "web", ["npm", "run", "build"]),
+            ]:
+                run(
+                    command,
+                    cwd=directory,
+                    user=SERVICE_USER,
+                    env={**WEB_BUILD_ENV, "NODE_OPTIONS": "--max-old-space-size=768"}
+                    if directory == release / "web" and command[-1] == "build"
+                    else None,
+                )
+        finally:
+            if web_nm.is_symlink():
+                web_nm.unlink()
     # Render systemd/Nginx/runtime config from the Instance Profile into the
     # immutable release. The Git tree itself never carries owner-instance paths.
     run(["python3", str(release / "ops/render-instance.py"), "--root", str(release)])
