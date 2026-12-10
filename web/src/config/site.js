@@ -4,18 +4,21 @@
 import { includesCatalogProject } from "../../../shared/catalog-projects.js";
 import { enabledVerticals, verticalSections, verticalModuleBySectionKey } from "../../../shared/verticals.js";
 import { instance } from "./instance.js";
+import instanceCatalog from "./instance-catalog.json" with { type: "json" };
 
 const activeVerticals = enabledVerticals(instance.fieldIds, instance.hotOrigins);
 const verticalSectionMap = Object.fromEntries(
   verticalSections(instance.fieldIds, instance.hotOrigins).map((section) => [section.key, section]),
 );
 
+const customSections = instanceCatalog?.sections && typeof instanceCatalog.sections === "object" ? instanceCatalog.sections : {};
+const isZhLocale = instance.uiLocale.startsWith("zh");
 export const site = {
   brand: instance.brand,
   sections: {
     home: {
       key: "home",
-      label: "Community",
+      label: customSections.home?.label || (isZhLocale ? "社区" : "Community"),
       path: "/community",
       view: "feed",
       description: "Community posts, notes, and shared updates.",
@@ -23,18 +26,18 @@ export const site = {
     ...verticalSectionMap,
     onlineProjects: {
       key: "onlineProjects",
-      label: "Applications",
+      label: customSections.onlineProjects?.label || (isZhLocale ? "应用" : "Applications"),
       path: "/online-projects",
       view: "directory",
       area: "onlineProjects",
       directoryMode: "grouped",
       cardLayout: "uniform-grid",
       description: "Cross-domain tools and independently upgradeable native applications.",
-      groups: [
-        ["all", "All"],
-        ["analysis", "Analysis"],
-        ["creative", "Creative"],
-        ["tools", "Tools"],
+      groups: customSections.onlineProjects?.groups || [
+        ["all", isZhLocale ? "全部" : "All"],
+        ["analysis", isZhLocale ? "分析" : "Analysis"],
+        ["creative", isZhLocale ? "创作" : "Creative"],
+        ["tools", isZhLocale ? "工具" : "Tools"],
       ],
     },
   },
@@ -224,3 +227,10 @@ export function projectByPath(pathname) {
       pathname === former.path + "/" + (project.routeId || project.id);
   });
 }
+
+
+export const projectDisplayNames = Object.freeze(
+  instanceCatalog?.projectDisplayNames && typeof instanceCatalog.projectDisplayNames === "object"
+    ? instanceCatalog.projectDisplayNames
+    : {},
+);

@@ -207,7 +207,8 @@ function App() {
   const feedSort = visibleRoute.params.get("sort") || "latest";
   const view = resolveView(visibleRoute, { mobileNativeNews: window.matchMedia(NATIVE_NEWS_MOBILE_QUERY).matches });
   const mainForum = instance.forumOrigin === location.origin;
-  const communityLabel = mainForum ? "Public Community" : "Community";
+  const isZh = instance.uiLocale.startsWith("zh");
+  const communityLabel = mainForum ? (isZh ? "公共社区" : "Public Community") : (isZh ? "自建社区" : "Community");
   const navigation = primarySections;
   const activeSection = view.section;
   const activePrimarySection = view.sectionConfig?.verticalId

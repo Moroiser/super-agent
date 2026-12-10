@@ -5,7 +5,8 @@ import { includesCatalogProject } from "../../shared/catalog-projects.js";
 import { nativeLeaseMilliseconds, nativeProjectPolicy } from "./config.js";
 import { allowedRequestOrigins, instanceConfig } from "./instance-config.js";
 
-const cookieName = (id) => (id === "dsa" ? "super_agent_dsa" : "super_agent_tool");
+const cookiePrefix = String(process.env.SUPER_AGENT_COOKIE_PREFIX || "super_agent").trim() || "super_agent";
+const cookieName = (id) => (id === "dsa" ? `${cookiePrefix}_dsa` : `${cookiePrefix}_tool`);
 const cookiePath = (id) => (id === "dsa" ? "/" : `/tools/${id}/`);
 
 export function nativeRoutes(router, c, guestAuth, auth = guestAuth, dsaOwnerOnly = false) {

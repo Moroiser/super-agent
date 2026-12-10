@@ -83,10 +83,10 @@ function selectionUrl(selection) {
 }
 
 function projectOpensNewTab(project) {
-  return !projectRoute(project) && project.id !== "example-sso";
+  return !projectRoute(project) && !project.ssoTicketPath && project.id !== "example-sso";
 }
 
-function ProjectAction({ project, fallback = "Open", size = 15 }) {
+function ProjectAction({ project, fallback = instance.uiLocale.startsWith("zh") ? "打开" : "Open", size = 15 }) {
   const newTab = projectOpensNewTab(project);
   const Icon = newTab ? ArrowUpRight : ArrowRight;
   return <>{project.action || fallback}<Icon size={size} aria-hidden="true" />{newTab && <span className="sr-only">（在新标签页打开）</span>}</>;
@@ -97,6 +97,8 @@ export function ProjectLink({ project, children, className = "project-open" }) {
   const href = internal || project.href;
   const gym = project.id === "example-sso";
   const newTab = projectOpensNewTab(project);
+  const ssoTicketPath = project.ssoTicketPath || (project.id === "example-sso" ? "/api/example-sso/ticket" : "");
+  const ssoTicketParam = project.ssoTicketParam || "super-agent-ticket";
   const navigate = internal ? (event) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
@@ -109,8 +111,8 @@ export function ProjectLink({ project, children, className = "project-open" }) {
         event.preventDefault();
         if (!readSession()?.token) { location.assign(href); return; }
         try {
-          const issued = await api("/api/example-sso/ticket", { method: "POST" });
-          location.assign(href + "#super-agent-ticket=" + encodeURIComponent(issued.data.ticket));
+          const issued = await api(ssoTicketPath, { method: "POST" });
+          location.assign(href + "#" + ssoTicketParam + "=" + encodeURIComponent(issued.data.ticket));
         } catch {
           location.assign(href);
         }
@@ -123,7 +125,7 @@ export function ProjectLink({ project, children, className = "project-open" }) {
       rel={newTab ? "noopener noreferrer" : undefined}
       onClick={navigate}
     >
-      {children || <ProjectAction project={project} fallback="Open Project" size={17} />}
+      {children || <ProjectAction project={project} fallback={instance.uiLocale.startsWith("zh") ? "打开项目" : "Open Project"} size={17} />}
     </a>
   );
 }

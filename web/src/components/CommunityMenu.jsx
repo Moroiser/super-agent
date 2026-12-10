@@ -3,9 +3,10 @@ import { ChevronDown } from "lucide-react";
 import FloatingPopover from "./FloatingPopover";
 import { useApp } from "../lib/state";
 import { route } from "../lib/api";
+import { instance } from "../config/instance";
 
 const modes = [["latest", "最新"], ["hot", "热门"], ["following", "关注"]];
-export default function CommunityMenu({ label = "Community", publicCommunity, localCommunity, mainForum, active = false, current = "latest" }) {
+export default function CommunityMenu({ label = instance.uiLocale.startsWith("zh") ? "社区动态" : "Community", publicCommunity, localCommunity, mainForum, active = false, current = "latest" }) {
   const { requireUser } = useApp();
   return (
     <FloatingPopover

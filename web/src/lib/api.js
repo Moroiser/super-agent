@@ -1,10 +1,11 @@
 import { PRODUCT_EVENT_NAMESPACE } from "../../../shared/identity.js";
+import { instance } from "../config/instance.js";
 export const SESSION_KEY = "super_agent_session_v2";
 export const NAVIGATION_EVENT = PRODUCT_EVENT_NAMESPACE + "navigation";
 // Compatibility: browser sessions issued before the brand rename remain valid.
 export const LEGACY_SESSION_KEY = "super_agent_session_legacy_v2";
 export const ANCIENT_SESSION_KEY = "super_agent_session_legacy_v1";
-export const COMPAT_SESSION_KEYS = Object.freeze([LEGACY_SESSION_KEY, ANCIENT_SESSION_KEY]);
+export const COMPAT_SESSION_KEYS = Object.freeze([...new Set([LEGACY_SESSION_KEY, ANCIENT_SESSION_KEY, ...(instance.legacySessionKeys || [])])]);
 export function readSession() {
   try {
     let raw = localStorage.getItem(SESSION_KEY);

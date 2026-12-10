@@ -143,7 +143,7 @@ function ProjectRecords() {
     "example-app": "Example Standalone App",
     "example-tool": "Example Native Workbench",
   };
-  const projectName = (id) => projects.find((project) => project.id === id)?.name || names[id] || id;
+  const projectName = (id) => projects.find((project) => project.id === id)?.name || projectDisplayNames[id] || names[id] || id;
   const kinds = {
     visit: "进入项目",
     "game-record": "比赛记录",

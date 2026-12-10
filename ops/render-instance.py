@@ -168,12 +168,12 @@ def main() -> None:
         destination = source.with_suffix("")
         render(source, destination, values)
         rendered.append(str(destination.relative_to(root)))
-    for filename in ("nginx.conf",):
-        source = ops / f"{filename}.in"
-        if source.is_file():
-            destination = ops / filename
-            render(source, destination, values)
-            rendered.append(str(destination.relative_to(root)))
+    for source in sorted(ops.glob("*.in")):
+        if source.name.startswith("super-agent-") and source.name.endswith(".service.in"):
+            continue
+        destination = source.with_suffix("")
+        render(source, destination, values)
+        rendered.append(str(destination.relative_to(root)))
     print("Rendered instance files: " + ", ".join(rendered))
 
 

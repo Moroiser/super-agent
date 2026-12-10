@@ -175,6 +175,12 @@ with open(BACKUP_ROOT / ".lock", "w") as lock:
         databases = {
             "community.sqlite": STATE_ROOT / "core/community.sqlite",
         }
+        for spec in os.environ.get("SUPER_AGENT_EXTRA_BACKUP_DBS", "").split(","):
+            spec = spec.strip()
+            if "=" in spec:
+                db_name, rel_path = spec.split("=", 1)
+                if db_name.strip() and rel_path.strip():
+                    databases[db_name.strip()] = STATE_ROOT / rel_path.strip()
         forum = STATE_ROOT / "core/main-community"
         if (forum / "community.sqlite").is_file():
             databases["main-community.sqlite"] = forum / "community.sqlite"

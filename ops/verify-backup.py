@@ -19,7 +19,11 @@ from instance_config import BACKUP_ROOT, STATE_ROOT
 
 ROOT = BACKUP_ROOT
 STATUS_PATH = STATE_ROOT / "core/backup-status.json"
-EXPECTED_DATABASES = ["community.sqlite"]
+EXPECTED_DATABASES = ["community.sqlite"] + [
+    spec.split("=", 1)[0].strip()
+    for spec in os.environ.get("SUPER_AGENT_EXTRA_BACKUP_DBS", "").split(",")
+    if "=" in spec and spec.split("=", 1)[0].strip()
+]
 KINDS = ("daily", "release", "legacy")
 POLICY = load_operations_policy()
 DAILY_RETENTION_DAYS = POLICY["backup"]["daily"]["retention_days"]
