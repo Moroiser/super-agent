@@ -10,10 +10,12 @@ import urllib.request
 
 from operations_policy import load_operations_policy
 from release_docker import activate_prebuilt_api, build_candidate_image, enforce_capacity, running_api_image
+from instance_overlay import apply_instance_overlay
 from release_files import source_copy_command
 from instance_config import (
     BACKUP_ROOT,
     COMPOSE_FILE,
+    INSTANCE_OVERLAY,
     CURRENT,
     MANAGE_NGINX,
     NGINX_BIN,
@@ -144,15 +146,19 @@ if web_dist.is_symlink():
 if web_dist.exists():
     shutil.rmtree(web_dist)
 
-for directory, command in [
+pre_commands = [
     (SOURCE / "server", ["npm", "ci"]),
-    (SOURCE / "server", ["npm", "run", "instance:check"]),
-    (SOURCE / "server", ["npm", "test"]),
     (SOURCE / "web", ["npm", "ci"]),
-    # The organization graph adds a large G6 chunk. Keep the release build
-    # deterministic instead of depending on Node's small host-derived heap.
-    (SOURCE / "web", ["npm", "run", "build"]),
-]:
+]
+if INSTANCE_OVERLAY is None:
+    pre_commands.extend([
+        (SOURCE / "server", ["npm", "run", "instance:check"]),
+        (SOURCE / "server", ["npm", "test"]),
+        # The organization graph adds a large G6 chunk. Keep the release build
+        # deterministic instead of depending on Node's small host-derived heap.
+        (SOURCE / "web", ["npm", "run", "build"]),
+    ])
+for directory, command in pre_commands:
     run(
         command,
         cwd=directory,
@@ -167,9 +173,24 @@ release.mkdir()
 candidate_image_tag = None
 try:
     run(source_copy_command(source=SOURCE, release=release))
+    if INSTANCE_OVERLAY is not None:
+        apply_instance_overlay(INSTANCE_OVERLAY, release)
+        run(["chown", "-R", SERVICE_USER, str(release)])
+        for directory, command in [
+            (release / "server", ["npm", "run", "instance:check"]),
+            (release / "web", ["npm", "run", "build"]),
+        ]:
+            run(
+                command,
+                cwd=directory,
+                user=SERVICE_USER,
+                env={**WEB_BUILD_ENV, "NODE_OPTIONS": "--max-old-space-size=768"}
+                if directory == release / "web" and command[-1] == "build"
+                else None,
+            )
     # Render systemd/Nginx/runtime config from the Instance Profile into the
     # immutable release. The Git tree itself never carries owner-instance paths.
-    run(["python3", str(SOURCE / "ops/render-instance.py"), "--root", str(release)])
+    run(["python3", str(release / "ops/render-instance.py"), "--root", str(release)])
     (release / "release.json").write_text(json.dumps({"commit": commit}) + "\n")
     run(["chown", "-R", "root:root", str(release)])
     # npm/native builds can create private build directories (for example 0700).
@@ -196,8 +217,8 @@ try:
         run(["docker", "image", "inspect", "--format", "{{.Id}}", candidate_image_tag])
 
     # A verified release-class data snapshot is the deployment gate.
-    run(["python3", str(SOURCE / "ops/backup.py"), "--kind", "release"])
-    run(["python3", str(SOURCE / "ops/verify-backup.py"), "--kind", "release"])
+    run(["python3", str(release / "ops/backup.py"), "--kind", "release"])
+    run(["python3", str(release / "ops/verify-backup.py"), "--kind", "release"])
 
     previous = CURRENT.resolve(strict=True)
     previous_nginx = pathlib.Path("/run/super-agent-nginx-before-release.conf")

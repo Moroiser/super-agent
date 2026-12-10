@@ -81,6 +81,7 @@ STATE_ROOT = _absolute_path("SUPER_AGENT_STATE_ROOT", "/var/lib/super-agent")
 BACKUP_ROOT = _absolute_path("SUPER_AGENT_BACKUP_ROOT", "/srv/backups/super-agent")
 UPSTREAM_ROOT = _absolute_path("SUPER_AGENT_UPSTREAM_ROOT", str(BASE / "upstreams"))
 STAGING_ROOT = _absolute_path("SUPER_AGENT_STAGING_ROOT", "/var/tmp/super-agent")
+INSTANCE_OVERLAY = _optional_absolute_path("SUPER_AGENT_INSTANCE_OVERLAY")
 SERVICE_USER = os.environ.get("SUPER_AGENT_SERVICE_USER", "super-agent").strip() or "super-agent"
 SERVICE_GROUP = os.environ.get("SUPER_AGENT_SERVICE_GROUP", "").strip() or SERVICE_USER
 NODE_BIN = _absolute_path("SUPER_AGENT_NODE_BIN", "/usr/bin/node")

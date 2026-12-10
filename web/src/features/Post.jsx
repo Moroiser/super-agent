@@ -195,10 +195,12 @@ function DeferredVideo({ source, poster, title, onRatio }) {
   return (
     <span ref={ref} className={`feed-media-inner feed-video-inner${isReady ? " is-ready" : ""}`}>
       {!isReady && (
-        <span className="feed-video-placeholder" aria-hidden="true">
+        <span className="feed-video-placeholder" data-has-poster={poster ? "1" : undefined} aria-hidden="true">
           {poster && <img className="feed-video-poster" src={poster} alt="" loading="lazy" />}
-          <Play size={28} strokeWidth={1.5} />
-          <span>{failed ? "视频暂不可预览" : "点击查看视频"}</span>
+          <span className="feed-video-play-chip">
+            <Play size={20} strokeWidth={1.8} />
+            {!poster && <span>{failed ? "视频暂不可预览" : "点击查看视频"}</span>}
+          </span>
         </span>
       )}
       {near && !failed && (
@@ -221,11 +223,27 @@ function DeferredVideo({ source, poster, title, onRatio }) {
 }
 
 function FeedImage({ post, priority, onRatio }) {
+  const imgRef = useRef(null);
+  const primary = post.thumbnails?.[0] || post.images[0];
+  const fallback = post.images?.[0] && post.images[0] !== primary ? post.images[0] : null;
+  const [source, setSource] = useState(primary);
   const [ready, setReady] = useState(false);
-  const source = post.thumbnails?.[0] || post.images[0];
+
+  useEffect(() => {
+    setSource(primary);
+    const node = imgRef.current;
+    if (node && node.complete && node.naturalWidth > 0) {
+      onRatio?.(node.naturalWidth / node.naturalHeight);
+      setReady(true);
+    } else {
+      setReady(false);
+    }
+  }, [primary]);
+
   return (
     <span className={`feed-media-inner${ready ? " is-ready" : ""}`}>
       <img
+        ref={imgRef}
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : "auto"}
         decoding="async"
@@ -237,6 +255,13 @@ function FeedImage({ post, priority, onRatio }) {
           const { naturalWidth, naturalHeight } = event.currentTarget;
           if (naturalWidth > 0 && naturalHeight > 0) onRatio?.(naturalWidth / naturalHeight);
           setReady(true);
+        }}
+        onError={() => {
+          if (fallback && source !== fallback) {
+            setSource(fallback);
+          } else {
+            setReady(true);
+          }
         }}
       />
     </span>
@@ -253,11 +278,15 @@ export function PostCard({ post, onChange, priority = false }) {
   const [naturalRatio, setNaturalRatio] = useState(null);
   const ratio = storedRatio || naturalRatio || 1;
   const hasMedia = post.images?.length || post.video;
+  const explicitTitle = cardCopyWithoutKeywords(post.title);
   const cardContent = cardCopyWithoutKeywords(post.content);
   const cardTitle =
-    cardCopyWithoutKeywords(post.title) ||
+    explicitTitle ||
     cardContent.slice(0, 70) ||
     "分享了一条动态";
+  const showCardTitle = Boolean(
+    hasMedia || (explicitTitle && cardContent && explicitTitle !== cardContent),
+  );
 
   async function toggleLike() {
     if (busy) return;
@@ -320,9 +349,11 @@ export function PostCard({ post, onChange, priority = false }) {
           {cardContent || cardTitle}
         </button>
       )}
-      <ContentCardTitle onClick={() => route(`/post/${post.id}`)}>
-        {cardTitle}
-      </ContentCardTitle>
+      {showCardTitle && (
+        <ContentCardTitle onClick={() => route(`/post/${post.id}`)}>
+          {cardTitle}
+        </ContentCardTitle>
+      )}
       <ContentCardMeta
         identity={(
           <button className="author" onClick={() => route(`/people/${post.user_id}`)}>
