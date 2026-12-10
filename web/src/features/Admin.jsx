@@ -251,7 +251,7 @@ function GuestRetention({ version, busy, mutate }) {
         <label htmlFor="guest-retention-days">未活动自动清理（天）</label>
         <input id="guest-retention-days" type="number" min="1" max="3650" step="1" value={days} onChange={event => setDays(event.target.value)} required />
         <Button disabled={busy || policy.loading || Boolean(policy.error) || !policy.data}>保存</Button>
-        <span className="muted">当前游客 {num(policy.data?.active_guests)} 位</span>
+        <span className="admin-guest-pill">当前游客 {num(policy.data?.active_guests)} 位</span>
       </form>
     </section>
   );

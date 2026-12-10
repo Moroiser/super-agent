@@ -236,22 +236,45 @@ function Wallet() {
       {state.data && (
         <div className="wallet-layout">
           <div className="wallet-summary">
-            <h3 className="wallet-label">当前余额</h3>
-            <div className="balance">
-              {num(state.data.balance)}
-              <small>站内积分</small>
+            <div className="wallet-summary-main">
+              <span className="wallet-label">
+                <Coins size={14} aria-hidden="true" />
+                <span>当前余额</span>
+              </span>
+              <div className="balance">
+                <strong>{num(state.data.balance)}</strong>
+                <small>狗狗币 · 站内积分</small>
+              </div>
+              <p className="muted">
+                用于站内礼物与互动，原账号余额与历史流水均已迁移对账。
+              </p>
             </div>
-            <p className="muted">
-              用于站内互动。原账号余额与历史流水经过迁移对账。
-            </p>
+            <a
+              className="studio-button wallet-store-link"
+              href="/store"
+              onClick={(event) => {
+                event.preventDefault();
+                route("/store");
+              }}
+            >
+              <Gift size={15} aria-hidden="true" />
+              <span>前往礼遇商店</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
           </div>
           <div className="wallet-ledger">
             <h3 className="section-card-title">账本记录</h3>
             {Boolean(state.data.transactions?.length) && (
               <RecordTable label="账本记录" columns={["日期", "事项", "变动", "余额"]} primaryColumn={1}
                 rows={state.data.transactions.map(t => ({
-                  id:t.id, values:[date(t.created_at), ledgerNames[t.transaction_type] || "历史记录 · " + t.transaction_type,
-                    (t.amount > 0 ? "+" : "") + num(t.amount), num(t.balance_after)]
+                  id:t.id, values:[
+                    date(t.created_at),
+                    ledgerNames[t.transaction_type] || "历史记录 · " + t.transaction_type,
+                    <span className={t.amount > 0 ? "ledger-delta is-pos" : "ledger-delta is-neg"}>
+                      {(t.amount > 0 ? "+" : "") + num(t.amount)}
+                    </span>,
+                    <span className="ledger-balance">{num(t.balance_after)}</span>,
+                  ]
                 }))} />
             )}
             {!state.data.transactions?.length && <Empty>暂无账本记录。</Empty>}
@@ -268,7 +291,7 @@ function Storefront({ state, category }) {
   return (
     <section className="panel storefront studio-surface">
       <Status {...state} />
-      <div className="store-products">
+      <div className="store-products" data-count={products.length}>
         {products.map(([id, product], index) => {
           const { Icon, tone, tier } = storeGiftVisual(id, product, index);
           return (

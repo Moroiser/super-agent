@@ -2067,3 +2067,494 @@ html[data-super-agent-theme] :is(.button.secondary,.studio-button.secondary,.stu
 html[data-super-agent-theme] :is(.project-kind,.project-action,.badge,.pill,.status-tag,.ui-status,.ui-badge) {
   border-radius:6px;
 }
+
+/* === Authoritative Luminous Studio Precision Overhaul === */
+
+/* 1. Seamless Executive Topbar: crisp brand gap, zero redundant double-pill borders */
+html[data-super-agent-theme] .portal-header .portal-navigation-island,
+html[data-super-agent-theme] .portal-header .portal-actions {
+  border:0;
+  background:transparent;
+  box-shadow:none;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+html[data-super-agent-theme] .portal-header .portal-brand {
+  gap:9px;
+  padding-inline:4px 10px;
+}
+html[data-super-agent-theme] .portal-header .portal-brand > img {
+  width:28px;
+  height:28px;
+  border-radius:7px;
+  flex:none;
+}
+html[data-super-agent-theme] .portal-header .portal-actions {
+  gap:6px;
+}
+
+/* 2. Real-Laptop Viewport-Balanced Apple 1+2 Showcase Bento (1280x680 & 1440x900) */
+html[data-super-agent-theme] .main-content .feed-hero-bento {
+  grid-template-columns:minmax(0, 1.38fr) minmax(0, 1fr);
+  gap:16px;
+  margin-bottom:22px;
+  align-items:stretch;
+}
+html[data-super-agent-theme] .main-content .feed-hero-lead .post-variant-hero {
+  height:100%;
+  display:flex;
+  flex-direction:column;
+}
+html[data-super-agent-theme] .main-content .feed-hero-lead .post-variant-hero .post-media {
+  flex:1 1 auto;
+  aspect-ratio:16 / 9;
+  max-height:clamp(240px, 42vh, 380px);
+  border-radius:14px 14px 0 0;
+}
+html[data-super-agent-theme] .main-content .feed-hero-lead .post-variant-hero .content-card-title {
+  font-size:16px;
+  font-weight:680;
+  line-height:1.45;
+  margin:12px 16px 4px;
+  width:calc(100% - 32px);
+}
+html[data-super-agent-theme] .main-content .feed-hero-lead .post-variant-hero .content-card-meta {
+  margin:0 16px 12px;
+}
+
+/* Right 2 Spotlight Cards: sleek horizontal editorial cards matching left Hero height */
+html[data-super-agent-theme] .main-content .feed-hero-side {
+  display:grid;
+  grid-template-rows:repeat(2, minmax(0, 1fr));
+  gap:14px;
+}
+html[data-super-agent-theme] .main-content .feed-hero-side .post-variant-spotlight {
+  display:grid;
+  grid-template-columns:clamp(148px, 14vw, 196px) minmax(0, 1fr);
+  grid-template-rows:1fr auto;
+  align-items:stretch;
+  min-height:152px;
+  overflow:hidden;
+}
+html[data-super-agent-theme] .main-content .feed-hero-side .post-variant-spotlight .post-media {
+  grid-column:1;
+  grid-row:1 / 3;
+  height:100%;
+  min-height:152px;
+  max-height:210px;
+  aspect-ratio:auto;
+  border-radius:14px 0 0 14px;
+}
+html[data-super-agent-theme] .main-content .feed-hero-side .post-variant-spotlight .content-card-title {
+  grid-column:2;
+  grid-row:1;
+  align-self:start;
+  width:auto;
+  margin:14px 16px 6px;
+  font-size:14.5px;
+  font-weight:650;
+  line-height:1.5;
+  -webkit-line-clamp:3;
+}
+html[data-super-agent-theme] .main-content .feed-hero-side .post-variant-spotlight .content-card-meta {
+  grid-column:2;
+  grid-row:2;
+  align-self:end;
+  margin:0 16px 12px;
+}
+@media (max-width:960px) {
+  html[data-super-agent-theme] .main-content .feed-hero-bento {
+    grid-template-columns:1fr;
+  }
+  html[data-super-agent-theme] .main-content .feed-hero-side {
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    grid-template-rows:auto;
+  }
+  html[data-super-agent-theme] .main-content .feed-hero-side .post-variant-spotlight {
+    display:flex;
+    flex-direction:column;
+  }
+  html[data-super-agent-theme] .main-content .feed-hero-side .post-variant-spotlight .post-media {
+    min-height:150px;
+    aspect-ratio:16 / 10;
+    border-radius:14px 14px 0 0;
+  }
+}
+@media (max-width:620px) {
+  html[data-super-agent-theme] .main-content .feed-hero-side {
+    grid-template-columns:1fr;
+  }
+}
+
+/* 3. Clean Apple/Linear Borderless Account Popover (eliminate nested gray box buttons!) */
+html[data-super-agent-theme] .floating-popover-panel.account-popover {
+  width:228px;
+  padding:8px;
+  gap:2px;
+  background:rgba(255,255,255,0.96);
+  backdrop-filter:blur(var(--glass-blur));
+  -webkit-backdrop-filter:blur(var(--glass-blur));
+  border:1px solid var(--t-border);
+  border-radius:14px;
+  box-shadow:0 20px 44px -18px rgba(15,23,42,0.22), 0 4px 12px -4px rgba(15,23,42,0.06);
+}
+html[data-super-agent-theme] .floating-popover-panel.account-popover .account-popover-group {
+  display:grid;
+  gap:2px;
+  padding:2px 0;
+}
+html[data-super-agent-theme] .floating-popover-panel.account-popover .account-popover-group + .account-popover-group {
+  margin-top:6px;
+  padding-top:8px;
+  border-top:1px solid rgba(226,232,240,0.85);
+}
+html[data-super-agent-theme] .floating-popover-panel.account-popover .account-menu-heading {
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:0.05em;
+  color:var(--t-muted);
+  padding:4px 10px 4px;
+}
+html[data-super-agent-theme] .floating-popover-panel.account-popover .studio-button.studio-button--neutral.studio-menu-action {
+  min-height:36px;
+  padding:7px 10px;
+  gap:10px;
+  background:transparent;
+  border:0;
+  border-radius:9px;
+  box-shadow:none;
+  color:var(--t-ink);
+  font-size:13.5px;
+  font-weight:560;
+  justify-content:flex-start;
+  transition:background-color 140ms ease, color 140ms ease;
+}
+html[data-super-agent-theme] .floating-popover-panel.account-popover .studio-button.studio-button--neutral.studio-menu-action:hover:not(:disabled) {
+  background:var(--t-muted-surface);
+  border:0;
+  color:var(--t-accent);
+  transform:none;
+}
+html[data-super-agent-theme] .floating-popover-panel.account-popover .studio-button.studio-button--neutral.studio-menu-action[aria-current="page"] {
+  background:var(--t-selected);
+  border:0;
+  color:var(--t-accent-hover);
+}
+html[data-super-agent-theme] .floating-popover-panel.account-popover .account-menu-icon {
+  width:20px;
+  height:20px;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:var(--t-muted);
+}
+html[data-super-agent-theme] .floating-popover-panel.account-popover .studio-menu-action:hover .account-menu-icon,
+html[data-super-agent-theme] .floating-popover-panel.account-popover .studio-menu-action[aria-current="page"] .account-menu-icon {
+  background:transparent;
+  border:0;
+  color:var(--t-accent);
+}
+
+/* 4. Boutique Dogecoin Storefront (fix white balance box & crushed 60px product stage!) */
+html[data-super-agent-theme] .main-content .store-hero .store-hero-wallet .store-balance.studio-readout {
+  display:block;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  padding:0;
+  box-shadow:none;
+  color:#ffffff;
+  font-size:28px;
+  font-weight:760;
+  line-height:1.15;
+  letter-spacing:-0.02em;
+}
+html[data-super-agent-theme] .main-content .store-page .storefront.studio-surface .store-products {
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap:18px;
+  align-items:stretch;
+}
+html[data-super-agent-theme] .main-content .store-page .storefront.studio-surface .store-products[data-count="1"],
+html[data-super-agent-theme] .main-content .store-page .storefront.studio-surface .store-products[data-count="2"] {
+  grid-template-columns:repeat(auto-fit, minmax(min(100%, 380px), 520px));
+}
+html[data-super-agent-theme] .main-content .store-page .storefront.studio-surface .store-product.studio-card {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:space-between;
+  gap:14px;
+  padding:16px;
+  background:var(--t-paper);
+  border:1px solid var(--t-border);
+  border-radius:18px;
+  box-shadow:0 2px 6px rgba(15,23,42,0.03), 0 10px 26px -22px rgba(15,23,42,0.14);
+}
+html[data-super-agent-theme] .main-content .store-page .storefront.studio-surface .store-product.studio-card:hover {
+  transform:translateY(-3px);
+  border-color:var(--t-accent-border);
+  box-shadow:0 18px 34px -22px rgba(37,99,235,0.3), 0 4px 10px -4px rgba(15,23,42,0.05);
+}
+html[data-super-agent-theme] .main-content .store-product-stage {
+  width:100%;
+  height:148px;
+  border-radius:13px;
+  flex:none;
+}
+html[data-super-agent-theme] .main-content .store-products[data-count="1"] .store-product.studio-card,
+html[data-super-agent-theme] .main-content .store-products[data-count="2"] .store-product.studio-card {
+  display:grid;
+  grid-template-columns:188px minmax(0, 1fr);
+  grid-template-rows:1fr auto;
+  column-gap:20px;
+  row-gap:12px;
+  padding:18px;
+}
+html[data-super-agent-theme] .main-content .store-products[data-count="1"] .store-product-stage,
+html[data-super-agent-theme] .main-content .store-products[data-count="2"] .store-product-stage {
+  grid-column:1;
+  grid-row:1 / 3;
+  height:100%;
+  min-height:152px;
+}
+html[data-super-agent-theme] .main-content .store-products[data-count="1"] .store-product-body,
+html[data-super-agent-theme] .main-content .store-products[data-count="2"] .store-product-body {
+  grid-column:2;
+  grid-row:1;
+  padding-top:4px;
+}
+html[data-super-agent-theme] .main-content .store-products[data-count="1"] .store-product-foot,
+html[data-super-agent-theme] .main-content .store-products[data-count="2"] .store-product-foot {
+  grid-column:2;
+  grid-row:2;
+}
+@media (max-width:560px) {
+  html[data-super-agent-theme] .main-content .store-products[data-count="1"] .store-product.studio-card,
+  html[data-super-agent-theme] .main-content .store-products[data-count="2"] .store-product.studio-card {
+    display:flex;
+    flex-direction:column;
+  }
+}
+
+/* 5. Executive Account Wallet, Ledger & Settings Polish */
+html[data-super-agent-theme] .main-content .account-page .wallet-summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  flex-wrap:wrap;
+  padding:22px 26px;
+  background:linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
+  border:1px solid var(--t-border);
+  border-radius:16px;
+  box-shadow:0 2px 6px rgba(15,23,42,0.03);
+}
+html[data-super-agent-theme] .main-content .account-page .wallet-summary-main {
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+html[data-super-agent-theme] .main-content .account-page .wallet-label {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:12.5px;
+  font-weight:650;
+  color:var(--t-accent);
+  margin:0;
+}
+html[data-super-agent-theme] .main-content .account-page .wallet-summary .balance {
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+  margin:0;
+}
+html[data-super-agent-theme] .main-content .account-page .wallet-summary .balance strong {
+  font-size:34px;
+  font-weight:780;
+  letter-spacing:-0.03em;
+  line-height:1.1;
+  color:var(--t-ink);
+  font-variant-numeric:tabular-nums;
+}
+html[data-super-agent-theme] .main-content .account-page .wallet-summary .balance small {
+  display:inline-flex;
+  align-items:center;
+  padding:3px 9px;
+  border-radius:999px;
+  background:var(--t-accent-soft);
+  color:var(--t-accent-hover);
+  font-size:12px;
+  font-weight:620;
+}
+html[data-super-agent-theme] .main-content .account-page .wallet-summary .muted {
+  margin:2px 0 0;
+  font-size:13px;
+  color:var(--t-muted);
+}
+html[data-super-agent-theme] .main-content .account-page .wallet-store-link {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  height:40px;
+  padding:0 16px;
+  border-radius:999px;
+  background:var(--t-accent);
+  border:1px solid var(--t-accent);
+  color:#ffffff;
+  font-size:13.5px;
+  font-weight:620;
+  text-decoration:none;
+  box-shadow:0 8px 18px -10px rgba(37,99,235,0.6);
+  transition:transform 180ms ease, background-color 160ms ease;
+}
+html[data-super-agent-theme] .main-content .account-page .wallet-store-link:hover {
+  background:var(--t-accent-hover);
+  border-color:var(--t-accent-hover);
+  transform:translateY(-1px);
+}
+html[data-super-agent-theme] .main-content .account-page .wallet-ledger {
+  padding:22px 26px;
+  background:var(--t-paper);
+  border:1px solid var(--t-border);
+  border-radius:16px;
+}
+html[data-super-agent-theme] .main-content .account-page .wallet-ledger .section-card-title {
+  margin:0 0 14px;
+  font-size:16px;
+  font-weight:700;
+}
+html[data-super-agent-theme] .main-content .account-page .wallet-ledger th,
+html[data-super-agent-theme] .main-content .admin-page .admin-users th {
+  font-size:12px;
+  font-weight:650;
+  color:var(--t-muted);
+  padding:10px 14px;
+  border-bottom:1px solid var(--t-border);
+}
+html[data-super-agent-theme] .main-content .account-page .wallet-ledger td,
+html[data-super-agent-theme] .main-content .admin-page .admin-users td {
+  padding:13px 14px;
+  font-size:13.5px;
+  vertical-align:middle;
+}
+.ledger-delta {
+  display:inline-flex;
+  align-items:center;
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:12.5px;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+.ledger-delta.is-pos {
+  background:#ecfdf5;
+  color:#059669;
+}
+.ledger-delta.is-neg {
+  background:#fef2f2;
+  color:#dc2626;
+}
+.ledger-balance {
+  font-weight:650;
+  font-variant-numeric:tabular-nums;
+  color:var(--t-ink);
+}
+
+/* Account Settings: clean white panels, polished file input, balanced forms */
+html[data-super-agent-theme] .main-content .account-page .account-settings-page.account-surface {
+  background:transparent;
+  border:0;
+  padding:0;
+  box-shadow:none;
+}
+html[data-super-agent-theme] .main-content .account-page .account-settings-grid {
+  gap:20px;
+}
+html[data-super-agent-theme] .main-content .account-page .account-settings-page.account-surface .settings {
+  background:var(--t-paper);
+  border:1px solid var(--t-border);
+  border-radius:16px;
+  padding:24px;
+  box-shadow:0 2px 6px rgba(15,23,42,0.03);
+}
+html[data-super-agent-theme] .main-content .account-page .settings input[type="file"] {
+  padding:7px 10px;
+  background:var(--t-canvas);
+  border:1px dashed var(--t-border-strong);
+  border-radius:10px;
+  font-size:13px;
+  color:var(--t-muted);
+}
+html[data-super-agent-theme] .main-content .account-page .settings input[type="file"]::file-selector-button {
+  margin-right:12px;
+  padding:6px 12px;
+  border-radius:8px;
+  border:1px solid var(--t-accent-border);
+  background:var(--t-accent-soft);
+  color:var(--t-accent);
+  font:600 12.5px/1.2 var(--font-ui);
+  cursor:pointer;
+  transition:background-color 140ms ease, color 140ms ease;
+}
+html[data-super-agent-theme] .main-content .account-page .settings input[type="file"]::file-selector-button:hover {
+  background:var(--t-accent);
+  color:#ffffff;
+}
+html[data-super-agent-theme] .main-content .account-page .settings-security form {
+  gap:14px;
+}
+html[data-super-agent-theme] .main-content .account-page .settings-security button.secondary:last-of-type {
+  color:#dc2626;
+  border-color:#fecaca;
+  background:#fff5f5;
+}
+html[data-super-agent-theme] .main-content .account-page .settings-security button.secondary:last-of-type:hover {
+  background:#fee2e2;
+  border-color:#fca5a5;
+  color:#b91c1c;
+}
+
+/* 6. Admin Page Precision Polish */
+html[data-super-agent-theme] .main-content .admin-page .admin-guest-policy {
+  padding:20px 24px;
+  border-radius:16px;
+}
+html[data-super-agent-theme] .main-content .admin-page .admin-guest-policy form {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+html[data-super-agent-theme] .main-content .admin-page .admin-guest-policy input[type="number"] {
+  width:96px;
+  height:38px;
+  padding:0 12px;
+  border-radius:9px;
+  font-variant-numeric:tabular-nums;
+  font-weight:650;
+}
+html[data-super-agent-theme] .main-content .admin-page .admin-guest-pill {
+  display:inline-flex;
+  align-items:center;
+  height:30px;
+  padding:0 12px;
+  border-radius:999px;
+  background:var(--t-accent-soft);
+  border:1px solid var(--t-accent-border);
+  color:var(--t-accent-hover);
+  font-size:12.5px;
+  font-weight:620;
+}
+html[data-super-agent-theme] .main-content .admin-page .admin-users.admin-card {
+  padding:12px 16px;
+  border-radius:16px;
+}
+html[data-super-agent-theme] .main-content .admin-page .admin-users td button {
+  min-height:32px;
+  height:32px;
+  padding:0 11px;
+  font-size:12.5px;
+  border-radius:8px;
+}
