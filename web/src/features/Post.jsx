@@ -11,6 +11,8 @@ import {
   Send,
   Share2,
   Trash2,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { api, date, mediaUrl, route } from "../lib/api";
 import { useApp, useResource } from "../lib/state";
@@ -175,11 +177,22 @@ function Actions({ post, onChange, detail = false }) {
   );
 }
 
-function DeferredVideo({ source, poster, title, priority = false, onRatio }) {
+function DeferredVideo({
+  source,
+  poster,
+  title,
+  priority = false,
+  hovering = false,
+  onRatio,
+  onPreviewChange,
+}) {
   const ref = useRef(null);
+  const videoRef = useRef(null);
   const [near, setNear] = useState(false);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
+  const [progress, setProgress] = useState(0);
   const isReady = ready && !failed;
 
   useEffect(() => {
@@ -192,8 +205,49 @@ function DeferredVideo({ source, poster, title, priority = false, onRatio }) {
     return () => observer.disconnect();
   }, []);
 
+  // Hover-intent muted autoplay preview (~360ms dwell, like YouTube / Xiaohongshu)
+  useEffect(() => {
+    if (!hovering || failed) {
+      setPreviewing(false);
+      onPreviewChange?.(false);
+      const vid = videoRef.current;
+      if (vid) {
+        vid.pause();
+        try {
+          vid.currentTime = 0;
+        } catch {}
+      }
+      setProgress(0);
+      return undefined;
+    }
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
+      return undefined;
+    }
+    const timer = window.setTimeout(() => {
+      setNear(true);
+      setPreviewing(true);
+      onPreviewChange?.(true);
+    }, 360);
+    return () => window.clearTimeout(timer);
+  }, [hovering, failed]);
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!previewing || !vid || failed) return undefined;
+    vid.muted = true;
+    vid.loop = true;
+    const attempt = vid.play();
+    if (attempt && typeof attempt.catch === "function") {
+      attempt.catch(() => {});
+    }
+    return undefined;
+  }, [previewing, near, failed]);
+
   return (
-    <span ref={ref} className={`feed-media-inner feed-video-inner${isReady ? " is-ready" : ""}`}>
+    <span
+      ref={ref}
+      className={`feed-media-inner feed-video-inner${isReady ? " is-ready" : ""}${previewing ? " is-previewing" : ""}`}
+    >
       {!isReady && (
         <span className="feed-video-placeholder" data-has-poster={poster ? "1" : undefined} aria-hidden="true">
           {poster && (
@@ -214,9 +268,11 @@ function DeferredVideo({ source, poster, title, priority = false, onRatio }) {
       )}
       {near && !failed && (
         <video
+          ref={videoRef}
           muted
+          loop
           playsInline
-          preload="metadata"
+          preload={previewing ? "auto" : "metadata"}
           poster={poster || undefined}
           src={source}
           aria-label={title}
@@ -225,8 +281,17 @@ function DeferredVideo({ source, poster, title, priority = false, onRatio }) {
             if (videoWidth > 0 && videoHeight > 0) onRatio?.(videoWidth / videoHeight);
           }}
           onLoadedData={() => setReady(true)}
+          onTimeUpdate={(event) => {
+            const v = event.currentTarget;
+            if (v.duration > 0) setProgress(Math.min(1, v.currentTime / v.duration));
+          }}
           onError={() => setFailed(true)}
         />
+      )}
+      {previewing && !failed && (
+        <span className="feed-video-progress" aria-hidden="true">
+          <i style={{ transform: `scaleX(${progress})` }} />
+        </span>
       )}
     </span>
   );
@@ -281,6 +346,8 @@ function FeedImage({ post, priority, onRatio }) {
 export function PostCard({ post, onChange, priority = false }) {
   const { requireUser, notify } = useApp();
   const [busy, setBusy] = useState(false);
+  const [hovering, setHovering] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
   const storedRatio =
     Number(post.media_width) > 0 && Number(post.media_height) > 0
       ? Number(post.media_width) / Number(post.media_height)
@@ -323,9 +390,15 @@ export function PostCard({ post, onChange, priority = false }) {
     <ContentCard>
       {hasMedia ? (
         <button
-          className="post-media"
+          className={`post-media${previewing ? " is-previewing" : ""}`}
           style={{ aspectRatio: ratio }}
           onClick={() => route(`/post/${post.id}`)}
+          onPointerEnter={(event) => {
+            if (post.video && event.pointerType !== "touch") setHovering(true);
+          }}
+          onPointerLeave={() => {
+            if (post.video) setHovering(false);
+          }}
           aria-label={`查看动态：${cardTitle}`}
         >
           {post.video ? (
@@ -334,7 +407,9 @@ export function PostCard({ post, onChange, priority = false }) {
               poster={post.thumbnails?.[0] ? mediaUrl(post.thumbnails[0]) : null}
               title={cardTitle}
               priority={priority}
+              hovering={hovering}
               onRatio={storedRatio ? undefined : setNaturalRatio}
+              onPreviewChange={setPreviewing}
             />
           ) : (
             <FeedImage
@@ -345,7 +420,14 @@ export function PostCard({ post, onChange, priority = false }) {
           )}
           {/* 视频与多图共用同一个右上角徽标：图标接近正圆，数量变长后向左延展。 */}
           {post.video ? (
-            <MediaBadge icon={Play} label="视频" />
+            previewing ? (
+              <MediaBadge className="is-previewing" label="静音预览中">
+                <VolumeX size={12} strokeWidth={2.2} aria-hidden="true" />
+                <span>预览</span>
+              </MediaBadge>
+            ) : (
+              <MediaBadge icon={Play} label="视频" />
+            )
           ) : post.images?.length > 1 ? (
             <MediaBadge label={`${post.images.length} 张图片`}>
               {post.images.length}
@@ -389,6 +471,98 @@ export function PostCard({ post, onChange, priority = false }) {
   );
 }
 
+function DetailVideoPlayer({ src, poster, title, onDoubleTap }) {
+  const videoRef = useRef(null);
+  const [mutedFallback, setMutedFallback] = useState(false);
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid) return undefined;
+    setMutedFallback(false);
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
+      return undefined;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        vid.muted = false;
+        await vid.play();
+      } catch {
+        if (cancelled) return;
+        try {
+          vid.muted = true;
+          await vid.play();
+          if (!cancelled) setMutedFallback(true);
+        } catch {
+          // Browser blocked playback completely; native controls remain ready.
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+      vid.pause();
+    };
+  }, [src]);
+
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      const tag = event.target?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || event.target?.isContentEditable) return;
+      const vid = videoRef.current;
+      if (!vid) return;
+      if (event.key === " " || event.code === "Space") {
+        event.preventDefault();
+        if (vid.paused) vid.play().catch(() => {});
+        else vid.pause();
+      } else if (event.key === "m" || event.key === "M") {
+        vid.muted = !vid.muted;
+        setMutedFallback(vid.muted);
+      } else if (event.key === "ArrowLeft") {
+        vid.currentTime = Math.max(0, vid.currentTime - 5);
+      } else if (event.key === "ArrowRight") {
+        vid.currentTime = Math.min(vid.duration || vid.currentTime + 5, vid.currentTime + 5);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  return (
+    <div className="detail-video-stage" onDoubleClick={onDoubleTap}>
+      <video
+        ref={videoRef}
+        controls
+        autoPlay
+        loop
+        playsInline
+        preload="auto"
+        poster={poster}
+        src={src}
+        aria-label={title}
+        onVolumeChange={(event) => {
+          if (!event.currentTarget.muted) setMutedFallback(false);
+        }}
+      />
+      {mutedFallback && (
+        <button
+          type="button"
+          className="detail-unmute-pill"
+          onClick={() => {
+            const vid = videoRef.current;
+            if (!vid) return;
+            vid.muted = false;
+            vid.volume = 1;
+            setMutedFallback(false);
+          }}
+        >
+          <Volume2 size={14} strokeWidth={2.2} aria-hidden="true" />
+          <span>静音播放中 · 点击开启声音</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function PostDetail({ id, onClose }) {
   const { session, requireUser, notify } = useApp();
   const [version, setVersion] = useState(0);
@@ -396,6 +570,7 @@ export function PostDetail({ id, onClose }) {
   const [remove, setRemove] = useState(false);
   const [zoomed, setZoomed] = useState(false);
   const [sending, setSending] = useState(false);
+  const [heartBurst, setHeartBurst] = useState(0);
   const state = useResource(`/api/posts/${id}`, version);
   const comments = useResource(`/api/posts/${id}/comments`, version);
   const post = state.data;
@@ -480,26 +655,71 @@ export function PostDetail({ id, onClose }) {
             onKeyDown={handleGalleryKeyDown}
           >
             {post.video ? (
-              <video
-                controls
-                playsInline
-                preload="metadata"
-                poster={post.thumbnails?.[0] ? mediaUrl(post.thumbnails[0]) : undefined}
+              <DetailVideoPlayer
                 src={mediaUrl(post.video)}
+                poster={post.thumbnails?.[0] ? mediaUrl(post.thumbnails[0]) : undefined}
+                title={post.title || "动态视频"}
+                onDoubleTap={() => {
+                  setHeartBurst((n) => n + 1);
+                  if (session && !post.isLiked) {
+                    api(`/api/posts/${post.id}/like`, { method: "POST" })
+                      .then(() => {
+                        const next = { ...post, isLiked: true, likes: Number(post.likes) + 1 };
+                        emitPost(next);
+                        setVersion((c) => c + 1);
+                      })
+                      .catch(() => {});
+                  }
+                }}
               />
             ) : post.images?.length ? (
               <button type="button" className="post-gallery-expand"
                 aria-label="放大查看图片" onClick={() => setZoomed(true)}>
                 <img
+                  key={slide}
+                  className="detail-slide-img"
                   src={mediaUrl(post.images[slide])}
                   alt={`配图 ${slide + 1}`}
                 />
               </button>
             ) : (
-              <div>
+              <div
+                onDoubleClick={() => {
+                  setHeartBurst((n) => n + 1);
+                  if (session && !post.isLiked) {
+                    api(`/api/posts/${post.id}/like`, { method: "POST" })
+                      .then(() => {
+                        const next = { ...post, isLiked: true, likes: Number(post.likes) + 1 };
+                        emitPost(next);
+                        setVersion((c) => c + 1);
+                      })
+                      .catch(() => {});
+                  }
+                }}
+              >
                 <span>随笔</span>
                 <h2>{post.title || "此刻所想"}</h2>
                 <p>{post.content}</p>
+              </div>
+            )}
+            {heartBurst > 0 && (
+              <span key={heartBurst} className="detail-heart-burst" aria-hidden="true">
+                <Heart size={64} fill="currentColor" strokeWidth={1.5} />
+              </span>
+            )}
+            {post.images?.length > 1 && (
+              <div className="gallery-dots" role="tablist" aria-label="图片进度">
+                {post.images.map((_, index) => (
+                  <button
+                    key={index}
+                    type="button"
+                    role="tab"
+                    aria-selected={index === slide}
+                    aria-label={`切换到第 ${index + 1} 张图片`}
+                    className={index === slide ? "is-active" : ""}
+                    onClick={() => setSlide(index)}
+                  />
+                ))}
               </div>
             )}
             {post.images?.length > 1 && (

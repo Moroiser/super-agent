@@ -7,6 +7,7 @@ import { canonicalPath, resolveView } from "./lib/view-resolver";
 import { Button, PageShell, Status } from "./components/ui";
 import Auth from "./components/Auth";
 import AccountMenu from "./components/AccountMenu";
+import { PortalPolish } from "./components/PortalPolish";
 import VerticalMenu from "./components/VerticalMenu";
 import CommunityMenu from "./components/CommunityMenu";
 import Feed, { Compose, PostDetail } from "./features/Feed";
@@ -397,6 +398,7 @@ function App() {
 
         <SiteFooter />
       </div>
+      <PortalPolish hideFloating={view.type === "native-section" || view.type === "workbench"} />
       {auth && <Auth />}
       {background && current.path.startsWith("/post/") && (
         <PostDetail
