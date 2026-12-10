@@ -32,7 +32,7 @@ export const site = {
       area: "onlineProjects",
       directoryMode: "grouped",
       cardLayout: "uniform-grid",
-      description: "Cross-domain tools and independently upgradeable native applications.",
+      description: customSections.onlineProjects?.description || (isZhLocale ? "跨领域工具与独立升级的原生应用目录。" : "Cross-domain tools and independently upgradeable native applications."),
       groups: customSections.onlineProjects?.groups || [
         ["all", isZhLocale ? "全部" : "All"],
         ["analysis", isZhLocale ? "分析" : "Analysis"],
@@ -57,13 +57,21 @@ export const portal = {
   onlineProjects: site.sections.onlineProjects,
 };
 
-export const kinds = {
+export const kinds = isZhLocale ? {
+  native: "原生应用",
+  system: "内置工具",
+  official: "官方服务",
+} : {
   native: "Native App",
   system: "Built-in",
   official: "Official Service",
 };
 
-export const projectSorts = Object.freeze([
+export const projectSorts = Object.freeze(isZhLocale ? [
+  { id: "recommended", label: "推荐" },
+  { id: "updated", label: "最近更新" },
+  { id: "name", label: "名称" },
+] : [
   { id: "recommended", label: "Recommended" },
   { id: "updated", label: "Updated" },
   { id: "name", label: "Name" },
@@ -136,7 +144,19 @@ const PROJECTS = [
   },
 ];
 
-export const projects = PROJECTS.flatMap((project) => {
+const DECLARATIVE_PROJECTS = Array.isArray(instanceCatalog?.projects) && instanceCatalog.projects.length > 0
+  ? instanceCatalog.projects.map((item) => {
+      const next = { ...item };
+      if (next.externalProjectKey) {
+        const resolved = instance.externalProjects[next.externalProjectKey];
+        if (resolved) next.href = resolved;
+        else if (next.requireExternalProject) return null;
+      }
+      return next;
+    }).filter(Boolean)
+  : PROJECTS;
+
+export const projects = DECLARATIVE_PROJECTS.flatMap((project) => {
   if ((project.externalApp && !project.href) || !includesCatalogProject(instance.catalogProjectIds, project.id)) return [];
   const directoryAreas = [...new Set([
     project.area,
