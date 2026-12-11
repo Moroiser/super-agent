@@ -2988,7 +2988,8 @@ html[data-super-agent-theme] .main-content .feed-grid .post.feed-card .post-titl
   font-weight: var(--weight-semibold);
 }
 
-html[data-super-agent-theme] .main-content .feed-grid .post.feed-card .post-meta {
+html[data-super-agent-theme] .main-content .feed-grid .post.feed-card .content-card-meta {
+  align-self: stretch;
   margin: .15rem 0 0;
   padding: 0;
 }
@@ -3049,6 +3050,15 @@ html[data-super-agent-theme] .auth-dialog {
   box-shadow: var(--ds-lift-shadow);
 }
 
+html[data-super-agent-theme] .auth-dialog::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: .1875rem;
+  pointer-events: none;
+  background: var(--ds-sweep);
+}
+
 html[data-super-agent-theme] .auth-dialog > header {
   display: flex;
   gap: .75rem;
@@ -3078,6 +3088,10 @@ html[data-super-agent-theme] .auth-dialog form {
 html[data-super-agent-theme] .auth-dialog form label {
   display: grid;
   gap: .35rem;
+  margin: 0;
+  color: var(--t-ink);
+  font-size: var(--ds-text-label);
+  font-weight: var(--weight-semibold);
   text-align: start;
 }
 
@@ -3120,5 +3134,26 @@ html[data-super-agent-theme] .auth-dialog > .text-button {
 
   html[data-super-agent-theme] .main-content .page-shell :is(.project-card,.store-product,.source-project):hover {
     box-shadow: var(--ds-lift-shadow);
+  }
+}
+
+
+@keyframes ds-cover-glint {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(120%); }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html[data-super-agent-theme] .main-content .feed-grid .post.feed-card .post-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(108deg, transparent 36%, rgb(255 255 255 / 15%) 49%, transparent 62%);
+    transform: translateX(-120%);
+  }
+
+  html[data-super-agent-theme] .main-content .feed-grid .post.feed-card .post-media:hover::after {
+    animation: ds-cover-glint .72s cubic-bezier(.2,.72,.22,1) both;
   }
 }
