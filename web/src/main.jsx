@@ -28,6 +28,7 @@ import "./styles.css";
 import "./portal.css";
 import "./immersive.css";
 import "./theme-variants.css";
+import "./portal-light.css";
 
 const MemberSearch = lazy(() => import("./features/MemberSearch"));
 const Workbench = lazy(() => import("./features/Workbench"));
@@ -349,7 +350,7 @@ function App() {
               </div>
           </div>
         </header>
-        <main className="main-content" id="main-content" tabIndex={-1}>
+        <main className="main-content" id="main-content" data-view={view.type} tabIndex={-1}>
           <Suspense fallback={<Status loading />}>
             {view.type === "native-section" ? (
               <NativeSection url={view.externalUrl} key={view.key} title={view.sectionConfig?.label || "领域服务"} adminField={view.sectionConfig?.adminOnly && view.sectionConfig?.view === "admin" ? view.sectionConfig.verticalId : null} />

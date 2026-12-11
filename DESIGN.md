@@ -13,15 +13,15 @@ Research, upstream references, and browser checks live in [the design knowledge 
 ## 1. Visual Principles
 
 1. **Calm, High-Contrast Editorial Clarity**: Warm-neutral off-white canvas (`#f6f7f9`) paired with crisp pure-white elevated surfaces (`#ffffff`), hairline borders (`rgba(15, 23, 42, 0.08)`), and deep ink typography (`#0f172a`).
-2. **Restrained Functional Accent**: A single cobalt accent (`#2563eb` / `#1d4ed8`) reserved strictly for primary actions, active navigation states, and focus rings—never decorative rainbow badges or neon gradients.
-3. **Information Density with Breathing Room**: Compact headings and bounded media leave room for actual content. A deep ink navigation bar frames the light workspace. Keep metadata close to the task it supports.
+2. **Restrained Functional Accent**: Cobalt identifies primary actions, active navigation, and focus. The first-party portal uses tinted light around compact headings, selected controls, and media edges. Text and semantic status colors retain their own contrast roles.
+3. **Information Density with Breathing Room**: Compact headings and bounded media leave room for actual content. The Core Portal uses a white navigation bar with a fine active rail. Keep metadata close to the task it supports.
 4. **Zero Layout Thrash & Accessible Controls**: Full keyboard navigation (`Tab`, `Enter`, `Escape`), visible `:focus-visible` rings, `44px` minimum touch targets on mobile viewports, and zero horizontal overflow from `375px` to `1440px+`.
 
 ---
 
 ## 2. Canonical Token Reference
 
-The single source of truth for CSS variables lives in `web/src/theme.css` and `web/src/theme-variants.css` (mirrored to standalone shells such as `modules/server-infrastructure/console/`):
+Shared CSS variables live in `web/src/theme.css` and `web/src/theme-variants.css`. The Core Portal applies its white backdrop and optical treatments in `web/src/portal-light.css`, leaving the shared token definitions authoritative for standalone shells.
 
 | Token Role | Reference Value | Usage |
 | --- | --- | --- |

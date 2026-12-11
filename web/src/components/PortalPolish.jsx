@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
 
-const SPOTLIGHT_SELECTOR = ".post.feed-card.content-card, .project-card, .admin-card";
+const SPOTLIGHT_SELECTOR = ".project-card, .source-project, .store-product, .admin-card";
 
 export function PortalPolish({ hideFloating = false }) {
   const [progress, setProgress] = useState(0);
@@ -36,9 +36,9 @@ export function PortalPolish({ hideFloating = false }) {
     if (typeof window === "undefined" || !window.matchMedia) return undefined;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const fine = window.matchMedia("(pointer: fine)");
-    if (reduced.matches || !fine.matches) return undefined;
 
     const onMove = (event) => {
+      if (reduced.matches || !fine.matches) return;
       if (event.pointerType && event.pointerType !== "mouse" && event.pointerType !== "pen") return;
       const target = event.target instanceof Element ? event.target.closest(SPOTLIGHT_SELECTOR) : null;
       if (!target) return;

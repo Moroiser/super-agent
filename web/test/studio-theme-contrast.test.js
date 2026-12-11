@@ -57,3 +57,19 @@ test('filing text contrast is AA legible on the studio light canvas',()=>{
   assert.ok(contrast(muted,canvas)>=4.5,
     'studio footer caption '+muted+' on '+canvas+' contrast '+contrast(muted,canvas).toFixed(2)+' must meet 4.5');
 });
+
+test('white portal treatment keeps text, selection and focus legible in its own scope', () => {
+  const portal = readFileSync(new URL('../src/portal-light.css', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const palette = portal.match(/html\[data-super-agent-theme\]\[data-super-agent-surface="portal"\]\s*\{([^}]+)\}/)?.[1] || '';
+  const color = (key) => token(palette, key) || token(block('studio'), key);
+  assert.match(html, /data-super-agent-surface="portal"/);
+  assert.equal(color('t-canvas'), '#ffffff');
+  for (const [foreground, background] of [
+    ['t-ink', 't-canvas'], ['t-muted', 't-canvas'],
+    ['t-accent-ink', 't-accent'], ['t-accent-hover', 't-selected'],
+  ]) {
+    assert.ok(contrast(color(foreground), color(background)) >= 4.5, `${foreground} on ${background}`);
+  }
+  assert.match(portal, /pointer: fine\) and \(prefers-reduced-motion: no-preference\)/);
+});

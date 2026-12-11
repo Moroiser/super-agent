@@ -1,0 +1,315 @@
+/* Lighting for the first-party portal. Shared studio tokens provide spacing and semantics. */
+html[data-super-agent-theme][data-super-agent-surface="portal"] {
+  color-scheme: light;
+  --t-canvas: #ffffff;
+  --t-ink: #101d36;
+  --t-muted: #465873;
+  --t-accent: #244ddc;
+  --t-accent-hover: #1539b4;
+  --t-selected: #eaf0ff;
+  --t-accent-border: #bccbff;
+  --t-soft-hover: #eff4ff;
+  --t-canvas-decoration: none;
+  --light-cobalt: #537bff;
+  --light-ice: #71d9f4;
+  --light-field: #e9f1ff;
+  --light-rail: linear-gradient(100deg,#3358f2,#599dff 54%,#71d9f4);
+  --light-curve: cubic-bezier(.2,.78,.2,1);
+  --light-shadow: 0 12px 30px -19px #304ea58c;
+}
+
+html[data-super-agent-theme][data-super-agent-surface="portal"] .portal-header {
+  --t-header-ink: #101d36;
+  --t-soft-hover: #eff4ff;
+  background: linear-gradient(112deg,#fff 25%,#f2f7ff 73%,#fff);
+  border-bottom-color: #d6e2f8;
+  box-shadow: 0 5px 24px -15px #3259abb3;
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .portal-header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: linear-gradient(90deg,transparent 5%,#5e83ff 30%,#9ae5f6 68%,transparent 93%);
+  pointer-events: none;
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .portal-header .portal-brand > img {
+  border-color: #9eb3f7;
+  box-shadow: 0 0 14px -3px #5882eab3;
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .portal-header .portal-navigation-island :is(.portal-nav > a,.floating-popover-trigger):hover {
+  color: var(--t-accent-hover);
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .portal-header .portal-navigation-island :is(.portal-nav > a.selected,.vertical-menu.selected > button,.vertical-menu.is-open > button,.community-menu.selected > button,.community-menu.is-open > button) {
+  color: var(--t-accent-hover);
+  background: linear-gradient(112deg,#e5edff,#f0fbff);
+  border-color: #c0d0fa;
+  box-shadow: inset 0 -2px #6085ff,0 4px 10px -8px #2e57cb;
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .portal-header :is(a,button):focus-visible { outline-color: var(--t-accent); }
+html[data-super-agent-theme][data-super-agent-surface="portal"] .portal-header .portal-actions .account-trigger[aria-expanded="true"] {
+  background: var(--t-selected);
+  color: var(--t-accent-hover);
+}
+
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content[data-view="store"] {
+  --light-field: #f8eaff;
+  --light-cobalt: #795dfe;
+  --light-ice: #ffabd9;
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content[data-view="messages"] {
+  --light-field: #e2f8fc;
+  --light-cobalt: #417ce8;
+  --light-ice: #63d9d8;
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content:is([data-view="account"],[data-view="people"],[data-view="sso-handoff"],[data-view="oidc-authorize"]) {
+  --light-field: #eaeaff;
+  --light-cobalt: #6865f6;
+  --light-ice: #a7c3ff;
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content:is([data-view="directory"],[data-view="sources"]) {
+  --light-field: #e4f4ff;
+  --light-cobalt: #3e7dfa;
+  --light-ice: #6edbe7;
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content:is([data-view="admin"],[data-view="hot-control"]) {
+  --light-field: #e9efff;
+  --light-cobalt: #4964e8;
+  --light-ice: #8aa9fd;
+}
+
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .page-shell > .page-head {
+  --title-grid: linear-gradient(#4369c517 1px,transparent 1px),linear-gradient(90deg,#4369c517 1px,transparent 1px);
+  position: relative;
+  isolation: isolate;
+  padding-inline: clamp(.65rem,1.25vw,1.15rem);
+  padding-block: .55rem .65rem;
+  border: 1px solid #dae6fa;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 97% 0,var(--light-field),#fff 67%);
+  box-shadow: 0 10px 22px -20px #2a4b9f8c;
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .page-shell > .page-head::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 46%;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+  --arc-ink: color-mix(in srgb,var(--light-cobalt) 28%,transparent);
+  background-image:
+    repeating-radial-gradient(ellipse at 82% 132%,transparent 0 11px,var(--arc-ink) 12px 13px,transparent 14px 24px),
+    linear-gradient(122deg,transparent 31%,#ffffff00 45%,#ffffffc9 53%,transparent 64%),
+    var(--title-grid);
+  background-size: auto,auto,18px 18px,18px 18px;
+  mask-image: linear-gradient(90deg,transparent,#000 44%);
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .page-shell > .page-head::after {
+  inset: auto auto -1px .7rem;
+  width: min(8.5rem,33%);
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg,var(--light-cobalt),var(--light-ice),transparent);
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .page-shell > .page-head h1 {
+  letter-spacing: -.025em;
+}
+
+html[data-super-agent-theme][data-super-agent-surface="portal"] :is(.main-content,.auth-dialog,.modal,.portal-actions) .button.primary {
+  color: #fff;
+  border-color: #244ddc;
+  background: linear-gradient(108deg,#2048d6,#3260e9 67%,#2854e0);
+  box-shadow: inset 0 1px #ffffff39,0 7px 15px -9px #123bccb3;
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] :is(.main-content,.auth-dialog,.modal,.portal-actions) .button.primary:hover:not(:disabled) {
+  color: #fff;
+  background: linear-gradient(108deg,#1739b5,#2556de 65%,#2049d0);
+  box-shadow: inset 0 1px #ffffff43,0 8px 20px -7px #1a46dcb3;
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] :is(.main-content,.modal,.floating-popover-panel,.auth-dialog,.site-footer) :is(a,button,input,textarea,select,summary):focus-visible {
+  outline: 2px solid var(--t-accent);
+  outline-offset: 2px;
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] :is(.main-content,.modal,.auth-dialog) :is(input:not([type="checkbox"],[type="radio"]),textarea,select):focus {
+  border-color: #6b8df6;
+  background-color: #fff;
+  box-shadow: 0 0 0 3px #557fff25;
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] :is(input,textarea,select) { accent-color: var(--t-accent); }
+
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .page-shell :is(.page-nav,.store-toolbar,.store-gift-tabs) .tabs button:not(:disabled)[data-state="on"],
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .page-shell .tabs button:not(:disabled)[aria-pressed="true"],
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .page-shell :is(.chat-list button,.mail-list button).selected {
+  color: var(--t-accent-hover);
+  background: linear-gradient(108deg,#e9eeff,#f3faff);
+  border-color: var(--t-accent-border);
+  box-shadow: inset 0 -2px var(--light-cobalt),0 6px 14px -13px #224bb8;
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] :is(.floating-popover-panel,.modal,.auth-dialog) {
+  color: var(--t-ink);
+  border-color: #cddbf7;
+  background-color: #fff;
+  box-shadow: 0 20px 54px -20px #18357580;
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .floating-popover-panel :is(a,button):is(:hover,[aria-current="page"]):not(:disabled) {
+  background: linear-gradient(100deg,#e8efff,#f4fafc);
+  color: var(--t-accent-hover);
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .modal::backdrop,
+html[data-super-agent-theme][data-super-agent-surface="portal"] .auth-dialog::backdrop { background: #22365b50; }
+html[data-super-agent-theme][data-super-agent-surface="portal"] :is(.main-content,.modal) :is(.empty,.auth-gate,.loading) {
+  border-color: #dae5fa;
+  background:
+    radial-gradient(ellipse at 95% 0,var(--light-field) 0%,#fff 72%);
+  color: var(--t-muted);
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .toast {
+  color: var(--t-ink);
+  border: 1px solid #c8d9fb;
+  border-inline-start: 3px solid var(--t-accent);
+  background: #f8fbff;
+  box-shadow: 0 10px 28px -12px #1b418186;
+}
+
+/* Media retains its compact sizing and the existing video and gallery interactions. */
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .feed-grid .post.feed-card :is(.post-media,.text-cover) {
+  box-shadow: 0 0 0 1px #dfe7f5,0 8px 20px -16px #27438f99;
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .feed-grid .post.feed-card .text-cover {
+  color: var(--t-ink);
+  background: radial-gradient(ellipse at 80% 10%,#deebff,#f8fbff 74%);
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .feed-grid .post.feed-card :is(.post-media,.text-cover):is(:hover,:focus-visible) {
+  box-shadow: 0 0 0 1px #6e8dff,0 12px 28px -14px #2d54bd94;
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .feed-grid .post.feed-card:focus-within .post-title,
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .feed-grid .post.feed-card:hover .post-title {
+  color: var(--t-accent-hover);
+}
+
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .page-shell :is(
+  .admin-card,.operations-card,.account-surface,.settings,.wallet-ledger,.chat-list,.chat-main,
+  .contact-list,.mail-body,.storefront,.store-product,.project-card,.source-project,
+  .source-kind-grid > div,.hot-control-candidate,.page-section-surface
+) {
+  border-color: #dce5f5;
+  background-color: #fff;
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .page-shell :is(.admin-card,.operations-card,.store-product,.project-card,.source-project,.hot-control-candidate) {
+  box-shadow: 0 6px 22px -21px #274892a6;
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .page-shell :is(.project-card,.source-project,.person-row,.hot-control-candidate):is(:hover,:focus-within) {
+  border-color: #adc4fb;
+  box-shadow: var(--light-shadow);
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .page-shell :is(.project-card .project-symbol,.settings-profile .person-row,.store-hero .store-hero-wallet) {
+  background: radial-gradient(ellipse at 88% 0,var(--light-field),#fff 81%);
+  border-color: #d6e3fa;
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .page-shell .person-row .avatar-lg {
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #b6c9fa,0 0 22px -7px var(--light-cobalt);
+}
+
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .store-page .store-hero {
+  background: radial-gradient(ellipse at 97% 0,#f0e0ff 0%,transparent 65%),linear-gradient(109deg,#f6f9ff,#fff);
+  border-color: #e1dbf8;
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .store-page .store-hero :is(.store-wallet-label,.store-wallet-foot,.store-wallet-foot > span) {
+  color: var(--t-muted);
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .store-page .store-hero .store-wallet-label svg {
+  color: #805610;
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .store-page .store-product-stage {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  border-color: color-mix(in srgb,currentColor 19%,white);
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .store-page .store-product-stage::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: min(70%,11rem);
+  aspect-ratio: 1;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  border: 1px solid color-mix(in srgb,currentColor 30%,white);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1rem #ffffff54,0 0 0 2rem #ffffff38;
+  transform: rotateX(56deg) rotateZ(-28deg);
+  pointer-events: none;
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .store-page .store-product-emblem {
+  border-color: color-mix(in srgb,currentColor 25%,white);
+  box-shadow: 0 12px 24px -13px currentColor,inset 0 1px #fff;
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .store-page .store-product:is(:hover,:focus-within) .store-product-emblem {
+  transform: translateY(-4px) rotate(-5deg);
+}
+
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .operations-metrics > div {
+  border-color: #dae4fa;
+  background: linear-gradient(125deg,#fff 29%,#edf3ff);
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .operations-metrics > div strong,
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .store-page .store-hero .store-balance.studio-readout {
+  color: var(--t-accent-hover);
+  font-variant-numeric: tabular-nums;
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .page-shell :is(.table-scroll,.admin-card,.wallet-ledger) th {
+  background: #eff4ff;
+  color: var(--t-ink);
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .page-shell :is(.table-scroll,.admin-card,.wallet-ledger) tbody tr:hover {
+  background: #f3f7ff;
+}
+html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content :is(.settings-disclosure,.governance-center details)[open] > summary {
+  color: var(--t-accent-hover);
+}
+
+@keyframes portal-glass-entry {
+  from { opacity: .75; translate: 0 5px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes portal-select-rail {
+  from { transform: scaleX(.35); opacity: .55; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-super-agent-theme][data-super-agent-surface="portal"] :is(.portal-nav,.portal-actions,.main-content,.modal,.auth-dialog,.floating-popover-panel) :is(button,summary,.project-open,.external) {
+    transition: background-color 160ms,border-color 160ms,color 160ms,box-shadow 180ms,scale 140ms var(--light-curve);
+  }
+  html[data-super-agent-theme][data-super-agent-surface="portal"] :is(.portal-nav,.portal-actions,.main-content,.modal,.auth-dialog,.floating-popover-panel) :is(button,summary,.project-open,.external):active:not(:disabled,[aria-disabled="true"]) {
+    scale: .975;
+  }
+  html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .page-shell > .page-head::after {
+    animation: portal-select-rail 400ms var(--light-curve) both;
+  }
+  html[data-super-agent-theme][data-super-agent-surface="portal"] :is(.floating-popover-panel,.toast) {
+    animation: portal-glass-entry 220ms var(--light-curve) both;
+  }
+  html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .store-page .store-product-emblem {
+    transition: transform 260ms var(--light-curve),box-shadow 200ms;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .page-shell :is(.project-card,.store-product,.source-project,.admin-card) {
+    background-image: radial-gradient(15rem circle at var(--mx,50%) var(--my,0),#83a4ff28,transparent 75%);
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+  html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .page-shell :is(.project-card,.store-product,.source-project,.admin-card):not(:hover) {
+    background-image: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .store-page .store-product-emblem { transform: none; }
+}
+
+@media (max-width: 38.75rem) {
+  html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .page-shell > .page-head::before {
+    inset-inline-start: 53%;
+  }
+}
