@@ -20,12 +20,19 @@ export default function AppSsoHandoff() {
   const appId = String(params.get("app") || "").trim().toLowerCase();
   const mode = params.get("mode") === "interactive" ? "interactive" : "silent";
   const nextPath = safeReturnPath(params.get("next"));
+  const ownerState = appId === "server-console"
+    ? new URL(nextPath, location.origin).searchParams.get("state")
+    : null;
 
   useEffect(() => {
     let cancelled = false;
     async function run() {
       if (!appId) {
         setError("缺少目标应用标识。");
+        return;
+      }
+      if (appId === "server-console" && !/^\/_owner_sso\?state=[A-Za-z0-9_-]{43}$/.test(nextPath)) {
+        setError("服务器登录请求已失效，请从控制台重试。");
         return;
       }
       let origin = targetOriginRef.current;
@@ -49,7 +56,7 @@ export default function AppSsoHandoff() {
         try {
           const issued = await api("/api/sso/ticket", {
             method: "POST",
-            body: { app: appId },
+            body: { app: appId, ...(ownerState ? { state: ownerState } : {}) },
           });
           if (cancelled) return;
           const ticket = issued?.data?.ticket;
@@ -87,7 +94,7 @@ export default function AppSsoHandoff() {
     return () => {
       cancelled = true;
     };
-  }, [appId, mode, nextPath, session?.token]);
+  }, [appId, mode, nextPath, ownerState, session?.token]);
 
   return (
     <PageShell title="Super Agent 账号连接" className="sso-handoff-page">

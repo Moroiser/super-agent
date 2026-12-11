@@ -61,7 +61,7 @@ test('filing text contrast is AA legible on the studio light canvas',()=>{
 test('white portal treatment keeps text, selection and focus legible in its own scope', () => {
   const portal = readFileSync(new URL('../src/portal-light.css', import.meta.url), 'utf8');
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  const palette = portal.match(/html\[data-super-agent-theme\]\[data-super-agent-surface="portal"\]\s*\{([^}]+)\}/)?.[1] || '';
+  const palette = portal.match(/html\[data-super-agent-theme\]:is\(\[data-super-agent-surface="portal"\],\[data-super-agent-surface="console"\]\)\s*\{([^}]+)\}/)?.[1] || '';
   const color = (key) => token(palette, key) || token(block('studio'), key);
   assert.match(html, /data-super-agent-surface="portal"/);
   assert.equal(color('t-canvas'), '#ffffff');

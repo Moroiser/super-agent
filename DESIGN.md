@@ -21,7 +21,7 @@ Research, upstream references, and browser checks live in [the design knowledge 
 
 ## 2. Canonical Token Reference
 
-Shared CSS variables live in `web/src/theme.css` and `web/src/theme-variants.css`. The Core Portal applies its white backdrop and optical treatments in `web/src/portal-light.css`, leaving the shared token definitions authoritative for standalone shells.
+Shared CSS variables live in `web/src/theme.css` and `web/src/theme-variants.css`. The Core Portal and deployed Server Console share white backdrops, the navigation rail and the compact heading treatments from `web/src/portal-light.css`. Portal-only media and account effects remain scoped to the portal.
 
 | Token Role | Reference Value | Usage |
 | --- | --- | --- |

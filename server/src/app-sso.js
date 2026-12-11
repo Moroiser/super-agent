@@ -1,6 +1,10 @@
 import bcrypt from "bcryptjs";
+import { instanceConfig } from "./instance-config.js";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 
+const OWNER_APP = "server-console";
+const SHA256_RE = /^[a-f0-9]{64}$/;
+const STATE_RE = /^[A-Za-z0-9_-]{43}$/;
 const TTL = 45_000;
 const LIMIT = 512;
 const APP_ID_RE = /^[a-z][a-z0-9-]{0,31}$/;
@@ -45,7 +49,7 @@ export function createAppSsoTicketStore({
     }
   }
   return {
-    issue(user, app) {
+    issue(user, app, proof = null) {
       prune();
       const token = random();
       tickets.set(token, {
@@ -53,21 +57,24 @@ export function createAppSsoTicketStore({
         account_key: user.account_key,
         username: user.username,
         app,
+        proof,
         expires: clock() + TTL,
       });
       return token;
     },
-    consume(token, expectedApp) {
+    consume(token, expectedApp, state) {
       if (typeof token !== "string" || !TICKET_RE.test(token)) return null;
       const record = tickets.get(token);
       tickets.delete(token);
       if (!record || record.expires <= clock()) return null;
       if (!expectedApp || record.app !== expectedApp) return null;
+      if (record.proof && !verifySecret(state, record.proof.state)) return null;
       return {
         id: record.id,
         account_key: record.account_key,
         username: record.username,
         app: record.app,
+        proof: record.proof,
       };
     },
   };
@@ -89,14 +96,34 @@ export function appSsoRoutes(
     secret = process.env.SUPER_AGENT_APP_SSO_SECRET || "",
     targets = parseSsoTargets(process.env.SUPER_AGENT_SSO_TARGETS || ""),
     tickets = createAppSsoTicketStore(),
+    ownerSecret = process.env.SUPER_AGENT_OWNER_SSO_SECRET || "",
+    ownerAccount = process.env.SUPER_AGENT_OWNER_SSO_ACCOUNT || "",
+    ownerUrl = instanceConfig.ownerConsoleUrl,
+    publicOrigin = instanceConfig.publicOrigin,
   } = {},
 ) {
-  if (!secret || secret.length < 32 || targets.size === 0) return;
+  const activeTargets = new Map(secret.length >= 32 ? targets : []);
+  activeTargets.delete(OWNER_APP);
+  if (ownerSecret.length >= 32 && ownerAccount && ownerUrl)
+    activeTargets.set(OWNER_APP, new URL(ownerUrl).origin);
+  if (!activeTargets.size) return;
   const authority = accountAuthority || c;
+  const publicHost = new URL(publicOrigin).host;
+  const isOwnerBridge = (req) => activeTargets.has(OWNER_APP) &&
+    req.get("host") === publicHost &&
+    verifySecret(req.get("x-app-sso-secret"), ownerSecret);
+  const ownerSessionActive = (accountKey, sessionHash) => {
+    if (accountKey !== ownerAccount || typeof sessionHash !== "string" || !SHA256_RE.test(sessionHash)) return false;
+    const person = authority.get("SELECT role, disabled, is_guest FROM people WHERE account_key=?", accountKey);
+    return person?.role === "admin" && !person.disabled && !person.is_guest && Boolean(c.get(
+      "SELECT 1 FROM sessions s JOIN people p ON p.id=s.user_id WHERE p.account_key=? AND p.disabled=0 AND s.token_hash=? AND s.expires_at>?",
+      accountKey, sessionHash, new Date().toISOString(),
+    ));
+  };
 
   router.get("/sso/target", (req, res) => {
     const app = String(req.query?.app || "").trim().toLowerCase();
-    const origin = targets.get(app);
+    const origin = activeTargets.get(app);
     if (!origin) {
       return res.status(404).json({ success: false, error: "未授权的应用目标" });
     }
@@ -108,11 +135,19 @@ export function appSsoRoutes(
 
   router.post("/sso/ticket", auth, (req, res) => {
     const app = String(req.body?.app || "").trim().toLowerCase();
-    const origin = targets.get(app);
+    const origin = activeTargets.get(app);
     if (!origin) {
       return res.status(404).json({ success: false, error: "未授权的应用目标" });
     }
-    const ticket = tickets.issue(req.user, app);
+    let proof = null;
+    if (app === OWNER_APP) {
+      const state = req.body?.state;
+      if (req.get("host") !== publicHost || typeof state !== "string" || !STATE_RE.test(state) ||
+          !ownerSessionActive(req.user.account_key, req.sessionHash))
+        return res.status(403).json({ success: false, error: "该账号未绑定服务器所有者身份" });
+      proof = { state, sessionHash: req.sessionHash };
+    }
+    const ticket = tickets.issue(req.user, app, proof);
     res.set("Cache-Control", "no-store").json({
       success: true,
       data: { app, origin, ticket, expires_in_seconds: 45 },
@@ -120,14 +155,15 @@ export function appSsoRoutes(
   });
 
   router.post("/sso/redeem", (req, res) => {
-    if (!verifySecret(req.get("x-app-sso-secret"), secret)) {
+    const app = String(req.body?.app || "").trim().toLowerCase();
+    const authorized = app === OWNER_APP ? isOwnerBridge(req) : verifySecret(req.get("x-app-sso-secret"), secret);
+    if (!authorized) {
       return res.status(403).json({ success: false, error: "bridge not authorized" });
     }
-    const app = String(req.body?.app || "").trim().toLowerCase();
-    if (!targets.has(app)) {
+    if (!activeTargets.has(app)) {
       return res.status(404).json({ success: false, error: "unknown target app" });
     }
-    const profile = tickets.consume(req.body?.ticket, app);
+    const profile = tickets.consume(req.body?.ticket, app, req.body?.state);
     if (!profile) {
       return res.status(401).json({ success: false, error: "ticket expired or already redeemed" });
     }
@@ -135,6 +171,8 @@ export function appSsoRoutes(
       "SELECT id, account_key, username, login_name, role, disabled, is_guest, is_family FROM people WHERE account_key=? AND is_guest=0",
       profile.account_key,
     );
+    if (app === OWNER_APP && (!profile.proof || !ownerSessionActive(profile.account_key, profile.proof.sessionHash)))
+      return res.status(401).json({ success: false, error: "owner session not available" });
     if (!person || person.disabled) {
       return res.status(401).json({ success: false, error: "account not available" });
     }
@@ -147,8 +185,15 @@ export function appSsoRoutes(
         login_name: person.login_name,
         isAdmin: person.role === "admin",
         isFamily: Boolean(person.is_family),
+        ...(app === OWNER_APP ? { sessionHash: profile.proof.sessionHash } : {}),
       },
     });
+  });
+
+  router.post("/sso/owner-session", (req, res) => {
+    if (!isOwnerBridge(req)) return res.sendStatus(403);
+    res.set("Cache-Control", "no-store");
+    return res.sendStatus(ownerSessionActive(req.body?.accountKey, req.body?.sessionHash) ? 204 : 401);
   });
 
   router.post("/sso/verify-password", async (req, res) => {
@@ -156,7 +201,7 @@ export function appSsoRoutes(
       return res.status(403).json({ success: false, error: "bridge not authorized" });
     }
     const app = String(req.body?.app || "").trim().toLowerCase();
-    if (!targets.has(app)) {
+    if (app === OWNER_APP || !activeTargets.has(app)) {
       return res.status(404).json({ success: false, error: "unknown target app" });
     }
     const name = String(req.body?.username || "").trim().slice(0, 50);
@@ -197,7 +242,7 @@ export function appSsoRoutes(
       return res.status(403).json({ success: false, error: "bridge not authorized" });
     }
     const app = String(req.body?.app || "").trim().toLowerCase();
-    if (!targets.has(app)) {
+    if (app === OWNER_APP || !activeTargets.has(app)) {
       return res.status(404).json({ success: false, error: "unknown target app" });
     }
     const accountKey = String(req.body?.account_key || "").trim();
