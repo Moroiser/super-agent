@@ -1,11 +1,10 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { api } from "../lib/api";
 import { useApp } from "../lib/state";
 import { AuthGate, Button, Status } from "../components/ui";
-import { ImmersiveRevealZone, useImmersiveChrome } from "../components/ImmersiveChrome";
 
 // HOT remains an independent native application. Only Super Agent's existing
-// revealable navigation shell surrounds the same-origin application.
+// persistent navigation shell surrounds the same-origin application.
 export default function NativeSection({ url, title, adminField }) {
   const { session } = useApp();
   const [launch, setLaunch] = useState({ ready: false, error: null });
@@ -31,12 +30,6 @@ export default function NativeSection({ url, title, adminField }) {
     return () => { live = false; controller.abort(); };
   }, [adminField, identity, isAdmin, session?.token, url, retry]);
 
-  const frameRef = useRef(null);
-  useImmersiveChrome({
-    active: !adminField || (isAdmin && launch.identity === identity && launch.ready),
-    frameRef,
-    controlSelectors: [".portal-header"],
-  });
 
   if (adminField && (!session?.token || !isAdmin)) return (
     <AuthGate description="仅管理员可进入 HOT 后台。"><Status error="需要管理员权限" /></AuthGate>
@@ -49,9 +42,7 @@ export default function NativeSection({ url, title, adminField }) {
   );
   return (
     <div className="workbench is-ready native-section">
-      <ImmersiveRevealZone active />
       <iframe
-        ref={frameRef}
         className="native-frame"
         src={url}
         title={title + " · 原生应用"}

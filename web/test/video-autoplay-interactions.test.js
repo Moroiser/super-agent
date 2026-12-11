@@ -4,20 +4,20 @@ import { readFileSync } from "node:fs";
 
 const read = (name) => readFileSync(new URL(name, import.meta.url), "utf8");
 
-test("feed video cards support hover-intent muted autoplay preview with progress bar and reduced-motion guard", () => {
-  const post = read("../src/features/Post.jsx");
-  assert.match(post, /onPointerEnter=/);
-  assert.match(post, /onPointerLeave=/);
-  assert.match(post, /prefers-reduced-motion: reduce/);
-  assert.match(post, /feed-video-progress/);
-  assert.match(post, /vid\.muted = true/);
-  assert.match(post, /vid\.loop = true/);
+test("feed video tiles keep a poster or paused first frame until the detail is opened", () => {
+  const source = read("../src/features/Post.jsx");
+  const cards = source.slice(source.indexOf("function DeferredVideo"), source.indexOf("function DetailVideoPlayer"));
+  assert.doesNotMatch(cards, /onPointerEnter|onPointerLeave|\.play\(|autoPlay|previewing/);
+  assert.match(cards, /className="feed-video-poster"/);
+  assert.match(cards, /preload="metadata"/);
+  assert.doesNotMatch(read("../src/theme-variants.css"), /ds-cover-glint|--feed-ambient-image/);
 });
 
 test("post detail videos auto-play with smart muted fallback pill and keyboard controls", () => {
   const post = read("../src/features/Post.jsx");
   assert.match(post, /function DetailVideoPlayer/);
-  assert.match(post, /autoPlay/);
+  assert.match(post, /await vid\.play\(\)/);
+  assert.match(post, /prefers-reduced-motion: reduce/);
   assert.match(post, /detail-unmute-pill/);
   assert.match(post, /gallery-dots/);
   assert.match(post, /detail-heart-burst/);
@@ -32,16 +32,12 @@ test("portal polish keeps floating scroll controls hidden on native embedded sec
   assert.match(polish, /prefers-reduced-motion: reduce/);
 });
 
-test("video click hands off preview timestamp seamlessly and captures FLIP card origin", () => {
+test("opening media retains the card origin for intentional detail transitions", () => {
   const post = read("../src/features/Post.jsx");
   const transition = read("../src/lib/media-transition.js");
-  assert.match(post, /setVideoHandoff/);
-  assert.match(post, /consumeVideoHandoff/);
   assert.match(post, /captureCardOrigin/);
   assert.match(post, /consumeCardOrigin/);
-  assert.match(post, /icon=\{VolumeX\} iconFill="none"/);
   assert.match(post, /post-photo-zoom-bar/);
-  assert.match(transition, /export function setVideoHandoff/);
   assert.match(transition, /export function captureCardOrigin/);
 });
 

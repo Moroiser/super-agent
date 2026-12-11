@@ -137,22 +137,24 @@ export default function FloatingPopover({
 
       const triggerRect = triggerNode.getBoundingClientRect();
       const panelRect = panel.getBoundingClientRect();
+      const viewportWidth = document.documentElement.clientWidth;
+      const viewportHeight = document.documentElement.clientHeight;
       // A short label does not dictate a narrow menu: preserve readable rows.
       const measuredWidth = matchTriggerWidth
-        ? Math.min(window.innerWidth - VIEWPORT_GAP * 2, Math.max(triggerRect.width, minPanelWidth))
+        ? Math.min(viewportWidth - VIEWPORT_GAP * 2, Math.max(triggerRect.width, minPanelWidth))
         : panelRect.width;
       const desiredLeft = align === "end"
         ? triggerRect.right - measuredWidth
         : triggerRect.left;
       const maxLeft = Math.max(
         VIEWPORT_GAP,
-        window.innerWidth - VIEWPORT_GAP - measuredWidth,
+        viewportWidth - VIEWPORT_GAP - measuredWidth,
       );
       const left = Math.min(Math.max(desiredLeft, VIEWPORT_GAP), maxLeft);
       // Measure the full content even when the current panel is already
       // scrolling, so a later resize can expand it again.
       const naturalHeight = panel.scrollHeight + panel.offsetHeight - panel.clientHeight;
-      const availableBelow = Math.max(0, window.innerHeight - VIEWPORT_GAP - triggerRect.bottom - ANCHOR_GAP);
+      const availableBelow = Math.max(0, viewportHeight - VIEWPORT_GAP - triggerRect.bottom - ANCHOR_GAP);
       const availableAbove = Math.max(0, triggerRect.top - ANCHOR_GAP - VIEWPORT_GAP);
       const openAbove = naturalHeight > availableBelow && availableAbove > availableBelow;
       const availableHeight = Math.floor(openAbove ? availableAbove : availableBelow);

@@ -102,8 +102,6 @@
   --glass-dark-line: rgb(255 255 255 / 28%);
   --glass-dark-edge: rgb(255 255 255 / 34%);
   /* Immersive controls keep the same blur radius; only tint density changes. */
-  --glass-immersive-surface: rgb(248 250 252 / 84%);
-  --glass-immersive-dark: rgb(10 14 20 / 82%);
 
   /* 极淡的环境层：纯白画布没有可采样的层次，玻璃会退化成白色块。
      这一层只提供明暗过渡，不引入可见偏色。 */

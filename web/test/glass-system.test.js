@@ -36,15 +36,12 @@ test("modal backdrop is a dimming layer, not a full-screen glass surface", () =>
   assert.match(modalBlocks[0], /background:/);
 });
 
-test("immersive tone detection carries only the dark-light decision", () => {
-  const chrome = read("src/components/ImmersiveChrome.jsx");
-
-  assert.doesNotMatch(chrome, /variation/);
-  assert.doesNotMatch(chrome, /rgb:/);
-  assert.doesNotMatch(chrome, /\.rgb\b/);
-  assert.doesNotMatch(chrome, /240\)/);
-  assert.match(chrome, /TONE_SAMPLE_INTERVAL_MS\s*=\s*1000/);
-  assert.match(chrome, /return \{ dark:/);
+test("native frames leave the first-party header in a persistent layout row", () => {
+  const css = read("src/immersive.css");
+  assert.match(css, /grid-template-rows:\s*auto minmax\(0, 1fr\)/);
+  assert.doesNotMatch(css, /translateY|opacity:\s*0|immersive-controls-hidden/);
+  for (const view of ["NativeSection", "Workbench"])
+    assert.doesNotMatch(read("src/features/" + view + ".jsx"), /useImmersiveChrome|ImmersiveRevealZone/);
 });
 
 test("legacy dynamic liquid-glass runtime is fully removed", () => {

@@ -12,7 +12,6 @@ import {
   Share2,
   Trash2,
   Volume2,
-  VolumeX,
   ZoomIn,
   ZoomOut,
   RotateCcw,
@@ -30,7 +29,7 @@ import {
 import { ContentCard, ContentCardMeta, ContentCardTitle } from "../components/ContentCard.jsx";
 import { site } from "../config/site";
 import { swipeDirection } from "../lib/gallery-swipe.js";
-import { captureCardOrigin, consumeCardOrigin, consumeVideoHandoff, setVideoHandoff } from "../lib/media-transition.js";
+import { captureCardOrigin, consumeCardOrigin } from "../lib/media-transition.js";
 
 function emitPost(post) {
   window.dispatchEvent(
@@ -181,118 +180,56 @@ function Actions({ post, onChange, detail = false }) {
   );
 }
 
-function DeferredVideo({
-  postId,
-  source,
-  poster,
-  title,
-  priority = false,
-  hovering = false,
-  onPreviewChange,
-}) {
+function DeferredVideo({ source, poster, title, priority = false }) {
   const ref = useRef(null);
-  const videoRef = useRef(null);
   const [near, setNear] = useState(false);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [previewing, setPreviewing] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const [posterFailed, setPosterFailed] = useState(false);
+  const hasPoster = Boolean(poster) && !posterFailed;
   const isReady = ready && !failed;
 
   useEffect(() => {
-    const node = ref.current;
+    if (hasPoster) return undefined;
     const observer = new IntersectionObserver(
       ([entry]) => entry.isIntersecting && setNear(true),
       { rootMargin: "240px" },
     );
-    observer.observe(node);
+    observer.observe(ref.current);
     return () => observer.disconnect();
-  }, []);
-
-  // Hover-intent muted autoplay preview (~360ms dwell, like YouTube / Xiaohongshu)
-  useEffect(() => {
-    if (!hovering || failed) {
-      setPreviewing(false);
-      onPreviewChange?.(false);
-      const vid = videoRef.current;
-      if (vid) {
-        vid.pause();
-        try {
-          vid.currentTime = 0;
-        } catch {}
-      }
-      setProgress(0);
-      return undefined;
-    }
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
-      return undefined;
-    }
-    const timer = window.setTimeout(() => {
-      setNear(true);
-      setPreviewing(true);
-      onPreviewChange?.(true);
-    }, 360);
-    return () => window.clearTimeout(timer);
-  }, [hovering, failed]);
-
-  useEffect(() => {
-    const vid = videoRef.current;
-    if (!previewing || !vid || failed) return undefined;
-    vid.muted = true;
-    vid.loop = true;
-    const attempt = vid.play();
-    if (attempt && typeof attempt.catch === "function") {
-      attempt.catch(() => {});
-    }
-    return undefined;
-  }, [previewing, near, failed]);
+  }, [hasPoster]);
 
   return (
-    <span
-      ref={ref}
-      className={`feed-media-inner feed-video-inner${isReady ? " is-ready" : ""}${previewing ? " is-previewing" : ""}`}
-    >
-      {!isReady && (
-        <span className="feed-video-placeholder" data-has-poster={poster ? "1" : undefined} aria-hidden="true">
-          {poster && (
-            <img
-              className="feed-video-poster"
-              src={poster}
-              alt=""
-              loading={priority ? "eager" : "lazy"}
-              fetchPriority={priority ? "high" : "auto"}
-              decoding="async"
+    <span ref={ref} className={"feed-media-inner feed-video-inner" + (isReady ? " is-ready" : "")}>
+      {hasPoster ? (
+        <img
+          className="feed-video-poster"
+          src={poster}
+          alt=""
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
+          decoding="async"
+          onError={() => setPosterFailed(true)}
+        />
+      ) : (
+        <>
+          {!isReady && (
+            <span className="feed-video-placeholder" aria-hidden="true">
+              <span>{failed ? "封面暂不可用" : "点击查看视频"}</span>
+            </span>
+          )}
+          {near && !failed && (
+            <video
+              muted
+              playsInline
+              preload="metadata"
+              src={source}
+              aria-label={title}
+              onLoadedData={() => setReady(true)}
+              onError={() => setFailed(true)}
             />
           )}
-          <span className="feed-video-play-chip">
-            <Play size={20} strokeWidth={1.8} />
-            {!poster && <span>{failed ? "视频暂不可预览" : "点击查看视频"}</span>}
-          </span>
-        </span>
-      )}
-      {near && !failed && (
-        <video
-          ref={videoRef}
-          muted
-          loop
-          playsInline
-          preload={previewing ? "auto" : "metadata"}
-          poster={poster || undefined}
-          src={source}
-          aria-label={title}
-          onLoadedData={() => setReady(true)}
-          onTimeUpdate={(event) => {
-            const v = event.currentTarget;
-            if (v.duration > 0) setProgress(Math.min(1, v.currentTime / v.duration));
-            if (previewing && v.currentTime > 0.12) setVideoHandoff(postId, v.currentTime);
-          }}
-          onError={() => setFailed(true)}
-        />
-      )}
-      {previewing && !failed && (
-        <span className="feed-video-progress" aria-hidden="true">
-          <i style={{ transform: `scaleX(${progress})` }} />
-        </span>
+        </>
       )}
     </span>
   );
@@ -323,7 +260,6 @@ function FeedImage({ post, priority }) {
   return (
     <span
       className={`feed-media-inner feed-image-inner${ready ? " is-ready" : ""}`}
-      style={ready ? { "--feed-ambient-image": `url(${JSON.stringify(imageUrl)})` } : undefined}
     >
       <img
         ref={imgRef}
@@ -350,8 +286,6 @@ function FeedImage({ post, priority }) {
 export function PostCard({ post, onChange, priority = false }) {
   const { requireUser, notify } = useApp();
   const [busy, setBusy] = useState(false);
-  const [hovering, setHovering] = useState(false);
-  const [previewing, setPreviewing] = useState(false);
   const hasMedia = post.images?.length || post.video;
   const explicitTitle = cardCopyWithoutKeywords(post.title);
   const cardContent = cardCopyWithoutKeywords(post.content);
@@ -393,25 +327,16 @@ export function PostCard({ post, onChange, priority = false }) {
     <ContentCard>
       {hasMedia ? (
         <button
-          className={`post-media${previewing ? " is-previewing" : ""}`}
+          className="post-media"
           onClick={openDetail}
-          onPointerEnter={(event) => {
-            if (post.video && event.pointerType !== "touch") setHovering(true);
-          }}
-          onPointerLeave={() => {
-            if (post.video) setHovering(false);
-          }}
           aria-label={`查看动态：${cardTitle}`}
         >
           {post.video ? (
             <DeferredVideo
-              postId={post.id}
               source={mediaUrl(post.video)}
               poster={post.thumbnails?.[0] ? mediaUrl(post.thumbnails[0]) : null}
               title={cardTitle}
               priority={priority}
-              hovering={hovering}
-              onPreviewChange={setPreviewing}
             />
           ) : (
             <FeedImage
@@ -421,13 +346,7 @@ export function PostCard({ post, onChange, priority = false }) {
           )}
           {/* 视频与多图共用同一个右上角徽标：图标接近正圆，数量变长后向左延展。 */}
           {post.video ? (
-            previewing ? (
-              <MediaBadge className="is-previewing" icon={VolumeX} iconFill="none" label="静音预览中">
-                预览
-              </MediaBadge>
-            ) : (
-              <MediaBadge icon={Play} label="视频" />
-            )
+            <MediaBadge icon={Play} label="视频" />
           ) : post.images?.length > 1 ? (
             <MediaBadge label={`${post.images.length} 张图片`}>
               {post.images.length}
@@ -471,7 +390,7 @@ export function PostCard({ post, onChange, priority = false }) {
   );
 }
 
-function DetailVideoPlayer({ postId, src, poster, title, onDoubleTap }) {
+function DetailVideoPlayer({ src, poster, title, onDoubleTap }) {
   const videoRef = useRef(null);
   const [mutedFallback, setMutedFallback] = useState(false);
 
@@ -479,22 +398,7 @@ function DetailVideoPlayer({ postId, src, poster, title, onDoubleTap }) {
     const vid = videoRef.current;
     if (!vid) return undefined;
     setMutedFallback(false);
-    const resumeAt = consumeVideoHandoff(postId);
-    const applyResume = () => {
-      if (resumeAt > 0.12 && (!Number.isFinite(vid.duration) || resumeAt < vid.duration - 0.15)) {
-        try {
-          vid.currentTime = resumeAt;
-        } catch {}
-      }
-    };
-    if (vid.readyState >= 1) {
-      applyResume();
-    } else if (resumeAt > 0.12) {
-      vid.addEventListener("loadedmetadata", applyResume, { once: true });
-    }
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
-      return () => vid.removeEventListener("loadedmetadata", applyResume);
-    }
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return undefined;
     let cancelled = false;
     (async () => {
       try {
@@ -513,10 +417,9 @@ function DetailVideoPlayer({ postId, src, poster, title, onDoubleTap }) {
     })();
     return () => {
       cancelled = true;
-      vid.removeEventListener("loadedmetadata", applyResume);
       vid.pause();
     };
-  }, [postId, src]);
+  }, [src]);
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -546,7 +449,6 @@ function DetailVideoPlayer({ postId, src, poster, title, onDoubleTap }) {
       <video
         ref={videoRef}
         controls
-        autoPlay
         loop
         playsInline
         preload="auto"
@@ -709,7 +611,6 @@ export function PostDetail({ id, onClose }) {
           >
             {post.video ? (
               <DetailVideoPlayer
-                postId={post.id}
                 src={mediaUrl(post.video)}
                 poster={post.thumbnails?.[0] ? mediaUrl(post.thumbnails[0]) : undefined}
                 title={post.title || "动态视频"}

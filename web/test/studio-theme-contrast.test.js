@@ -71,5 +71,6 @@ test('white portal treatment keeps text, selection and focus legible in its own 
   ]) {
     assert.ok(contrast(color(foreground), color(background)) >= 4.5, `${foreground} on ${background}`);
   }
-  assert.match(portal, /pointer: fine\) and \(prefers-reduced-motion: no-preference\)/);
+  assert.match(portal, /scrollbar-gutter:\s*stable/);
+  assert.match(portal, /prefers-reduced-motion: reduce/);
 });

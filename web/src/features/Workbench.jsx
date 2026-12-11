@@ -1,11 +1,10 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { projectRoute, projects, site } from "../config/site";
 import { guestAccessLinks } from "../lib/guest-access";
 import { api } from "../lib/api";
 import { useApp } from "../lib/state";
 import { AuthGate, Button, Status } from "../components/ui";
-import { ImmersiveRevealZone, useImmersiveChrome } from "../components/ImmersiveChrome";
 
 export default function Workbench({ id }) {
   const { session } = useApp();
@@ -15,13 +14,6 @@ export default function Workbench({ id }) {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
-  const frameRef = useRef(null);
-
-  useImmersiveChrome({
-    active: ready,
-    frameRef,
-    controlSelectors: [".portal-header"],
-  });
 
   useEffect(() => {
     let active = true;
@@ -87,10 +79,8 @@ export default function Workbench({ id }) {
 
   return (
     <div className={`workbench${ready ? " is-ready" : ""}`}>
-      <ImmersiveRevealZone active={ready} />
       {ready && (
         <iframe
-          ref={frameRef}
           title={`${project.name} 原生网页`}
           src={frameUrl}
           className="native-frame"

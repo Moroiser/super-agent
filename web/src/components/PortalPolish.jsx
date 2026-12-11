@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
 
-const SPOTLIGHT_SELECTOR = ".project-card, .source-project, .store-product, .admin-card";
-
 export function PortalPolish({ hideFloating = false }) {
   const [progress, setProgress] = useState(0);
   const [showTop, setShowTop] = useState(false);
@@ -29,25 +27,6 @@ export function PortalPolish({ hideFloating = false }) {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, []);
-
-  // Lightweight container-delegated cursor spotlight on first-party cards only
-  useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return undefined;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const fine = window.matchMedia("(pointer: fine)");
-
-    const onMove = (event) => {
-      if (reduced.matches || !fine.matches) return;
-      if (event.pointerType && event.pointerType !== "mouse" && event.pointerType !== "pen") return;
-      const target = event.target instanceof Element ? event.target.closest(SPOTLIGHT_SELECTOR) : null;
-      if (!target) return;
-      const rect = target.getBoundingClientRect();
-      target.style.setProperty("--mx", `${(event.clientX - rect.left).toFixed(1)}px`);
-      target.style.setProperty("--my", `${(event.clientY - rect.top).toFixed(1)}px`);
-    };
-    document.addEventListener("pointermove", onMove, { passive: true });
-    return () => document.removeEventListener("pointermove", onMove);
   }, []);
 
   return (

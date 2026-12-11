@@ -107,7 +107,8 @@ export default function AccountMenu() {
                     target={href === session.ownerConsoleUrl ? undefined : "_blank"}
                     rel={href === session.ownerConsoleUrl ? undefined : "noopener noreferrer"}
                     onClick={close}>
-                    <ServerCog size={15} aria-hidden="true" /><span>{label}</span>
+                    <span className="account-menu-icon" aria-hidden="true"><ServerCog size={14} strokeWidth={2} /></span>
+                    <span className="account-menu-label">{label}</span>
                   </a>
                 ))}
               </div>
@@ -127,8 +128,8 @@ export default function AccountMenu() {
                 setAuth(true);
               }}
             >
-              <LogIn size={15} aria-hidden="true" />
-              <span>登录 / 注册</span>
+              <span className="account-menu-icon" aria-hidden="true"><LogIn size={14} strokeWidth={2} /></span>
+              <span className="account-menu-label">登录 / 注册</span>
             </button>
             <MenuLink close={close} href="/sources" icon={Info}>
               关于与来源

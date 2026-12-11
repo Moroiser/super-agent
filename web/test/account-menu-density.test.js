@@ -23,3 +23,11 @@ test('account popover uses a compact grouped list instead of thick per-item butt
   assert.match(panel,/max-height:\s*min\(420px,\s*calc\(100dvh - 16px\)\)/);
   assert.match(css,/\.account-popover \.account-menu-heading\s*\{/);
 });
+
+test("Server links and regular account entries use the same icon and label slots", () => {
+  const menu = source("components/AccountMenu.jsx");
+  const serverLink = menu.slice(menu.indexOf('<span className="account-menu-icon" aria-hidden="true"><ServerCog'));
+  assert.ok(serverLink.startsWith('<span className="account-menu-icon"'));
+  assert.match(serverLink, /<span className="account-menu-label">\{label\}<\/span>/);
+  assert.match(source("portal-light.css"), /grid-template-columns:\s*1\.25rem minmax\(0,1fr\)/);
+});

@@ -1,11 +1,5 @@
 html {
   min-width: 320px;
-  scrollbar-width: none;
-}
-
-html::-webkit-scrollbar,
-body::-webkit-scrollbar {
-  display: none;
 }
 
 .sr-only {
@@ -679,7 +673,7 @@ select:focus {
   inset: 0;
   background: var(--color-subtle);
   content: "";
-  animation: media-pulse 1.2s ease-in-out infinite alternate;
+  animation: none;
 }
 
 /* Metadata-only loading does not guarantee a first decoded frame. Keep video
@@ -711,7 +705,6 @@ select:focus {
   max-height: none;
   object-fit: cover;
   opacity: 0;
-  transition: opacity var(--motion-normal) var(--motion-ease);
 }
 
 .feed-media-inner.is-ready::before {
@@ -869,7 +862,6 @@ select:focus {
   display: block;
   border-radius: var(--radius-md);
   background: var(--color-subtle);
-  animation: media-pulse 1.2s ease-in-out infinite alternate;
 }
 
 .skeleton-card > i {
@@ -3250,11 +3242,6 @@ button.news-tag:hover {
   }
 }
 
-@keyframes media-pulse {
-  to {
-    opacity: 0.62;
-  }
-}
 
 @keyframes dialog-enter {
   from {
@@ -7903,53 +7890,6 @@ button.news-tag:hover {
   .post-view-grid:not(.text-only) { min-height: 560px; }
 }
 
-/* Full-bleed video poster framing & clean play badge */
-.feed-video-placeholder[data-has-poster="1"] {
-  background: var(--color-subtle-strong);
-}
-.feed-video-placeholder .feed-video-poster {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 1;
-  z-index: 0;
-}
-.feed-video-placeholder[data-has-poster="1"]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.04) 0%, rgba(15, 23, 42, 0.22) 100%);
-  z-index: 0;
-  pointer-events: none;
-}
-.feed-video-play-chip {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-width: 44px;
-  height: 44px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.62);
-  color: #ffffff;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.24);
-}
-.feed-video-placeholder:not([data-has-poster="1"]) .feed-video-play-chip {
-  height: auto;
-  padding: 8px 14px;
-  background: transparent;
-  color: var(--color-muted);
-  box-shadow: none;
-  backdrop-filter: none;
-  flex-direction: column;
-}
 .post.feed-card .text-cover {
   border: 1px solid var(--color-border);
   background: linear-gradient(180deg, var(--color-paper) 0%, var(--color-subtle) 100%);
@@ -8025,17 +7965,6 @@ body {
   transform: translateY(-3px);
   box-shadow: 0 14px 30px -18px rgba(15, 23, 42, 0.22), 0 4px 12px -6px rgba(37, 99, 235, 0.12);
 }
-.post.feed-card .post-media:hover .feed-video-play-chip {
-  transform: scale(1.09);
-  background: rgba(37, 99, 235, 0.88);
-  box-shadow: 0 10px 26px rgba(37, 99, 235, 0.36);
-}
-.feed-video-play-chip {
-  transition: transform 240ms var(--sa-ease-spring),
-              background-color 200ms ease,
-              box-shadow 240ms ease;
-}
-
 /* Application directory cards: luminous cobalt rim + icon lift + arrow glide */
 .project-card {
   position: relative;
@@ -8231,40 +8160,6 @@ html[data-super-agent-theme="studio"] .portal-shell > * {
   opacity: 1;
 }
 
-/* Hover-intent muted video preview aesthetics */
-.feed-video-inner.is-previewing .feed-video-play-chip {
-  opacity: 0;
-  transform: scale(0.84);
-}
-.feed-video-progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 3px;
-  background: rgba(15, 23, 42, 0.35);
-  z-index: 3;
-  pointer-events: none;
-  overflow: hidden;
-}
-.feed-video-progress > i {
-  display: block;
-  width: 100%;
-  height: 100%;
-  transform-origin: 0 50%;
-  background: linear-gradient(90deg, #3b82f6 0%, #38bdf8 100%);
-  box-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
-  transition: transform 140ms linear;
-}
-.media-badge.is-previewing {
-  background: rgba(37, 99, 235, 0.86);
-  border-color: rgba(147, 197, 253, 0.55);
-  color: #ffffff;
-  gap: 5px;
-  padding: 0 9px;
-  animation: sa-live-dot 2s ease-out infinite;
-}
-
 /* PostDetail autoplay video stage + smart unmute pill */
 .detail-video-stage {
   position: relative;
@@ -8365,7 +8260,6 @@ html[data-super-agent-theme="studio"] .portal-shell > * {
   .sa-back-to-top,
   .detail-slide-img,
   .detail-heart-burst,
-  .media-badge.is-previewing,
   .card-like.active .action-glyph,
   .post-actions button.active svg {
     animation: none !important;
@@ -8378,32 +8272,6 @@ html[data-super-agent-theme="studio"] .portal-shell > * {
 }
 
 /* === Apple-Grade Showcase, Boutique Store, Popover Polish & Badge Fix === */
-
-/* 1. Fix preview badge overlap: crisp flex icon + compact text */
-.media-badge.is-previewing {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-height: 26px;
-  padding: 0 10px;
-  background: rgba(37, 99, 235, 0.9);
-  border: 1px solid rgba(191, 219, 254, 0.55);
-  color: #ffffff;
-  box-shadow: 0 6px 16px -6px rgba(37, 99, 235, 0.65);
-}
-.media-badge.is-previewing > svg {
-  flex: none;
-  display: block;
-}
-.media-badge.is-previewing .media-badge-text {
-  display: inline-flex;
-  align-items: center;
-  font-size: 11.5px;
-  font-weight: 650;
-  line-height: 1;
-  letter-spacing: 0.02em;
-}
 
 /* 2. Standardized Lightbox Image Zoom Controls */
 .post-photo-zoom-img {

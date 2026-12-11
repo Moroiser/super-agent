@@ -11,10 +11,10 @@ const qualityURL = new URL("../../docs/DESIGN-AND-QUALITY-BASIS.md", import.meta
 const visualSites = new Set(["www.apple.com", "linear.app", "www.xiaohongshu.com", "developer.alibaba.com", "fusion.design", "meta.discourse.org", "ant.design", "github.com"]);
 const officialSites = new Set([
   ...visualSites, "primer.style", "mp.weixin.qq.com", "atlassian.design", "www.carbondesignsystem.com",
-  "www.w3.org", "www.designtokens.org", "www.nngroup.com", "www.iso.org",
+  "developer.apple.com", "www.ibm.com", "www.w3.org", "www.designtokens.org", "www.nngroup.com", "www.iso.org",
   "playwright.dev", "storybook.js.org", "web.dev"
 ]);
-const sourceSections = ["研究依据与采纳结论", "活的上游来源与版本核查", "风格参考实证：小红书"];
+const sourceSections = ["研究依据与采纳结论", "活的上游来源与版本核查", "视觉与动效规则", "风格参考实证：小红书"];
 const unique = values => [...new Set(values)].sort();
 
 export function collectSources(markdown) {
