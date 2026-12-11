@@ -208,7 +208,7 @@ export function renderHostOverview(context) {
     const width = clamp(used / maxMemory * 100);
     return '<div class="host-memory-row">' +
       '<div><strong>' + html(item.label || item.id) + '</strong><span>' + html(bytes(used)) + '</span></div>' +
-      '<div class="host-memory-track" aria-hidden="true"><i style="width:' + width + '%"></i></div>' +
+      '<div class="host-memory-track" aria-hidden="true"><progress max="100" value="' + width + '"></progress></div>' +
       '</div>';
   }).join("") || '<p class="host-empty">' + html(labels.noMemoryServices) + '</p>';
 }

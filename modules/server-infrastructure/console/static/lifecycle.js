@@ -74,7 +74,7 @@ export function attachLifecycle(document, {load, update, reset: resetRule, stora
       <span><small>可用</small><b>${html(gib(free))}</b></span>
       <span><small>保护阈值</small><b>${threshold > 0 ? html(String(threshold) + " GiB") : "—"}</b></span>
     </div>
-    <div class="lifecycle-capacity-track" role="progressbar" aria-label="根分区已使用" aria-valuenow="${html(percent)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${html(percent)}%"></i></div>`;
+    <div class="lifecycle-capacity-track"><progress aria-label="根分区已使用" max="100" value="${html(percent)}"></progress></div>`;
   }
 
   function render(data) {

@@ -338,6 +338,7 @@ export function attachAiUsageHistory(root, load, {
 }
 
 function compact(value){
-  return value>=1000000 ? (value/1000000).toPrecision(2)+"M" :
-    value>=1000 ? (value/1000).toPrecision(2)+"k" : n(value);
+  if (value < 1000) return n(value);
+  const [divisor, unit] = value >= 1000000 ? [1000000, "M"] : [1000, "K"];
+  return (value / divisor).toFixed(1).replace(/\.0$/, "") + unit;
 }
