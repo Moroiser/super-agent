@@ -25,9 +25,9 @@ test("single studio theme serves first-party UI cleanly without legacy hard-code
 });
 
 test("canonical semantic type, spacing and control scale live in theme-variants.css", () => {
-  for (const token of ["--ds-title-page:24px", "--ds-title-section:18px", "--text-body:14px",
+  for (const token of ["--ds-title-page:clamp(", "--ds-title-section:1.125rem", "--text-body:14px",
     "--ds-text-label:var(--text-sm)", "--ds-text-caption:var(--text-xs)",
-    "--ds-panel-padding:16px", "--ds-control-main:42px", "--ds-control-sub:38px"]) {
+    "--ds-panel-padding:16px", "--ds-control-main:2.75rem", "--ds-control-sub:2.75rem", "--ds-media-ratio:4 / 3"]) {
     assert.ok(studio.includes(token), "missing canonical scale " + token);
   }
 });

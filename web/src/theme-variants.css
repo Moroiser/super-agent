@@ -11,9 +11,9 @@
   --text-lg:20px;
   --text-xl:26px;
   --ds-title-hero:clamp(30px,3.3vw,40px);
-  --ds-title-page:24px;
-  --ds-title-section:18px;
-  --ds-title-card:16px;
+  --ds-title-page:clamp(1.5rem,1.32rem + .55vw,1.875rem);
+  --ds-title-section:1.125rem;
+  --ds-title-card:1rem;
   --ds-text-body:var(--text-body);
   --ds-text-label:var(--text-sm);
   --ds-text-caption:var(--text-xs);
@@ -23,9 +23,12 @@
   --ds-panel-padding:16px;
   --ds-section-gap:20px;
   --ds-page-gutter:20px;
-  --ds-control-main:42px;
-  --ds-control-sub:38px;
+  --ds-control-main:2.75rem;
+  --ds-control-sub:2.75rem;
   --ds-control-tag:24px;
+  --ds-media-ratio:4 / 3;
+  --ds-media-compact-ratio:3 / 2;
+  --ds-page-head-inset:clamp(1rem, .8rem + .4vw, 1.25rem);
   --control-topbar-size:var(--ds-control-main);
   --control-page-size:var(--ds-control-sub);
   --control-menu-size:var(--ds-control-sub);
@@ -181,10 +184,10 @@ html[data-super-agent-theme] {
   --radius-panel:var(--t-card-radius);
   --shadow-card:var(--t-shadow);--shadow-float:var(--t-shadow);
   --font-ui:Inter,"Inter Variable","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
-  --ds-title-page:24px;--ds-title-section:18px;--ds-title-card:16px;
-  --ds-control-main:42px;--ds-control-sub:38px;
+  --ds-title-page:clamp(1.5rem,1.32rem + .55vw,1.875rem);--ds-title-section:1.125rem;--ds-title-card:1rem;
+  --ds-control-main:2.75rem;--ds-control-sub:2.75rem;
   --header-height:64px;--header-island-height:48px;
-  --sa-topbar-hit-size:42px;
+  --sa-topbar-hit-size:var(--ds-control-main);
 }
 
 /* Root shell: remove the legacy checkerboard and hardcoded stone panels. */
@@ -2586,129 +2589,45 @@ html[data-super-agent-theme] .portal-header .portal-brand > img {
   box-shadow:0 3px 10px rgb(23 53 118 / 25%);
 }
 html[data-super-agent-theme] .main-content .page-shell > .page-head {
-  position:relative;
-  align-items:center;
-  gap:16px;
-  min-width:0;
-  min-height:0;
-  padding:clamp(18px, 3vw, 34px) 0 clamp(16px, 2.8vw, 28px);
-  margin:0 0 16px;
-  border-bottom:1px solid var(--t-border);
+  position: relative;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--ds-page-head-inset) 0;
+  margin: 0 0 var(--ds-gap);
+  border-bottom: 1px solid var(--t-border);
 }
 html[data-super-agent-theme] .main-content .page-shell > .page-head h1 {
-  font-size:clamp(28px, 4.2vw, 58px);
-  line-height:1.13;
-  font-weight:800;
-  letter-spacing:-.055em;
-  text-wrap:balance;
+  font-size: var(--ds-title-page);
+  line-height: 1.2;
+  font-weight: var(--weight-bold);
+  letter-spacing: -.035em;
+  text-wrap: pretty;
 }
 html[data-super-agent-theme] .main-content .page-shell > .page-head p {
-  max-width:62ch;
-  margin:10px 0 0;
-}
-html[data-super-agent-theme] .main-content .feed-page > .page-head {
-  padding-bottom:0;
-  margin-bottom:12px;
-  border:0;
-}
-html[data-super-agent-theme] .main-content .feed-stage-bar {
-  min-height:40px;
-  margin:0 0 14px;
-  align-items:center;
-}
-html[data-super-agent-theme] .main-content .feed-stage-meta {
-  color:var(--t-muted);
-  font-weight:600;
-  font-variant-numeric:tabular-nums;
-}
-html[data-super-agent-theme] .main-content .feed-view-switcher {
-  border-color:var(--t-border);
-  border-radius:12px;
-  background:rgb(255 255 255 / 70%);
-}
-html[data-super-agent-theme] .main-content .feed-view-btn.is-active {
-  background:var(--t-accent);
-  color:#fff;
-  box-shadow:0 3px 8px rgb(36 83 199 / 20%);
+  max-width: 65ch;
+  margin: .25rem 0 0;
+  font-size: var(--ds-text-body);
 }
 
-/* The lead story owns the canvas. Media never covers the story controls. */
-html[data-super-agent-theme] .main-content .feed-hero-bento {
-  gap:clamp(12px, 1.55vw, 22px);
+html[data-super-agent-theme] .main-content :is(.page-nav,.admin-page .governance-toolbar) .tabs button,
+html[data-super-agent-theme] .main-content :is(.page-nav,.admin-page .governance-toolbar) .tabs [role="radio"] {
+  min-height: var(--ds-control-main);
+  padding-inline: .875rem;
+  border: 1px solid transparent;
+  border-radius: var(--sa-control-radius);
+  font-size: var(--ds-text-body);
+  line-height: 1.25;
+  font-weight: var(--weight-medium);
 }
-html[data-super-agent-theme] .main-content .feed-hero-lead .post-variant-hero.post-has-media {
-  position:relative;
-  isolation:isolate;
-  min-height:clamp(280px, 35vw, 470px);
-  overflow:clip;
-  border:1px solid rgb(22 40 79 / 18%);
-  background:#101d35;
-  border-radius:20px;
-  box-shadow:0 14px 34px -22px rgb(22 40 79 / 62%);
-}
-html[data-super-agent-theme] .main-content .feed-hero-lead .post-variant-hero.post-has-media .post-media {
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  max-height:none;
-  border-radius:0;
-}
-.feed-hero-lead .post-has-media .post-media:focus-visible {
-  outline-offset:-4px;
-  z-index:2;
-}
-.feed-hero-lead .post-variant-hero.post-has-media .post-media::after {
-  position:absolute;
-  inset:0;
-  background:linear-gradient(180deg, transparent 41%, rgb(7 17 37 / 54%) 68%, rgb(7 17 37 / 94%) 100%);
-  content:"";
-  pointer-events:none;
-}
-html[data-super-agent-theme] .main-content .feed-hero-lead .post-variant-hero.post-has-media .content-card-title {
-  z-index:1;
-  margin: auto clamp(16px, 2vw, 30px) 6px;
-  width:auto;
-  color:#fff;
-  font-size:clamp(20px, 2.3vw, 34px);
-  font-weight:780;
-  line-height:1.22;
-  letter-spacing:-.032em;
-  text-shadow:0 2px 14px rgb(0 0 0 / 35%);
-  -webkit-line-clamp:2;
-}
-html[data-super-agent-theme] .main-content .feed-hero-lead .post-variant-hero.post-has-media .content-card-meta {
-  position:relative;
-  z-index:1;
-  margin:0 clamp(16px, 2vw, 30px) 14px;
-  color:#e9f1ff;
-}
-.feed-hero-lead .post-has-media .content-card-meta :is(.author, .card-like) { color:inherit; }
-html[data-super-agent-theme] .main-content .feed-hero-side .post-variant-spotlight {
-  min-height:0;
-  border-radius:16px;
-}
-html[data-super-agent-theme] .main-content .feed-hero-side .post-variant-spotlight .content-card-title {
-  font-size:clamp(15px, 1.5vw, 20px);
-  letter-spacing:-.025em;
-}
-html[data-super-agent-theme] .main-content .feed-stream-divider {
-  margin-block:26px 15px;
-  color:var(--t-ink);
-  font-size:14px;
-  font-weight:730;
-}
-@media (max-width:620px) {
-  html[data-super-agent-theme] .main-content .page-shell > .page-head {
-    padding-top:14px;
-    flex-wrap:wrap;
-  }
-  html[data-super-agent-theme] .main-content .feed-hero-lead .post-variant-hero.post-has-media {
-    min-height:300px;
-    border-radius:15px;
-  }
-  html[data-super-agent-theme] .main-content .feed-stage-bar { flex-wrap:wrap; }
-  html[data-super-agent-theme] .main-content .feed-stage-meta { font-size:12px; }
+html[data-super-agent-theme] .main-content :is(.page-nav,.admin-page .governance-toolbar) .tabs :is([aria-checked="true"],[data-state="on"],.selected) {
+  color: var(--t-accent-hover);
+  background: var(--t-selected);
+  border-color: var(--t-accent-border);
+  font-weight: var(--weight-semibold);
 }
 
 /* Account and storefront keep actions, balances, and personal information legible. */
@@ -2874,5 +2793,71 @@ html[data-super-agent-theme] .modal {
   }
   html[data-super-agent-theme] .main-content .store-page .store-product-stage {
     min-height:116px;
+  }
+}
+
+
+/* Equal thumbnail frames preserve the reading order and keep full media in the detail viewer. */
+html[data-super-agent-theme] .main-content .feed-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--ds-gap);
+  align-items: stretch;
+}
+html[data-super-agent-theme] .main-content .feed-grid :is(.feed-card,.skeleton-card) {
+  min-width: 0;
+  margin: 0;
+  border-radius: var(--sa-surface-radius);
+}
+html[data-super-agent-theme] .main-content .feed-grid :is(.post-media,.text-cover,.skeleton-card > span) {
+  width: 100%;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: var(--ds-media-ratio);
+  background-color: var(--t-muted-surface);
+}
+html[data-super-agent-theme] .main-content .feed-grid .post-media :is(img,video) {
+  object-fit: contain;
+}
+html[data-super-agent-theme] .main-content .feed-grid .post-title.content-card-title {
+  font-size: var(--ds-title-card);
+  line-height: 1.45;
+  -webkit-line-clamp: 2;
+}
+html[data-super-agent-theme] .main-content .feed-grid .feed-image-unavailable {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  color: var(--t-muted);
+  font-size: var(--ds-text-caption);
+}
+html[data-super-agent-theme] .main-content :is(.store-page,.account-page) :is(.store-hero,.wallet-summary) {
+  border-radius: var(--sa-surface-radius);
+}
+html[data-super-agent-theme] .main-content .store-page .store-product-stage {
+  min-height: 0;
+  max-height: 11rem;
+  aspect-ratio: var(--ds-media-compact-ratio);
+}
+html[data-super-agent-theme] .main-content .account-page .wallet-summary .balance strong {
+  font-size: var(--ds-title-page);
+}
+html[data-super-agent-theme] .main-content .admin-page :is(.button, input:not([type="checkbox"],[type="radio"]), select) {
+  min-height: var(--ds-control-main);
+  border-radius: var(--sa-control-radius);
+  font-size: var(--ds-text-body);
+}
+
+@media (max-width: 38.75rem) {
+  html[data-super-agent-theme] .main-content .feed-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: .625rem;
+  }
+  html[data-super-agent-theme] .main-content .feed-grid .post-title.content-card-title {
+    font-size: var(--ds-text-body);
+  }
+  html[data-super-agent-theme] .portal-header .portal-nav :is(a,button) {
+    min-height: var(--ds-control-main);
   }
 }

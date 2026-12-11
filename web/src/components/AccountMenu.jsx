@@ -103,7 +103,9 @@ export default function AccountMenu() {
                 ].map(({ href, label }) => href && (
                   <a key={label} className="studio-button studio-button--neutral studio-menu-action"
                     role="menuitem"
-                    href={href} target="_blank" rel="noopener noreferrer"
+                    href={href}
+                    target={href === session.ownerConsoleUrl ? undefined : "_blank"}
+                    rel={href === session.ownerConsoleUrl ? undefined : "noopener noreferrer"}
                     onClick={close}>
                     <ServerCog size={15} aria-hidden="true" /><span>{label}</span>
                   </a>

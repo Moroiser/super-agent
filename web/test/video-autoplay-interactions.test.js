@@ -45,13 +45,14 @@ test("video click hands off preview timestamp seamlessly and captures FLIP card 
   assert.match(transition, /export function captureCardOrigin/);
 });
 
-test("community feed exposes Apple showcase, masonry, and cinema modes without Tabs conflict", () => {
+test("community uses one compact feed while retaining navigation and store controls", () => {
   const feed = read("../src/features/Feed.jsx");
   const community = read("../src/components/CommunityMenu.jsx");
   const account = read("../src/features/Account.jsx");
-  assert.match(feed, /feed-hero-bento/);
-  assert.match(feed, /feed-cinema-track/);
-  assert.match(feed, /feed-view-switcher/);
+  const post = read("../src/features/Post.jsx");
+  assert.match(feed, /section className="feed-grid" aria-label="动态列表"/);
+  assert.doesNotMatch(feed, /sa_feed_view|feed-view-switcher|feed-cinema-track|feed-hero-bento/);
+  assert.doesNotMatch(post.slice(post.indexOf("export function PostCard"), post.indexOf("function DetailVideoPlayer")), /mediaRatio|onRatio/);
   assert.match(community, /公共社区/);
   assert.match(community, /自建社区/);
   assert.match(account, /store-hero/);

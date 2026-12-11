@@ -188,7 +188,6 @@ function DeferredVideo({
   title,
   priority = false,
   hovering = false,
-  onRatio,
   onPreviewChange,
 }) {
   const ref = useRef(null);
@@ -281,10 +280,6 @@ function DeferredVideo({
           poster={poster || undefined}
           src={source}
           aria-label={title}
-          onLoadedMetadata={(event) => {
-            const { videoWidth, videoHeight } = event.currentTarget;
-            if (videoWidth > 0 && videoHeight > 0) onRatio?.(videoWidth / videoHeight);
-          }}
           onLoadedData={() => setReady(true)}
           onTimeUpdate={(event) => {
             const v = event.currentTarget;
@@ -303,23 +298,26 @@ function DeferredVideo({
   );
 }
 
-function FeedImage({ post, priority, onRatio }) {
+function FeedImage({ post, priority }) {
   const imgRef = useRef(null);
   const primary = post.thumbnails?.[0] || post.images[0];
   const fallback = post.images?.[0] && post.images[0] !== primary ? post.images[0] : null;
   const [source, setSource] = useState(primary);
   const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     setSource(primary);
+    setFailed(false);
     const node = imgRef.current;
     if (node && node.complete && node.naturalWidth > 0) {
-      onRatio?.(node.naturalWidth / node.naturalHeight);
       setReady(true);
     } else {
       setReady(false);
     }
   }, [primary]);
+
+  if (failed) return <span className="feed-image-unavailable">图片暂不可用</span>;
 
   return (
     <span className={`feed-media-inner${ready ? " is-ready" : ""}`}>
@@ -332,16 +330,12 @@ function FeedImage({ post, priority, onRatio }) {
         alt={post.title || "动态配图"}
         width={post.media_width || 640}
         height={post.media_height || 640}
-        onLoad={(event) => {
-          const { naturalWidth, naturalHeight } = event.currentTarget;
-          if (naturalWidth > 0 && naturalHeight > 0) onRatio?.(naturalWidth / naturalHeight);
-          setReady(true);
-        }}
+        onLoad={() => setReady(true)}
         onError={() => {
           if (fallback && source !== fallback) {
             setSource(fallback);
           } else {
-            setReady(true);
+            setFailed(true);
           }
         }}
       />
@@ -349,17 +343,11 @@ function FeedImage({ post, priority, onRatio }) {
   );
 }
 
-export function PostCard({ post, onChange, priority = false, variant = "default" }) {
+export function PostCard({ post, onChange, priority = false }) {
   const { requireUser, notify } = useApp();
   const [busy, setBusy] = useState(false);
   const [hovering, setHovering] = useState(false);
   const [previewing, setPreviewing] = useState(false);
-  const storedRatio =
-    Number(post.media_width) > 0 && Number(post.media_height) > 0
-      ? Number(post.media_width) / Number(post.media_height)
-      : null;
-  const [naturalRatio, setNaturalRatio] = useState(null);
-  const ratio = storedRatio || naturalRatio || 1;
   const hasMedia = post.images?.length || post.video;
   const explicitTitle = cardCopyWithoutKeywords(post.title);
   const cardContent = cardCopyWithoutKeywords(post.content);
@@ -397,15 +385,11 @@ export function PostCard({ post, onChange, priority = false, variant = "default"
     captureCardOrigin(post.id, mediaEl);
     route(`/post/${post.id}`);
   };
-  const cardVariantClass = variant && variant !== "default" ? `post-variant-${variant}` : "";
-  const mediaRatio = variant === "hero" ? 16 / 10 : variant === "spotlight" ? 16 / 10 : variant === "cinema" ? 4 / 3 : ratio;
-
   return (
-    <ContentCard className={[cardVariantClass, hasMedia && "post-has-media"].filter(Boolean).join(" ")}>
+    <ContentCard>
       {hasMedia ? (
         <button
           className={`post-media${previewing ? " is-previewing" : ""}`}
-          style={{ aspectRatio: mediaRatio }}
           onClick={openDetail}
           onPointerEnter={(event) => {
             if (post.video && event.pointerType !== "touch") setHovering(true);
@@ -423,14 +407,12 @@ export function PostCard({ post, onChange, priority = false, variant = "default"
               title={cardTitle}
               priority={priority}
               hovering={hovering}
-              onRatio={storedRatio ? undefined : setNaturalRatio}
               onPreviewChange={setPreviewing}
             />
           ) : (
             <FeedImage
               post={post}
               priority={priority}
-              onRatio={storedRatio ? undefined : setNaturalRatio}
             />
           )}
           {/* 视频与多图共用同一个右上角徽标：图标接近正圆，数量变长后向左延展。 */}
