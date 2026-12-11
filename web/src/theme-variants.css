@@ -1923,11 +1923,11 @@ html[data-super-agent-theme] .feed-video-placeholder > :is(svg,span) {
     --header-height:calc(2 * var(--header-island-height) + var(--space-1));
   }
   html[data-super-agent-theme] .portal-nav-rail {position:relative;}
-  html[data-super-agent-theme] .portal-nav {gap:2px;}
+  html[data-super-agent-theme] .portal-nav {gap:0;}
   html[data-super-agent-theme] .portal-navigation-island .vertical-menu > .floating-popover-trigger,
   html[data-super-agent-theme] .portal-navigation-island .community-menu > .floating-popover-trigger,
   html[data-super-agent-theme] .portal-navigation-island .portal-nav > a {
-    width:auto;min-width:var(--ds-control-sub);padding-inline:var(--space-1);
+    width:auto;min-width:var(--ds-control-sub);padding-inline:.125rem;
     gap:2px;font-size:12px;justify-content:center;
   }
   html[data-super-agent-theme] .portal-nav-rail[data-nav-more-left]::before,
