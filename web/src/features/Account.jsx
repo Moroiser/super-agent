@@ -14,7 +14,7 @@ import {
   Tabs,
 } from "../components/ui";
 import { PostCard } from "./Feed";
-import { projects } from "../config/site";
+import { projectDisplayNames, projects } from "../config/site";
 import Masonry from "../components/Masonry";
 
 const ledgerNames = {
