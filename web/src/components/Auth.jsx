@@ -27,6 +27,7 @@ export default function Auth() {
   }
   return (
     <Modal
+      className="auth-dialog"
       title={register ? "创建账号" : "登录 " + site.brand}
       onClose={() => setAuth(false)}
     >

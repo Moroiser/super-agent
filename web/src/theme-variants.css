@@ -24,6 +24,13 @@
   --ds-section-gap:20px;
   --ds-page-gutter:clamp(1rem,1.45vw,1.25rem);
   --ds-content-width:82.5rem;
+  --ds-chrome: color-mix(in srgb, var(--t-paper) 89%, var(--t-selected));
+  --ds-edge: color-mix(in srgb, var(--t-accent) 21%, var(--t-border));
+  --ds-sweep: linear-gradient(105deg, var(--t-accent-hover), var(--t-accent) 48%, #22b7dc 84%, transparent);
+  --ds-halo: radial-gradient(ellipse at 88% 0, color-mix(in srgb, var(--t-accent) 17%, transparent), transparent 64%);
+  --ds-lift-shadow: 0 .8rem 2.2rem -.95rem color-mix(in srgb, var(--t-ink) 29%, transparent);
+  --ds-ink-surface: color-mix(in srgb, var(--t-ink) 93%, var(--t-accent));
+  --ds-depth: 260ms cubic-bezier(.2,.72,.22,1);
   --ds-control-main:2.75rem;
   --ds-control-sub:2.75rem;
   --ds-control-tag:24px;
@@ -2803,7 +2810,7 @@ html[data-super-agent-theme] .main-content .feed-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
   gap: var(--ds-gap);
-  align-items: stretch;
+  align-items: start;
 }
 html[data-super-agent-theme] .main-content .feed-grid :is(.feed-card,.skeleton-card) {
   min-width: 0;
@@ -2818,7 +2825,7 @@ html[data-super-agent-theme] .main-content .feed-grid :is(.post-media,.text-cove
   background-color: var(--t-muted-surface);
 }
 html[data-super-agent-theme] .main-content .feed-grid .post-media :is(img,video) {
-  object-fit: contain;
+  object-fit: cover;
 }
 html[data-super-agent-theme] .main-content .feed-grid .post-title.content-card-title {
   font-size: var(--ds-title-card);
@@ -2911,4 +2918,207 @@ html[data-super-agent-theme] .main-content .store-page .store-hero .store-hero-w
 }
 html[data-super-agent-theme] .main-content .page-shell:is(.account-page,.messages-page,.store-page) :is(.button,select,input:not([type="radio"],[type="checkbox"],[type="file"])) {
   min-height: var(--ds-control-main);
+}
+
+/* Shared visual hierarchy, with the strongest contrast at the point of interaction. */
+html[data-super-agent-theme] .portal-header {
+  background: color-mix(in srgb, var(--t-paper) 92%, var(--t-selected));
+  border-bottom-color: var(--ds-edge);
+}
+
+html[data-super-agent-theme] .portal-navigation-island :is(.portal-nav > a.selected, .vertical-menu.selected > button, .vertical-menu.is-open > button) {
+  background: linear-gradient(160deg, var(--t-paper), var(--t-selected));
+  border-color: var(--ds-edge);
+  box-shadow: inset 0 -.125rem color-mix(in srgb, var(--t-accent) 65%, transparent);
+}
+
+html[data-super-agent-theme] .main-content .page-shell > .page-head {
+  isolation: isolate;
+  padding-block: clamp(1rem, .8rem + 1vw, 1.55rem);
+  border-block-end-color: var(--ds-edge);
+  background: var(--ds-halo);
+}
+
+html[data-super-agent-theme] .main-content .page-shell > .page-head::after {
+  content: "";
+  position: absolute;
+  inset: auto auto -.0625rem 0;
+  width: 5rem;
+  height: .1875rem;
+  pointer-events: none;
+  transform-origin: left;
+  background: var(--ds-sweep);
+}
+
+html[data-super-agent-theme] .main-content .feed-page > .page-head {
+  margin-bottom: clamp(1rem, 1vw + .55rem, 1.5rem);
+}
+
+html[data-super-agent-theme] .main-content .feed-grid .post.feed-card.content-card {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  transform: none;
+}
+
+html[data-super-agent-theme] .main-content .feed-grid .post.feed-card.content-card::after {
+  content: none;
+}
+
+html[data-super-agent-theme] .main-content .feed-grid .post.feed-card :is(.post-media,.text-cover) {
+  border-radius: var(--sa-surface-radius);
+  box-shadow: 0 .25rem .85rem -.65rem color-mix(in srgb, var(--t-ink) 44%, transparent);
+  isolation: isolate;
+}
+
+html[data-super-agent-theme] .main-content .feed-grid .post.feed-card .text-cover {
+  padding: 1rem;
+  background: var(--ds-halo), var(--ds-ink-surface);
+  color: var(--t-paper);
+  text-align: start;
+}
+
+html[data-super-agent-theme] .main-content .feed-grid .post.feed-card .post-title {
+  margin: .58rem 0 0;
+  padding: 0;
+  color: var(--t-ink);
+  text-align: start;
+  font-weight: var(--weight-semibold);
+}
+
+html[data-super-agent-theme] .main-content .feed-grid .post.feed-card .post-meta {
+  margin: .15rem 0 0;
+  padding: 0;
+}
+
+html[data-super-agent-theme] .main-content .feed-grid .post.feed-card .post-media:focus-visible {
+  outline-offset: .2rem;
+}
+
+html[data-super-agent-theme] .main-content .feed-grid .post.feed-card .media-badge {
+  color: var(--t-paper);
+  background: color-mix(in srgb, var(--ds-ink-surface) 78%, transparent);
+}
+
+html[data-super-agent-theme] .main-content .feed-grid .post.feed-card .post-media:hover {
+  box-shadow: var(--ds-lift-shadow);
+}
+
+/* Work surfaces read as one family across account, store, inbox, directory and admin. */
+html[data-super-agent-theme] .main-content .page-shell :is(
+  .admin-card,.account-surface,.settings,.wallet-ledger,.chat-list,.chat-main,
+  .contact-list,.mail-body,.storefront,.store-product,.project-card,.source-project,
+  .source-kind-grid > div,.hot-control-candidate,.page-section-surface
+) {
+  border-color: var(--ds-edge);
+  border-radius: var(--sa-surface-radius);
+  background-color: var(--ds-chrome);
+  box-shadow: none;
+}
+
+html[data-super-agent-theme] .main-content .page-shell :is(.table-scroll,.admin-card,.wallet-ledger) th {
+  background: var(--t-selected);
+  color: var(--t-ink);
+}
+html[data-super-agent-theme] .main-content .page-shell :is(.table-scroll,.admin-card,.wallet-ledger) td {
+  border-block-end-color: var(--t-border);
+}
+html[data-super-agent-theme] .main-content .page-shell :is(.tabs .selected,.tabs [data-state="on"]) {
+  border-color: var(--ds-edge);
+  background: var(--t-selected);
+  box-shadow: inset 0 -.12rem color-mix(in srgb, var(--t-accent) 68%, transparent);
+}
+
+html[data-super-agent-theme] :is(.main-content,.portal-actions,.auth-dialog) .button.primary {
+  background: linear-gradient(112deg, var(--t-accent-hover), var(--t-accent));
+  border-color: var(--t-accent-hover);
+  color: var(--t-accent-ink);
+}
+
+html[data-super-agent-theme] .auth-dialog {
+  width: min(27rem, calc(100% - 1.75rem));
+  max-height: calc(100dvh - 2rem);
+  align-items: stretch;
+  text-align: start;
+  padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  border: 1px solid var(--ds-edge);
+  border-radius: 1.25rem;
+  background: var(--ds-halo), var(--t-paper);
+  box-shadow: var(--ds-lift-shadow);
+}
+
+html[data-super-agent-theme] .auth-dialog > header {
+  display: flex;
+  gap: .75rem;
+  align-items: start;
+  justify-content: space-between;
+  padding: 0;
+  margin: 0 0 1.25rem;
+  border: none;
+  text-align: start;
+}
+
+html[data-super-agent-theme] .auth-dialog > header h2 {
+  margin: .3rem 0 0;
+  color: var(--t-ink);
+  font-size: var(--ds-title-page);
+  text-align: start;
+}
+
+html[data-super-agent-theme] .auth-dialog form {
+  display: grid;
+  gap: .9rem;
+  width: 100%;
+  margin: 0;
+  text-align: start;
+}
+
+html[data-super-agent-theme] .auth-dialog form label {
+  display: grid;
+  gap: .35rem;
+  text-align: start;
+}
+
+html[data-super-agent-theme] .auth-dialog form :is(input,.button) {
+  width: 100%;
+  min-height: var(--ds-control-main);
+  text-align: start;
+}
+
+html[data-super-agent-theme] .auth-dialog form .button {
+  justify-content: flex-start;
+}
+
+html[data-super-agent-theme] .auth-dialog > .text-button {
+  display: block;
+  width: fit-content;
+  min-height: var(--ds-control-main);
+  margin: .55rem 0 0;
+  padding-inline: 0;
+  text-align: start;
+}
+
+@keyframes ds-accent-in {
+  from { opacity: .45; transform: scaleX(.3); }
+  to { opacity: 1; transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-super-agent-theme] .main-content .page-shell > .page-head::after {
+    animation: ds-accent-in 470ms cubic-bezier(.2,.72,.22,1) both;
+  }
+
+  html[data-super-agent-theme] .main-content .feed-grid .post.feed-card .post-media {
+    transition: box-shadow var(--ds-depth);
+  }
+
+  html[data-super-agent-theme] .main-content .feed-grid .post.feed-card .post-media:hover :is(img, video) {
+    transform: scale(1.045);
+  }
+
+  html[data-super-agent-theme] .main-content .page-shell :is(.project-card,.store-product,.source-project):hover {
+    box-shadow: var(--ds-lift-shadow);
+  }
 }
