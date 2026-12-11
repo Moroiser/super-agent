@@ -1,10 +1,12 @@
 # DESIGN.md — Super Agent `studio` Design System
 
 - **Tier**: 1 (Visual & Interaction Contract)
-- **Verified**: 2026-12-09
+- **Verified**: 2026-12-11
 - **Review-After-Days**: 90
 
-Super Agent uses **one unified minimalist light design system (`studio`)** across all first-party shells (Core Portal, Field Pack directories, shared `hot-tracker-kit` dashboards, and the Portable Server Console). Third-party native applications retain their own upstream UIs—Super Agent never injects CSS overrides into external software.
+Super Agent uses **one unified light workspace design system (`studio`)** across all first-party shells (Core Portal, Field Pack directories, shared `hot-tracker-kit` dashboards, and the Portable Server Console). Third-party native applications retain their own upstream UIs—Super Agent never injects CSS overrides into external software.
+
+Research, upstream references, and browser checks live in [the design knowledge base](docs/DESIGN-AND-QUALITY-BASIS.md).
 
 ---
 
@@ -12,7 +14,7 @@ Super Agent uses **one unified minimalist light design system (`studio`)** acros
 
 1. **Calm, High-Contrast Editorial Clarity**: Warm-neutral off-white canvas (`#f6f7f9`) paired with crisp pure-white elevated surfaces (`#ffffff`), hairline borders (`rgba(15, 23, 42, 0.08)`), and deep ink typography (`#0f172a`).
 2. **Restrained Functional Accent**: A single cobalt accent (`#2563eb` / `#1d4ed8`) reserved strictly for primary actions, active navigation states, and focus rings—never decorative rainbow badges or neon gradients.
-3. **Information Density with Breathing Room**: Generous whitespace around clear typographic hierarchy; compact metadata chips only when they carry actionable semantics (status, timestamp, provenance).
+3. **Information Density with Breathing Room**: Compact headings and bounded media leave room for actual content. A deep ink navigation bar frames the light workspace. Keep metadata close to the task it supports.
 4. **Zero Layout Thrash & Accessible Controls**: Full keyboard navigation (`Tab`, `Enter`, `Escape`), visible `:focus-visible` rings, `44px` minimum touch targets on mobile viewports, and zero horizontal overflow from `375px` to `1440px+`.
 
 ---
@@ -24,7 +26,7 @@ The single source of truth for CSS variables lives in `web/src/theme.css` and `w
 | Token Role | Reference Value | Usage |
 | --- | --- | --- |
 | `--bg` / Canvas | `#f6f7f9` | Page backdrop |
-| `--surface` / Card | `#ffffff` | Primary cards, top navigation island, modals |
+| `--surface` / Card | `#ffffff` | Primary cards, popovers, modals |
 | `--surface-subtle` | `#f1f5f9` | Secondary badges, hover backgrounds, code pills |
 | `--text` / Primary Ink | `#0f172a` | Headings, body copy, primary labels |
 | `--text-muted` | `#475569` | Secondary descriptions, timestamps, captions |

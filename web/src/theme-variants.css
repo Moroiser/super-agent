@@ -34,7 +34,7 @@
   --ds-control-main:2.75rem;
   --ds-control-sub:2.75rem;
   --ds-control-tag:24px;
-  --ds-media-ratio:4 / 3;
+  --ds-media-ratio:16 / 9;
   --ds-media-compact-ratio:3 / 2;
   --ds-page-head-inset:clamp(1rem, .8rem + .4vw, 1.25rem);
   --control-topbar-size:var(--ds-control-main);
@@ -2820,12 +2820,32 @@ html[data-super-agent-theme] .main-content .feed-grid :is(.feed-card,.skeleton-c
 html[data-super-agent-theme] .main-content .feed-grid :is(.post-media,.text-cover,.skeleton-card > span) {
   width: 100%;
   min-height: 0;
-  max-height: none;
-  aspect-ratio: var(--ds-media-ratio);
-  background-color: var(--t-muted-surface);
+  max-height:11rem;
+  aspect-ratio:var(--ds-media-ratio);
+  background:radial-gradient(ellipse at 55% 0%,#223e62,#101d32 78%);
 }
-html[data-super-agent-theme] .main-content .feed-grid .post-media :is(img,video) {
-  object-fit: cover;
+html[data-super-agent-theme] .main-content .feed-grid .skeleton-card > span {
+  background:var(--t-muted-surface);
+}
+html[data-super-agent-theme] .main-content .post.feed-card .post-media {
+  min-height:0;
+  aspect-ratio:var(--ds-media-ratio);
+}
+html[data-super-agent-theme] .main-content .post.feed-card .post-media :is(img,video) {
+  object-fit:contain;
+  transform:none;
+}
+html[data-super-agent-theme] .main-content .feed-grid .feed-image-inner {
+  isolation:isolate;
+}
+html[data-super-agent-theme] .main-content .feed-grid .feed-image-inner.is-ready::after {
+  position:absolute;
+  inset:-1.25rem;
+  z-index:-1;
+  background:var(--feed-ambient-image) center / cover no-repeat;
+  filter:blur(1rem) saturate(.82) brightness(.64);
+  content:"";
+  pointer-events:none;
 }
 html[data-super-agent-theme] .main-content .feed-grid .post-title.content-card-title {
   font-size: var(--ds-title-card);
@@ -2922,36 +2942,51 @@ html[data-super-agent-theme] .main-content .page-shell:is(.account-page,.message
 
 /* Shared visual hierarchy, with the strongest contrast at the point of interaction. */
 html[data-super-agent-theme] .portal-header {
-  background: color-mix(in srgb, var(--t-paper) 92%, var(--t-selected));
-  border-bottom-color: var(--ds-edge);
+  --t-header-ink:#eaf2ff;
+  --t-soft-hover:#233b62;
+  background:linear-gradient(113deg,#0c172b 24%,#142c50);
+  border-bottom-color:#315481;
+  box-shadow:0 8px 18px -14px #081730;
 }
-
-html[data-super-agent-theme] .portal-navigation-island :is(.portal-nav > a.selected, .vertical-menu.selected > button, .vertical-menu.is-open > button) {
-  background: linear-gradient(160deg, var(--t-paper), var(--t-selected));
-  border-color: var(--ds-edge);
-  box-shadow: inset 0 -.125rem color-mix(in srgb, var(--t-accent) 65%, transparent);
+html[data-super-agent-theme] .portal-header .portal-brand > img {
+  border:1px solid #6581a6;
+}
+html[data-super-agent-theme] .portal-header .portal-navigation-island :is(.portal-nav > a, .floating-popover-trigger):hover {
+  color:#fff;
+}
+html[data-super-agent-theme] .portal-header .portal-navigation-island :is(.portal-nav > a.selected, .vertical-menu.selected > button, .vertical-menu.is-open > button, .community-menu.selected > button) {
+  color:#fff;
+  background:#20395e;
+  border-color:#355785;
+  box-shadow:inset 0 -.125rem #84b8ff;
+}
+html[data-super-agent-theme] .portal-header :is(a,button):focus-visible {
+  outline-color:#a8ceff;
 }
 
 html[data-super-agent-theme] .main-content .page-shell > .page-head {
   isolation: isolate;
-  padding-block: clamp(1rem, .8rem + 1vw, 1.55rem);
-  border-block-end-color: var(--ds-edge);
-  background: var(--ds-halo);
+  padding-block:.25rem .7rem;
+  border-block-end-color:var(--ds-edge);
+  background:transparent;
 }
 
 html[data-super-agent-theme] .main-content .page-shell > .page-head::after {
   content: "";
   position: absolute;
   inset: auto auto -.0625rem 0;
-  width: 5rem;
-  height: .1875rem;
+  width:2rem;
+  height:.125rem;
   pointer-events: none;
   transform-origin: left;
   background: var(--ds-sweep);
 }
 
 html[data-super-agent-theme] .main-content .feed-page > .page-head {
-  margin-bottom: clamp(1rem, 1vw + .55rem, 1.5rem);
+  margin-bottom:.75rem;
+}
+html[data-super-agent-theme] .main-content .feed-page > .page-head h1 {
+  font-size:clamp(1.125rem,.97rem + .38vw,1.375rem);
 }
 
 html[data-super-agent-theme] .main-content .feed-grid .post.feed-card.content-card {
@@ -3004,7 +3039,7 @@ html[data-super-agent-theme] .main-content .feed-grid .post.feed-card .media-bad
 }
 
 html[data-super-agent-theme] .main-content .feed-grid .post.feed-card .post-media:hover {
-  box-shadow: var(--ds-lift-shadow);
+  box-shadow:var(--ds-lift-shadow), 0 0 0 1px var(--t-accent-border);
 }
 
 /* Work surfaces read as one family across account, store, inbox, directory and admin. */
@@ -3121,15 +3156,11 @@ html[data-super-agent-theme] .auth-dialog > .text-button {
 
 @media (prefers-reduced-motion: no-preference) {
   html[data-super-agent-theme] .main-content .page-shell > .page-head::after {
-    animation: ds-accent-in 470ms cubic-bezier(.2,.72,.22,1) both;
+    animation:ds-accent-in 180ms ease-out both;
   }
 
   html[data-super-agent-theme] .main-content .feed-grid .post.feed-card .post-media {
     transition: box-shadow var(--ds-depth);
-  }
-
-  html[data-super-agent-theme] .main-content .feed-grid .post.feed-card .post-media:hover :is(img, video) {
-    transform: scale(1.045);
   }
 
   html[data-super-agent-theme] .main-content .page-shell :is(.project-card,.store-product,.source-project):hover {
@@ -3154,6 +3185,33 @@ html[data-super-agent-theme] .auth-dialog > .text-button {
   }
 
   html[data-super-agent-theme] .main-content .feed-grid .post.feed-card .post-media:hover::after {
-    animation: ds-cover-glint .72s cubic-bezier(.2,.72,.22,1) both;
+    animation:ds-cover-glint .34s ease-out both;
+  }
+}
+
+
+/* Navigation and inline destinations share visible hover and keyboard states. */
+html[data-super-agent-theme] :is(.main-content,.floating-popover-panel,.modal,.site-footer) a[href]:focus-visible {
+  outline:2px solid var(--t-accent);
+  outline-offset:3px;
+}
+html[data-super-agent-theme] :is(.main-content,.modal) :is(.source-section,.comment-body,.post-copy,.store-wallet-foot) a[href]:not(.button,.studio-button,.external) {
+  color:var(--t-accent-hover);
+  text-decoration:underline;
+  text-decoration-thickness:1px;
+  text-underline-offset:.19em;
+}
+html[data-super-agent-theme] :is(.main-content,.modal) :is(.source-section,.comment-body,.post-copy,.store-wallet-foot) a[href]:not(.button,.studio-button,.external):hover {
+  text-decoration-thickness:2px;
+}
+html[data-super-agent-theme] .main-content :is(.project-open,.external,.store-wallet-foot a) svg {
+  flex-shrink:0;
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  html[data-super-agent-theme] .main-content :is(.project-open,.external,.store-wallet-foot a) svg {
+    transition:transform 140ms ease-out;
+  }
+  html[data-super-agent-theme] .main-content :is(.project-open,.external,.store-wallet-foot a):hover svg {
+    transform:translate(2px,-2px);
   }
 }

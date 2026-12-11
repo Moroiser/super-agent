@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const qualityURL = new URL("../../docs/DESIGN-AND-QUALITY-BASIS.md", import.meta.url);
-const visualSites = new Set(["www.xiaohongshu.com", "developer.alibaba.com", "fusion.design", "meta.discourse.org", "ant.design", "github.com"]);
+const visualSites = new Set(["www.apple.com", "linear.app", "www.xiaohongshu.com", "developer.alibaba.com", "fusion.design", "meta.discourse.org", "ant.design", "github.com"]);
 const officialSites = new Set([
   ...visualSites, "primer.style", "mp.weixin.qq.com", "atlassian.design", "www.carbondesignsystem.com",
   "www.w3.org", "www.designtokens.org", "www.nngroup.com", "www.iso.org",
@@ -39,7 +39,7 @@ export function collectSources(markdown) {
   for (const url of urls) {
     let u;
     try { u = new URL(url); } catch { continue; }
-    if (u.hostname === "github.com" && u.pathname === "/marketplace") {
+    if (u.hostname === "github.com" && ["/marketplace", "/features"].includes(u.pathname)) {
       pages.push(u.origin + u.pathname);
     } else if (u.hostname === "github.com") {
       const parts = u.pathname.split("/").filter(Boolean);

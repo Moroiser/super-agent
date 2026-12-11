@@ -318,15 +318,19 @@ function FeedImage({ post, priority }) {
   }, [primary]);
 
   if (failed) return <span className="feed-image-unavailable">图片暂不可用</span>;
+  const imageUrl = mediaUrl(source);
 
   return (
-    <span className={`feed-media-inner${ready ? " is-ready" : ""}`}>
+    <span
+      className={`feed-media-inner feed-image-inner${ready ? " is-ready" : ""}`}
+      style={ready ? { "--feed-ambient-image": `url(${JSON.stringify(imageUrl)})` } : undefined}
+    >
       <img
         ref={imgRef}
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : "auto"}
         decoding="async"
-        src={mediaUrl(source)}
+        src={imageUrl}
         alt={post.title || "动态配图"}
         width={post.media_width || 640}
         height={post.media_height || 640}
