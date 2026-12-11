@@ -2854,6 +2854,9 @@ html[data-super-agent-theme] .main-content .admin-page :is(.button, input:not([t
   html[data-super-agent-theme] .main-content :is(.page-nav,.admin-page .governance-toolbar) .tabs :is(button,[role="radio"]) {
     padding-inline: .5rem;
   }
+  html[data-super-agent-theme] .main-content .account-page .settings-profile > form > .button {
+    width: 100%;
+  }
   html[data-super-agent-theme] .main-content .feed-grid {
     grid-template-columns: repeat(2,minmax(0,1fr));
     gap: .625rem;
