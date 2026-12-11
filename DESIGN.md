@@ -12,8 +12,8 @@ Research, upstream references, and browser checks live in [the design knowledge 
 
 ## 1. Visual Principles
 
-1. **Calm, High-Contrast Editorial Clarity**: Warm-neutral off-white canvas (`#f6f7f9`) paired with crisp pure-white elevated surfaces (`#ffffff`), hairline borders (`rgba(15, 23, 42, 0.08)`), and deep ink typography (`#0f172a`).
-2. **Restrained Functional Accent**: Cobalt identifies primary actions, active navigation, and focus. The first-party portal uses tinted light around compact headings, selected controls, and media edges. Text and semantic status colors retain their own contrast roles.
+1. **Calm, High-Contrast Editorial Clarity**: White canvas and surfaces use spacing, hairline separators, and deep ink to express structure. Pale neutral fills distinguish supporting regions and reserve media space.
+2. **Restrained Functional Accent**: Cobalt identifies primary actions, active navigation, and focus. A small blue rule frames compact page headings. Text and semantic status colors retain their own contrast roles. Feed covers remain still, with motion reserved for user-initiated details and playback.
 3. **Information Density with Breathing Room**: Compact headings and bounded media leave room for actual content. Both sites use the same white navigation bar, fixed control geometry, and the same favicon source. Selection uses paint and reserves its geometry. Keep metadata close to the task it supports.
 4. **Zero Layout Thrash & Accessible Controls**: Full keyboard navigation (`Tab`, `Enter`, `Escape`), visible `:focus-visible` rings, `44px` minimum touch targets on mobile viewports, and zero horizontal overflow from `375px` to `1440px+`.
 
