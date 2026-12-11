@@ -80,7 +80,7 @@ export function Store({ tab = "gifts" }) {
   const { session } = useApp();
   const activeTab = storeTabs.some(([id]) => id === tab) ? tab : "gifts";
   return (
-    <PageShell title="狗狗币商店" className="store-page" showHead={!session?.token}>
+    <PageShell title="狗狗币商店" className="store-page">
       <AuthGate key={session?.id}>
         <StoreContent activeTab={activeTab} />
       </AuthGate>

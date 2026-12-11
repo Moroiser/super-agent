@@ -22,7 +22,8 @@
   --ds-gap:16px;
   --ds-panel-padding:16px;
   --ds-section-gap:20px;
-  --ds-page-gutter:20px;
+  --ds-page-gutter:clamp(1rem,1.45vw,1.25rem);
+  --ds-content-width:82.5rem;
   --ds-control-main:2.75rem;
   --ds-control-sub:2.75rem;
   --ds-control-tag:24px;
@@ -191,7 +192,7 @@ html[data-super-agent-theme] {
 }
 
 /* Root shell: remove the legacy checkerboard and hardcoded stone panels. */
-html[data-super-agent-theme] { scrollbar-color: var(--t-border-strong) var(--t-canvas); }
+html[data-super-agent-theme] { font-size:100%; scrollbar-color:var(--t-border-strong) var(--t-canvas); }
 html[data-super-agent-theme] body {
   background:var(--t-canvas-decoration) var(--t-canvas) fixed;
   background-color:var(--t-canvas);
@@ -2860,4 +2861,48 @@ html[data-super-agent-theme] .main-content .admin-page :is(.button, input:not([t
   html[data-super-agent-theme] .portal-header .portal-nav :is(a,button) {
     min-height: var(--ds-control-main);
   }
+}
+
+
+/* Apply the same page measure used by the owner console to first-party views. */
+html[data-super-agent-theme] .app-body:not(.native-open) .main-content {
+  max-width: var(--ds-content-width);
+  margin-inline: auto;
+  padding-inline: var(--ds-page-gutter);
+}
+html[data-super-agent-theme] .portal-header .portal-header-inner {
+  max-width: var(--ds-content-width);
+  margin-inline: auto;
+}
+html[data-super-agent-theme] .main-content .store-page .store-hero {
+  min-height: 0;
+  padding: var(--ds-panel-padding);
+  gap: var(--ds-gap);
+  border-radius: var(--sa-surface-radius);
+  box-shadow: none;
+  background: var(--t-paper);
+}
+html[data-super-agent-theme] .main-content .store-page .store-hero .store-hero-copy h2 {
+  font-size: var(--ds-title-section);
+  line-height: 1.35;
+  font-weight: var(--weight-semibold);
+  letter-spacing: -.02em;
+}
+html[data-super-agent-theme] .main-content .store-page .store-hero .store-hero-wallet {
+  min-height: 0;
+  padding: .75rem 1rem;
+  background: var(--t-selected);
+  border: 1px solid var(--t-accent-border);
+  border-radius: var(--sa-surface-radius);
+  color: var(--t-ink);
+  box-shadow: none;
+}
+html[data-super-agent-theme] .main-content .store-page .store-hero .store-hero-wallet :is(.store-balance,.store-hero-meta,strong,small,span) {
+  color: inherit;
+}
+html[data-super-agent-theme] .main-content .store-page .store-hero .store-hero-wallet .store-balance {
+  font-size: var(--ds-title-section);
+}
+html[data-super-agent-theme] .main-content .page-shell:is(.account-page,.messages-page,.store-page) :is(.button,select,input:not([type="radio"],[type="checkbox"],[type="file"])) {
+  min-height: var(--ds-control-main);
 }
