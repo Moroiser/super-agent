@@ -46,6 +46,13 @@ server {
         expires -1;
     }
 
+    # Unmatched web pages use the portal's own 404 UI and keep the HTTP status.
+    # The asset, media and API locations retain their direct responses.
+    location / {
+        try_files $uri $uri/ =404;
+        error_page 404 /desktop/index.html;
+    }
+
     # First-party history routes resolve to the reviewed Core portal build.
     location ~ ^/(example-plaza|example-hot|example-admin|example-control|online-projects|community|overview|post|people|account|store|messages|sources|admin)(/|$) {
         try_files /desktop/index.html =404;

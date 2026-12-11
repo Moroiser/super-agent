@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { fieldPackIds } from "../../shared/fields/registry.js";
@@ -20,4 +21,11 @@ test("example Field Pack activates cleanly when selected", () => {
   const sections = verticalSections(["example"], { example: "https://hot.example.org" });
   assert.ok(sections.some((s) => s.path === "/example-plaza"));
   assert.ok(sections.some((s) => s.path === "/example-hot" && s.externalUrl === "https://hot.example.org"));
+});
+
+test("the web fallback serves the portal 404 without changing API or asset handling", () => {
+  const template = readFileSync(new URL("../../ops/nginx.conf.in", import.meta.url), "utf8");
+  assert.match(template, /location \/ \{\s*try_files \$uri \$uri\/ =404;\s*error_page 404 \/desktop\/index\.html;/);
+  assert.match(template, /location \^~ \/api\/ \{/);
+  assert.match(template, /location \^~ \/desktop\/assets\/ \{/);
 });
