@@ -531,12 +531,12 @@ html[data-super-agent-theme] .main-content :is(
 
 /* A single topbar hit target size regardless of label length or icon. */
 html[data-super-agent-theme] .portal-navigation-island :is(.portal-nav>a,.server-tabs>button,.floating-popover-trigger) {
-  height:42px;min-height:42px;
+  height:var(--ds-control-main);min-height:var(--ds-control-main);
   padding-inline:12px;
   border-radius:var(--sa-control-radius);
 }
 html[data-super-agent-theme] .portal-actions .account-trigger {
-  height:42px;width:42px;min-width:42px;
+  height:var(--ds-control-main);width:var(--ds-control-main);min-width:var(--ds-control-main);
   border-radius:var(--sa-control-radius);
 }
 html[data-super-agent-theme] .portal-actions .account-trigger .avatar {
@@ -544,7 +544,7 @@ html[data-super-agent-theme] .portal-actions .account-trigger .avatar {
   border-radius:var(--sa-control-radius);
 }
 html[data-super-agent-theme] .portal-header .portal-actions > .icon {
-  height:42px;width:42px;
+  height:var(--ds-control-main);width:var(--ds-control-main);
   border-radius:var(--sa-control-radius);
 }
 
