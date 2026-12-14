@@ -282,17 +282,19 @@ try:
             check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
     run(["systemctl", "daemon-reload"])
-    run([
-        "systemctl", "enable", "--now",
-        "super-agent-backup-daily.timer", "super-agent-backup-verify.timer", "super-agent-dsa-update.timer",
-    ])
-    # Retire timers installed before the product-identity migration only after
-    # replacements exist. Keep unit definition files until rollback is complete.
-    subprocess.run([
-        "systemctl", "disable", "--now",
-        "super-agent-backup-daily.timer", "super-agent-backup-verify.timer", "super-agent-dsa-update.timer",
-        
-    ], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    # Only manage the timers provided by this release. Do not retire current
+    # names after enabling them. An optional DSA overlay owns the DSA pair.
+    managed_timers = ["super-agent-backup-daily.timer", "super-agent-backup-verify.timer"]
+    dsa_pair = [(release / "ops" / ("super-agent-dsa-update." + suffix)).is_file()
+                for suffix in ("timer", "service")]
+    if any(dsa_pair) and not all(dsa_pair):
+        raise RuntimeError("Incomplete DSA scheduling overlay")
+    if all(dsa_pair):
+        managed_timers.append("super-agent-dsa-update.timer")
+    run(["systemctl", "enable", "--now", *managed_timers])
+    for timer in managed_timers:
+        run(["systemctl", "is-enabled", "--quiet", timer])
+        run(["systemctl", "is-active", "--quiet", timer])
     if RUNTIME_DRIVER == "docker-compose":
         # Candidate build completed while the old release was still active.
         # Retag only during cutover and recreate only the API, without a build.

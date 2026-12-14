@@ -121,6 +121,15 @@ export function appSsoRoutes(
     ));
   };
 
+  // Read-only identity check for an optional, fixed, owner-only status route.
+  // Never forward portal credentials or mint an owner ticket on this route.
+  router.get("/sso/owner-read", auth, (req, res) => {
+    res.set("Cache-Control", "no-store");
+    const bound = activeTargets.has(OWNER_APP) && req.get("host") === publicHost &&
+      ownerSessionActive(req.user.account_key, req.sessionHash);
+    res.sendStatus(bound ? 204 : 403);
+  });
+
   router.get("/sso/target", (req, res) => {
     const app = String(req.query?.app || "").trim().toLowerCase();
     const origin = activeTargets.get(app);

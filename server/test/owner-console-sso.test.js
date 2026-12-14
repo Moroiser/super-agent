@@ -48,6 +48,21 @@ test("Server Console tickets require the bound, active admin and a dedicated one
     req.once("error", reject);
     req.end(body);
   });
+  const readOwner = (headers = {}) => new Promise((resolve, reject) => {
+    const req = request({ host: "127.0.0.1", port: server.address().port,
+      path: "/sso/owner-read", headers: { Host: host, ...headers } }, res => {
+      res.resume(); resolve(res.statusCode);
+    });
+    req.once("error", reject);
+    req.end();
+  });
+  assert.equal(await readOwner(), 401);
+  assert.equal(await readOwner({Authorization: "other"}), 403);
+  assert.equal(await readOwner({Authorization: "bound", Host: "other.example.org"}), 403);
+  assert.equal(await readOwner({Authorization: "bound"}), 204);
+  live = false;
+  assert.equal(await readOwner({Authorization: "bound"}), 403);
+  live = true;
   const issue = (headers, payload = {}) => post("ticket", { app: "server-console", state, ...payload }, headers);
   const redeem = (ticket, headers = {}, proof = state) => post("redeem", { app: "server-console", state: proof, ticket }, {
     "X-App-Sso-Secret": ownerSecret, ...headers,
