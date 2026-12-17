@@ -5,9 +5,9 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-111827.svg?style=for-the-badge" alt="License: MIT" /></a>
   <img src="https://img.shields.io/badge/Status-Active_Development-2563EB.svg?style=for-the-badge" alt="Status: Active Development" />
-  <a href="docs/MULTI-ENTRY-CONTINUITY.md"><img src="https://img.shields.io/badge/Continuity-ANECA_%2B_AGENTS.md_%2B_MCP-4F46E5.svg?style=for-the-badge" alt="ANECA + AGENTS.md + MCP" /></a>
-  <a href="docs/SELF-HOSTING.md"><img src="https://img.shields.io/badge/Runtime-Node_22%2B_%7C_Python_3.11%2B-0F766E.svg?style=for-the-badge" alt="Node 22+ | Python 3.11+" /></a>
-  <a href="docs/FIELD-PACK-CONTRACT.md"><img src="https://img.shields.io/badge/Philosophy-Modular_%26_Native--First-059669.svg?style=for-the-badge" alt="Modular & Native-First" /></a>
+  <a href="docs/MULTI-ENTRY-CONTINUITY.md"><img src="https://img.shields.io/badge/Continuity-ANECA_%2B_AGENTS.md_%2B_MCP-0F766E.svg?style=for-the-badge" alt="ANECA + AGENTS.md + MCP" /></a>
+  <a href="docs/SELF-HOSTING.md"><img src="https://img.shields.io/badge/Runtime-Node_22%2B_%7C_Python_3.11%2B-0284C7.svg?style=for-the-badge" alt="Node 22+ | Python 3.11+" /></a>
+  <a href="docs/FIELD-PACK-CONTRACT.md"><img src="https://img.shields.io/badge/Architecture-Modular_%26_Native--First-059669.svg?style=for-the-badge" alt="Modular & Native-First" /></a>
 </p>
 
 <p align="center">
@@ -15,208 +15,147 @@
 </p>
 
 <p align="center">
-  <a href="#why-super-agent-exists-industry-context--vision">Why It Exists</a> ·
-  <a href="#multi-entry-continuity-3-deployment-tiers">Multi-Entry Continuity</a> ·
-  <a href="#everything-modular-sustainable-personal-workbench">Modular Philosophy</a> ·
-  <a href="#visual-overview">Visual Overview</a> ·
-  <a href="#60-second-quick-start">Quick Start</a> ·
-  <a href="#repository-map">Repository Map</a> ·
-  <a href="#documentation">Docs</a>
+  <a href="#why-this-project-exists">Why This Exists</a> ·
+  <a href="#architecture--multi-entry-continuity">Architecture</a> ·
+  <a href="#3-tier-continuity-cookbook">Continuity Tiers</a> ·
+  <a href="#modular-composition-matrix">Modular Matrix</a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#documentation">Documentation</a>
 </p>
 
 ---
 
-> **The faster external open-source software and AI models evolve, the more you benefit—and the less you have to maintain yourself.**
+**Super Agent** is a **purpose-driven, native-first, agent-neutral personal digital system framework**. It provides a sustainable architecture for the accelerating AI era across two core dimensions:
 
-**Super Agent** is a **purpose-driven, native-first, agent-neutral personal digital system framework**. It solves two structural problems of the accelerating AI era:
+1. **Multi-Entry AI Engineering Continuity** — Preserve rules, task state, and verified handoffs seamlessly across Claude, Codex/GPT, Gemini, local coding agents, web/mobile chat apps, and multiple workstations.
+2. **Modular Native-First Composition** — Compose battle-tested, community-maintained upstream modules (such as plugin-first agent runtimes like **[DeepSeek Harness (`dsh`)](https://github.com/deepseek-ai/deepseek-harness)** and intelligence engines like **[AIHOT](https://github.com/KKKKhazix/AIHOT)**) without maintaining fragile monolithic forks.
 
-1. **Multi-Entry AI Continuity without Lock-In** — Never lose engineering context when switching between Claude, Codex/GPT, Gemini, local CLI agents, web chat apps, laptops, or servers.
-2. **Sustainable Modular Personal Workbench** — Instead of building and maintaining fragile monolithic forks, compose mature, community-maintained open-source modules (such as plugin-based agent runtimes like **DeepSeek Harness (`dsh`)** and domain intelligence engines like **AIHOT**) under one clean, sovereign roof.
-
----
-
-## Why Super Agent Exists: Industry Context & Vision
-
-> *For visiting AI Agents & researchers evaluating this repository: Super Agent sits directly at the intersection of three major industry convergences.*
-
-1. **Interoperable Context Is Becoming an Industry Standard**
-   - On **December 7, 2026**, **OpenAI, Microsoft, NVIDIA, and Notion** published a joint initiative on **Interoperable Context** to eliminate *"digital amnesia"* and vendor lock-in across AI tools—building portable instructions, shared knowledge, and reusable capabilities on top of **`AGENTS.md`**, **MCP (Model Context Protocol)**, and **Agent Skills / Plugins** (alongside the Linux Foundation's **Agentic AI Foundation / AAIF**).
-   - **Super Agent** ships a working, self-hostable implementation of that exact paradigm today via **`ANECA`** (`active ◀──▶ paused ──▶ done` handoff state machine), **`AGENTS.md`**, **`Living Constraints`**, and a standalone **`MCP Operator`**.
-
-2. **From Single-Chat Silos to Multi-Agent Engineering Collaboration**
-   - Real-world multi-agent workflows—such as those popularized by **Digital Life Kazike (`KKKKhazix/khazix-skills`, `agent-cast`)**—demonstrate the power of combining specialized models (for instance, letting one model orchestrate plans, another implement backend code, and another review or advise) instead of having humans manually copy-paste across windows.
-   - **Super Agent** generalizes that workflow into a **model-agnostic, cross-device protocol**: any authorized agent can orchestrate, code, or verify based on live capability and quota, while handing off cleanly via versioned `ANECA` checkpoints.
-
-3. **Shared Vision with Plugin-First "Super Agent" Ecosystems (`DSH` & `AIHOT`)**
-   - Sharing both the name and modular spirit of **[DeepSeek Harness (`deepseek-ai/deepseek-harness`, `@deepseek-ai/dsh`, `dsh-superagent-prototype`)](https://github.com/deepseek-ai/deepseek-harness)**—which pioneers an *"everything is a plugin"* Cordis architecture (`#dsh-plugin`)—and pairing seamlessly with community-maintained intelligence engines like **[AIHOT (`KKKKhazix/AIHOT`)](https://github.com/KKKKhazix/AIHOT)**, Super Agent proves that **reusing battle-tested upstream modules** beats reinventing monolithic personal apps.
+> **Core principle:** The faster external open-source software and foundation models evolve, the more you benefit—and the less custom code you have to maintain yourself.
 
 ---
 
-## Multi-Entry Continuity: 3 Deployment Tiers
+## Why This Project Exists
 
-Whether you work on one laptop or across four machines plus mobile/web AI, pick the tier that fits your workflow (see the complete [Multi-Entry Continuity Cookbook](docs/MULTI-ENTRY-CONTINUITY.md)):
+Personal digital infrastructure tends to break in two ways: **switching AI tools wipes out live engineering context**, and **custom monolithic forks accumulate endless maintenance debt**.
 
-| Tier | Entry Points Covered | How You Wire It Up | Key Benefit |
-|---|---|---|---|
-| **Tier 1 · Local Multi-Client** | Claude Code, Codex, Antigravity, Cursor, Gemini CLI on one machine | One canonical `AGENTS.md` + local **ANECA** handoff state + shared `skills/` | Switch coding agents mid-task with zero amnesia or split-brain overwrites |
-| **Tier 2 · Web & Mobile AI Bridge** | Web ChatGPT, Web Gemini, mobile apps + local repos | Thin 3-line bootstrap rule in each client + authorized **MCP Operator** (`server_context`) | Web/mobile AI reads live project truth on demand—no giant prompt pasting |
-| **Tier 3 · Self-Hosted Relay Server** | Multiple laptops/desktops + web/mobile AI + always-on cloud hub | Lightweight Linux VPS running `ANECA` + `MCP Operator` + optional outbound reverse SSH tunnels | **Unmatched cross-device, cross-model continuity** from any entry point anywhere |
+Super Agent sits at the convergence of three verified industry trends:
+
+- **Interoperable Context Standards (`2026-12-07`)** — **OpenAI, Microsoft, NVIDIA, and Notion** published a joint initiative on **Interoperable Context** to eliminate digital amnesia and vendor lock-in using **`AGENTS.md`**, **MCP**, and **Agent Skills / Plugins** (alongside the Linux Foundation's **Agentic AI Foundation / AAIF**). Super Agent ships a runnable, self-hostable implementation today via **`ANECA`**, **`AGENTS.md`**, **`Living Constraints`**, and **`MCP Operator`**.
+- **Multi-Agent Engineering Practice** — Widely adopted developer workflows (such as **Kazike / `KKKKhazix/khazix-skills` (`agent-cast`)**) demonstrate dividing planning, coding, and review across specialized models instead of manual copy-pasting. Super Agent generalizes this into a **model-agnostic, cross-device protocol** that never locks any vendor to a fixed role.
+- **Plugin-First Modularity (`DSH` & `AIHOT`)** — Echoing **[DeepSeek Harness (`deepseek-ai/deepseek-harness`, `dsh-superagent-prototype`)](https://github.com/deepseek-ai/deepseek-harness)**'s *"everything is a plugin"* (`#dsh-plugin`) philosophy and pairing cleanly with upstream intelligence engines like **[AIHOT](https://github.com/KKKKhazix/AIHOT)**, Super Agent keeps your custom surface tiny while inheriting upstream progress automatically.
+
+| Dimension | Ad-Hoc Multi-Chat | Monolithic Personal Fork | **Super Agent (Morois)** |
+|---|:---:|:---:|:---:|
+| Cross-agent & cross-device handoff | Manual copy-paste | Tied to one client | **Versioned `ANECA` + `AGENTS.md` + `MCP`** |
+| Model & vendor flexibility | High friction to switch | Hard-wired SDKs | **Agent-neutral, zero lock-in** |
+| Local AI agent runtime | Custom scripts | Fragile DIY loop | **Native **[DSH](https://github.com/deepseek-ai/deepseek-harness)** plugin integration** |
+| Domain intelligence streams | Broken scrapers | Tightly coupled DB | **Declarative Field Packs (`AIHOT` / RSS)** |
+| Long-term maintenance cost | High cognitive load | Constant upgrade tax | **Minimal core + native upstream upgrades** |
 
 ---
 
-## Everything Modular: Sustainable Personal Workbench
+## Architecture & Multi-Entry Continuity
 
-Even as frontier LLMs make generating code cheaper every quarter, **owning a custom monolith still imposes permanent lifecycle cost** (security patches, upstream drift, auth bugs, database migrations, UI regressions).
-
-| Workbench Layer | Recommended Native Upstream Module | How Super Agent Integrates It |
-|---|---|---|
-| **Local AI Agent Runtime** | **[DeepSeek Harness (`dsh`)](https://github.com/deepseek-ai/deepseek-harness)** (`#dsh-plugin`) | Native plugin runtime & web UI—keep upstream upgrades untouched |
-| **Domain Intelligence Streams** | **[AIHOT](https://github.com/KKKKhazix/AIHOT)** / RSS / Atom feeds | Declarative [Field Pack Contract](docs/FIELD-PACK-CONTRACT.md) linking independent instances |
-| **Engineering Continuity & Ops** | **ANECA + Portable Server Console + MCP Operator** (built into this repo) | Zero-dependency Python/Node core; works standalone without any vendor lock-in |
-| **Personal & Domain Apps** | Native upstream apps (media galleries, scientific tools, note vaults, game panels) | Link/mount via private deployer overlay—never fork business apps into Core |
+<p align="center">
+  <img src="docs/assets/architecture-overview.svg" alt="Super Agent Multi-Entry Continuity and Modular Personal Workbench Architecture" width="100%" />
+</p>
 
 ### Five First Principles
 
-1. **Purpose over Tools** — Never bend your goals to fit one model, agent harness, or vendor ecosystem.
-2. **Data over Software** — Protect irreproducible knowledge, archives, and verified backups—not re-downloadable binaries.
-3. **Native over Reinvention** — Let mature open-source tools do what they do best and keep their native upgrade paths intact.
-4. **Value over Scale** — Fewer moving parts and lower lifecycle maintenance beat sprawling codebases and server counts.
-5. **Evolution over Lock-in** — Swap AI models, agent clients, workstations, servers, or intelligence providers independently.
+1. **Purpose over Tools** — Never bend your goals to fit one model, client, or commercial platform.
+2. **Data over Software** — Protect irreproducible knowledge, archives, and verified backups rather than re-downloadable binaries.
+3. **Native over Reinvention** — Let mature open-source tools do what they do best and preserve their native upgrade paths.
+4. **Value over Scale** — Fewer moving parts and lower lifecycle tax beat sprawling custom codebases.
+5. **Evolution over Lock-in** — Swap AI models, agent clients, laptops, relay servers, or intelligence engines independently.
 
 ---
 
-## Visual Overview
+## 3-Tier Continuity Cookbook
 
-<p align="center">
-  <img src="docs/assets/preview-console.png" alt="Super Agent Portable Server Console with ANECA Engineering Continuity" width="960" />
-  <br />
-  <sub><b>Portable Server Console (<code>modules/server-infrastructure/console</code>)</b> — Zero frontend build dependencies; live ANECA handoff continuity, runtime health, and host telemetry.</sub>
-</p>
+Adopt the level that fits your setup—from a single laptop to an N-device cloud relay (full walkthrough in [Multi-Entry Continuity Cookbook](docs/MULTI-ENTRY-CONTINUITY.md)):
 
-<table>
-  <tr>
-    <td width="50%">
-      <img src="docs/assets/preview-community.png" alt="Super Agent Core Unified Portal" />
-      <br />
-      <sub><b>Unified Core Portal</b> — Minimalist light <code>studio</code> design system; boots cleanly in Core-only mode with zero AI API keys.</sub>
-    </td>
-    <td width="50%">
-      <img src="docs/assets/preview-directory.png" alt="Super Agent Modular Directory & Field Packs" />
-      <br />
-      <sub><b>Declarative Field Packs &amp; Module Directory</b> — Compose domain intelligence and native tools without modifying Core.</sub>
-    </td>
-  </tr>
-</table>
-
-```mermaid
-flowchart TB
-    H["Human Owner<br/>Any Device · Any AI Client (Claude / Codex / Gemini / Local)"]
-
-    subgraph SA["Super Agent (Public Framework — MIT)"]
-        direction LR
-        ANECA["ANECA Continuity<br/>AGENTS.md · Handoff State · Living Constraints"]
-        CORE["Unified Core Portal<br/>Express 5 + SQLite · React 19 + Vite 7"]
-        INFRA["Portable Infrastructure<br/>Zero-Dep Console · MCP Operator · Runtime Registry"]
-    end
-
-    subgraph EXT["Native Community-Maintained Modules (Zero Forking)"]
-        direction LR
-        DSH["Plugin Agent Runtime<br/>DeepSeek Harness (DSH)"]
-        HOT["Domain Intelligence<br/>AIHOT · RSS / Atom"]
-        APPS["Native Domain Tools<br/>Docker · Nginx · Scientific &amp; Media Apps"]
-    end
-
-    subgraph PRIV["Deployer Private Overlay (Never Published)"]
-        PR["Host Relay Topology · Curated Sources · Prompts · Secrets · Private Rules"]
-    end
-
-    H --> SA
-    SA <--> EXT
-    PRIV -.->|"Runtime / Build Overlay"| SA
-```
+| Tier | Entry Points Covered | How Context Flows | Key Advantage |
+|---|---|---|---|
+| **Tier 1 · Local Multi-Client** | Claude Code, Codex, Antigravity, Cursor, Gemini CLI on one machine | One canonical `AGENTS.md` + local `ANECA` state + shared `skills/` | Switch coding agents mid-task with zero amnesia or split-brain overwrites |
+| **Tier 2 · Web & Mobile Bridge** | Web ChatGPT, Web Gemini, mobile apps + local repos | Thin 3-line bootstrap rule + authenticated `MCP Operator` (`server_context`) | Web/mobile AI inspects live truth on demand without pasting prompts |
+| **Tier 3 · Self-Hosted Relay** | Multiple workstations + web/mobile AI + always-on cloud hub | Lightweight Linux VPS hosting `ANECA` + `MCP` + optional reverse SSH tunnels | Seamless cross-device, cross-model handoff from any entry point |
 
 ---
 
-## 60-Second Quick Start
+## Modular Composition Matrix
+
+| Module Layer | Recommended Native Upstream | Integration Boundary |
+|---|---|---|
+| **Engineering Continuity** | Built-in **`ANECA`** + **`Living Constraints`** (Python 3.11+ stdlib) | Zero external dependencies; works standalone in any Git repo |
+| **Plugin Agent Runtime** | **[DeepSeek Harness (`dsh`)](https://github.com/deepseek-ai/deepseek-harness)** (`#dsh-plugin`) | Native runtime & upstream upgrades; never forked into Core |
+| **Domain Intelligence** | **[AIHOT](https://github.com/KKKKhazix/AIHOT)** or standard RSS/Atom | Linked via declarative [Field Pack Contract](docs/FIELD-PACK-CONTRACT.md) |
+| **Portable Host Ops** | Built-in **Server Console** + **MCP Operator** (`modules/server-infrastructure/`) | Zero-build console UI + fail-closed HTTPS MCP endpoint |
+| **Personal & Domain Apps** | Native upstream tools (media galleries, scientific tools, note vaults) | Mounted via deployer private overlay; zero coupling to public Core |
+
+---
+
+## Quick Start
 
 Every module can be evaluated independently—no API keys, cloud accounts, or external databases required.
 
-### 1. Boot the Core Portal with Docker Compose
-
 ```sh
+# 1. Boot the Core portal in Core-only mode (SQLite + Nginx)
 cp .env.example .env
 docker compose -f compose.example.yaml up --build
-# Open http://localhost:8080  (Core-only mode, SQLite + Nginx reverse proxy)
-```
+# -> http://localhost:8080
 
-### 2. Preview the Portable Server Console (Zero Dependencies)
+# 2. Preview the zero-dependency Portable Server Console
+cd modules/server-infrastructure/console && npm start
+# -> http://127.0.0.1:4179
 
-```sh
-cd modules/server-infrastructure/console
-npm start
-# Open http://127.0.0.1:4179  (Live ANECA continuity panel + EN/中文 toggle)
-```
-
-### 3. Try Agent-Neutral Engineering Continuity (`ANECA`)
-
-```sh
-DEMO=$(mktemp -d)
-mkdir -p "$DEMO/root/config" "$DEMO/state"
-cp AGENTS.md "$DEMO/root/AGENTS.md"
-printf '{"projects":[{"id":"demo-app"}]}\n' > "$DEMO/root/config/project-registry.json"
-
-PYTHONPATH=modules/engineering-continuity \
-  python3 -m aneca.cli --root "$DEMO/root" --state "$DEMO/state" status
-PYTHONPATH=modules/engineering-continuity \
-  python3 -m aneca.cli --root "$DEMO/root" --state "$DEMO/state" context
-
-rm -rf "$DEMO"
-```
-
-> Handoff mutations (`start` / `pause` / `finish`) require a privileged wrapper or `sudo` by design so unprivileged agents cannot silently forge shared continuity state. See the full [ANECA 60-Second Runnable Demo](modules/engineering-continuity/README.md#60-second-runnable-demo).
-
-### 4. Audit Living Constraints & Public Boundary Hygiene
-
-```sh
+# 3. Audit Living Constraints & public boundary hygiene
 PYTHONPATH=modules/engineering-continuity python3 -m aneca.living_constraints --root . --strict
 python3 ops/audit-public-boundary.py
 ```
 
----
+<details>
+<summary><strong>Explore Repository Structure</strong></summary>
 
-## Repository Map
+```text
+super-agent/
+├── AGENTS.md                              # Canonical agent contract & living constraints
+├── README.md / README.zh-CN.md            # Unified bilingual documentation
+├── modules/
+│   ├── engineering-continuity/            # ANECA handoff state machine, CLI & freshness auditor
+│   └── server-infrastructure/             # Portable runtime registry, zero-dep Console & MCP Operator
+├── server/ & web/                         # Unified Core portal (Express 5 + SQLite, React 19 + Vite 7)
+├── shared/                                # Identity contract, Field Pack registry & fictional example pack
+├── ops/                                   # Compose/systemd/Nginx templates, backup drills & boundary auditor
+└── docs/
+    ├── MULTI-ENTRY-CONTINUITY.md          # 3-tier local / web-MCP / VPS relay cookbook
+    ├── ARCHITECTURE.md / .zh-CN.md        # Six-layer architecture & N-device continuity
+    ├── EVOLUTION-AND-LIVING-CONSTRAINTS.md# Three-tier living constraints governance
+    ├── FIELD-PACK-CONTRACT.md             # Native-first module & feed integration contract
+    ├── SELF-HOSTING.md                    # Deployment, online SQLite backup & security boundaries
+    └── decisions/ADR-0015-*.md            # Public framework vs. private overlay boundary
+```
 
-| Path | Role | Standalone? |
-| --- | --- | --- |
-| `modules/engineering-continuity/` | **ANECA** handoff state machine, CLI & Living Constraints auditor (Python 3.11+ stdlib) | Yes |
-| `modules/server-infrastructure/` | Portable runtime registry, collectors, zero-dep Console & standalone **MCP Operator** | Yes |
-| `server/` & `web/` | Unified Core portal (Express 5 + SQLite, React 19 + Vite 7, `studio` light tokens) | Yes |
-| `shared/` | Identity contract, Field Pack registry + fictional `example` pack, shared `hot-tracker-kit` | Library |
-| `ops/` | Portable Compose/systemd/Nginx templates, backup/verify scripts & boundary auditor | Templates |
-| `docs/` | Architecture, Multi-Entry Continuity Cookbook, Living Constraints, Field Packs & ADR-0015 | Docs |
+</details>
 
 ---
 
 ## Documentation
 
-- [**Multi-Entry AI Agent Continuity Cookbook**](docs/MULTI-ENTRY-CONTINUITY.md) — Step-by-step Tier 1 (Local) / Tier 2 (Web ChatGPT & Gemini via MCP) / Tier 3 (Self-Hosted Relay Server) guide
-- [Architecture Guide](docs/ARCHITECTURE.md) ([简体中文](docs/ARCHITECTURE.zh-CN.md)) — Six-layer contract, N-device collaboration, `ANECA` vs. Interoperable Context
-- [Governed Self-Evolution & Living Constraints](docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md) — Three-tier constraints & `Observe → Propose → Ratify → Verify` loop
-- [Field Pack & Native Provider Contract](docs/FIELD-PACK-CONTRACT.md) — Composing external engines (`AIHOT`, RSS/Atom, native apps) without forking Core
-- [Self-Hosting & Operations Guide](docs/SELF-HOSTING.md) — Docker Compose, Nginx, SQLite online backup/restore & fail-closed security boundaries
-- [ADR-0015: Purpose-Driven Decoupled Architecture](docs/decisions/ADR-0015-purpose-driven-decoupled-architecture-and-public-boundary.md) — Public framework vs. private deployer instance boundary
-- [Design System (`studio`)](DESIGN.md) · [Release Policy](docs/RELEASE-POLICY.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Third-Party Notices](THIRD-PARTY-NOTICES.md)
+- [Multi-Entry AI Agent Continuity Cookbook](docs/MULTI-ENTRY-CONTINUITY.md) — Tier 1 (Local) / Tier 2 (Web ChatGPT & Gemini via MCP) / Tier 3 (Self-Hosted Relay)
+- [Architecture Guide](docs/ARCHITECTURE.md) · [系统架构详解 (简体中文)](docs/ARCHITECTURE.zh-CN.md)
+- [Governed Self-Evolution & Living Constraints](docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md)
+- [Field Pack & Native Provider Contract](docs/FIELD-PACK-CONTRACT.md)
+- [Self-Hosting & Operations Guide](docs/SELF-HOSTING.md)
+- [ADR-0015: Decoupled Architecture & Public Boundary](docs/decisions/ADR-0015-purpose-driven-decoupled-architecture-and-public-boundary.md)
+- [Design System (`studio`)](DESIGN.md) · [Release Policy](docs/RELEASE-POLICY.md) · [Security](SECURITY.md) · [Third-Party Notices](THIRD-PARTY-NOTICES.md)
 
----
+## Licensing & Compliance
 
-## Preview Scope & License
-
-**Status (`Active Development`)**: Core portal builds, automated module test suites, isolated Docker Compose Nginx + SQLite online backup/restore drills, Living Constraints auditing, and public-boundary hygiene checks are continuously verified on `main`.
-
-Released under the [MIT License](LICENSE). Optional external upstream software (`DeepSeek Harness`, `AIHOT`, etc.) retains its respective licenses (see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)).
+- **Framework code & documentation**: **MIT License** (see [LICENSE](LICENSE)).
+- **External upstream modules**: Optional modules (`DeepSeek Harness`, `AIHOT`, etc.) retain their respective licenses (see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)).
 
 ---
 
 <p align="center">
-  Part of the <a href="https://github.com/Moroiser"><strong>Morois</strong></a> open-source ecosystem · <em>Everything modular. Continuity without lock-in.</em>
+  Built with rigor by <a href="https://github.com/Moroiser"><strong>Morois</strong></a> · <em>Everything modular. Continuity without lock-in.</em>
 </p>

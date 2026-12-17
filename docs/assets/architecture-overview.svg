@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 430" width="1280" height="430" role="img" aria-label="Super Agent Multi-Entry Continuity and Modular Personal Workbench Architecture">
+  <defs>
+    <linearGradient id="archBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#09111F"/>
+      <stop offset="100%" stop-color="#111C33"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arrEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/>
+    </marker>
+  </defs>
+
+  <rect x="2" y="2" width="1276" height="426" rx="18" fill="url(#archBg)" stroke="#1E3A5F" stroke-width="2"/>
+
+  <!-- Layer 1: Multi-Entry Continuity -->
+  <text x="40" y="38" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.2" fill="#7DD3FC">LAYER 1 · MULTI-ENTRY AI CONTINUITY (3 DEPLOYMENT TIERS)</text>
+  <text x="1240" y="38" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#94A3B8">Aligned with AGENTS.md · MCP · Interoperable Context</text>
+
+  <!-- Tier 1 -->
+  <rect x="40" y="54" width="380" height="114" rx="12" fill="#0F1F38" stroke="#38BDF8" stroke-opacity="0.50" stroke-width="1.2"/>
+  <text x="58" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#38BDF8">TIER 01 · LOCAL MULTI-CLIENT</text>
+  <text x="58" y="106" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#F8FAFC">Single Workstation Handoff</text>
+  <text x="58" y="130" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#CBD5E1">Claude Code · Codex · Antigravity · Cursor</text>
+  <text x="58" y="150" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94A3B8">Shared AGENTS.md + ANECA file lock</text>
+
+  <line x1="420" y1="111" x2="446" y2="111" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#arrCyan)"/>
+
+  <!-- Tier 2 -->
+  <rect x="450" y="54" width="380" height="114" rx="12" fill="#0F1F38" stroke="#818CF8" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="468" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#A5B4FC">TIER 02 · WEB &amp; MOBILE BRIDGE</text>
+  <text x="468" y="106" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#F8FAFC">ChatGPT · Gemini · Mobile MCP</text>
+  <text x="468" y="130" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#CBD5E1">Thin 3-line bootstrap rule in each client</text>
+  <text x="468" y="150" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94A3B8">Reads live server_context via HTTPS MCP</text>
+
+  <line x1="830" y1="111" x2="856" y2="111" stroke="#34D399" stroke-width="1.8" marker-end="url(#arrEmerald)"/>
+
+  <!-- Tier 3 -->
+  <rect x="860" y="54" width="380" height="114" rx="12" fill="#0F242D" stroke="#34D399" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="878" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#34D399">TIER 03 · SELF-HOSTED RELAY</text>
+  <text x="878" y="106" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#F8FAFC">Cross-Device Continuity Hub</text>
+  <text x="878" y="130" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#CBD5E1">Lightweight VPS + ANECA + Reverse SSH</text>
+  <text x="878" y="150" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94A3B8">Seamless handoff across all machines</text>
+
+  <!-- Connectors down -->
+  <line x1="230" y1="168" x2="230" y2="206" stroke="#38BDF8" stroke-width="1.6" marker-end="url(#arrCyan)"/>
+  <line x1="640" y1="168" x2="640" y2="206" stroke="#38BDF8" stroke-width="1.6" marker-end="url(#arrCyan)"/>
+  <line x1="1050" y1="168" x2="1050" y2="206" stroke="#34D399" stroke-width="1.6" marker-end="url(#arrEmerald)"/>
+
+  <!-- Layer 2: Modular Native-First Workbench -->
+  <text x="40" y="200" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.2" fill="#34D399">LAYER 2 · EVERYTHING MODULAR (NATIVE-FIRST COMPOSITION · ZERO MONOLITH FORKS)</text>
+
+  <g font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <rect x="40" y="216" width="224" height="162" rx="12" fill="#101E36" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.2"/>
+    <text x="58" y="242" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#38BDF8">MODULE 01</text>
+    <text x="58" y="268" font-size="15" font-weight="700" fill="#F8FAFC">ANECA &amp; Constraints</text>
+    <text x="58" y="294" font-size="12" fill="#CBD5E1">Handoff state machine,</text>
+    <text x="58" y="312" font-size="12" fill="#CBD5E1">optimistic revision lock,</text>
+    <text x="58" y="330" font-size="12" fill="#CBD5E1">&amp; freshness auditor.</text>
+    <text x="58" y="360" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#7DD3FC">Python stdlib (0-dep)</text>
+
+    <rect x="284" y="216" width="224" height="162" rx="12" fill="#101E36" stroke="#34D399" stroke-opacity="0.45" stroke-width="1.2"/>
+    <text x="302" y="242" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#34D399">MODULE 02</text>
+    <text x="302" y="268" font-size="15" font-weight="700" fill="#F8FAFC">Plugin Agent Hub</text>
+    <text x="302" y="294" font-size="12" fill="#CBD5E1">Mount DeepSeek Harness</text>
+    <text x="302" y="312" font-size="12" fill="#CBD5E1">(DSH) &amp; #dsh-plugin</text>
+    <text x="302" y="330" font-size="12" fill="#CBD5E1">runtimes natively.</text>
+    <text x="302" y="360" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#6EE7B7">Native upstream</text>
+
+    <rect x="528" y="216" width="224" height="162" rx="12" fill="#101E36" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.2"/>
+    <text x="546" y="242" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#38BDF8">MODULE 03</text>
+    <text x="546" y="268" font-size="15" font-weight="700" fill="#F8FAFC">Domain Intelligence</text>
+    <text x="546" y="294" font-size="12" fill="#CBD5E1">Declarative Field Packs</text>
+    <text x="546" y="312" font-size="12" fill="#CBD5E1">linking AIHOT instances</text>
+    <text x="546" y="330" font-size="12" fill="#CBD5E1">or RSS/Atom trackers.</text>
+    <text x="546" y="360" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#7DD3FC">Zero fork coupling</text>
+
+    <rect x="772" y="216" width="224" height="162" rx="12" fill="#101E36" stroke="#F59E0B" stroke-opacity="0.50" stroke-width="1.2"/>
+    <text x="790" y="242" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#F59E0B">MODULE 04</text>
+    <text x="790" y="268" font-size="15" font-weight="700" fill="#F8FAFC">Portable Ops &amp; MCP</text>
+    <text x="790" y="294" font-size="12" fill="#CBD5E1">Zero-dep Server Console,</text>
+    <text x="790" y="312" font-size="12" fill="#CBD5E1">MCP Operator, backup &amp;</text>
+    <text x="790" y="330" font-size="12" fill="#CBD5E1">boundary hygiene gate.</text>
+    <text x="790" y="360" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#FCD34D">Fail-closed by default</text>
+
+    <rect x="1016" y="216" width="224" height="162" rx="12" fill="#101E36" stroke="#A78BFA" stroke-opacity="0.55" stroke-width="1.2"/>
+    <text x="1034" y="242" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#C4B5FD">MODULE 05</text>
+    <text x="1034" y="268" font-size="15" font-weight="700" fill="#F8FAFC">Private Overlay</text>
+    <text x="1034" y="294" font-size="12" fill="#CBD5E1">Deployer host topology,</text>
+    <text x="1034" y="312" font-size="12" fill="#CBD5E1">curated sources, secrets</text>
+    <text x="1034" y="330" font-size="12" fill="#CBD5E1">&amp; native app links.</text>
+    <text x="1034" y="360" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#DDD6FE">Never published publicly</text>
+  </g>
+
+  <text x="640" y="408" text-anchor="middle" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#94A3B8">Swap models, agent clients, devices, or domain apps independently — your continuity and data remain sovereign.</text>
+</svg>
