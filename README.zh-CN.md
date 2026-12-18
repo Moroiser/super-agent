@@ -30,7 +30,7 @@
 1. **多入口 AI 工程连续性** — 在 Claude、Codex/GPT、Gemini、本机终端 Agent、网页/移动端聊天入口与多台设备之间，保持规则、任务状态与工程交接永不断裂。
 2. **原生优先的模块化组合** — 直接挂载并复用成熟社区维护的上游模块（如插件化 Agent 运行时 **[DeepSeek Harness (`dsh`)](https://github.com/deepseek-ai/deepseek-harness)** 与领域情报流引擎 **[AIHOT](https://github.com/KKKKhazix/AIHOT)**），告别高昂的私有魔改单体维护债。
 
-> **核心原则：** 外部开源生态与基础模型发展得越快，你受益越多，自己需要维护的代码却越少。
+> **核心原则：** 这不是静态维基百科，也不是会被下一代大模型顺手替代的脆弱提示词集合。外部开源生态与基础模型发展得越快，这套基于不变量与开放标准的架构杠杆越高，你自己需要维护的代码反而越少。
 
 ---
 
@@ -88,7 +88,7 @@ Super Agent 正位于三条可核验行业主线的交汇处：
 |---|---|---|
 | **工程连续性** | 内置 **`ANECA`** + **活约束审计器**（Python 3.11+ 标准库） | 零外部依赖，可在任意 Git 仓库独立运行 |
 | **插件化 Agent 运行时** | **[DeepSeek Harness (`dsh`)](https://github.com/deepseek-ai/deepseek-harness)**（`#dsh-plugin`） | 原生运行与升级，不魔改并入 Core |
-| **领域情报流引擎** | **[AIHOT](https://github.com/KKKKhazix/AIHOT)** 或标准 RSS/Atom | 通过声明式 [Field Pack 契约](docs/FIELD-PACK-CONTRACT.md) 低耦合挂接 |
+| **领域情报流引擎** | **[AIHOT](https://github.com/KKKKhazix/AIHOT)**（参考样板）或 RSS/Atom / 其他自定义信源 | 基于能力的 [Field Pack 契约](docs/FIELD-PACK-CONTRACT.md)——不同领域可各自选用不同架构，并按信源实际能力自定义是否挂载 `应用 / 后台 / 飞轮` 等快捷入口 |
 | **便携主机运维** | 内置 **便携控制台** + **MCP Operator**（`modules/server-infrastructure/`） | 零构建控制台 + 默认拒绝安全边界 |
 | **个人与专业应用** | 原生开源图库、科研工具、笔记库、运维面板 | 经部署者私有 Overlay 挂载，与公共框架零耦合 |
 
@@ -147,6 +147,7 @@ super-agent/
 - [Field Pack 与原生提供方契约](docs/FIELD-PACK-CONTRACT.md)
 - [自托管与运维指南](docs/SELF-HOSTING.md)
 - [ADR-0015：目的驱动解耦架构与公开边界](docs/decisions/ADR-0015-purpose-driven-decoupled-architecture-and-public-boundary.md)
+- [UI 组件库与交互章法 (`studio`)](docs/UI-DESIGN-SYSTEM.md) — 6 级字体标尺、三档悬浮窗与红框危险确认规范、零位移双栏独立滚动、模块可撤销软删除与按能力渲染规则
 - [设计系统 (`studio`)](DESIGN.md) · [发布策略](docs/RELEASE-POLICY.md) · [安全声明](SECURITY.md) · [第三方声明](THIRD-PARTY-NOTICES.md)
 
 ## 开源许可

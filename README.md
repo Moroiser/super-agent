@@ -30,7 +30,7 @@
 1. **Multi-Entry AI Engineering Continuity** — Preserve rules, task state, and verified handoffs seamlessly across Claude, Codex/GPT, Gemini, local coding agents, web/mobile chat apps, and multiple workstations.
 2. **Modular Native-First Composition** — Compose battle-tested, community-maintained upstream modules (such as plugin-first agent runtimes like **[DeepSeek Harness (`dsh`)](https://github.com/deepseek-ai/deepseek-harness)** and intelligence engines like **[AIHOT](https://github.com/KKKKhazix/AIHOT)**) without maintaining fragile monolithic forks.
 
-> **Core principle:** The faster external open-source software and foundation models evolve, the more you benefit—and the less custom code you have to maintain yourself.
+> **Core principle:** This is not a static knowledge dump or a brittle prompt pack that next quarter's model release will obsolete. The faster external open-source software and foundation models evolve, the more leverage this architecture gains—and the less custom code you have to maintain yourself.
 
 ---
 
@@ -88,7 +88,7 @@ Adopt the level that fits your setup—from a single laptop to an N-device cloud
 |---|---|---|
 | **Engineering Continuity** | Built-in **`ANECA`** + **`Living Constraints`** (Python 3.11+ stdlib) | Zero external dependencies; works standalone in any Git repo |
 | **Plugin Agent Runtime** | **[DeepSeek Harness (`dsh`)](https://github.com/deepseek-ai/deepseek-harness)** (`#dsh-plugin`) | Native runtime & upstream upgrades; never forked into Core |
-| **Domain Intelligence** | **[AIHOT](https://github.com/KKKKhazix/AIHOT)** or standard RSS/Atom | Linked via declarative [Field Pack Contract](docs/FIELD-PACK-CONTRACT.md) |
+| **Domain Intelligence** | **[AIHOT](https://github.com/KKKKhazix/AIHOT)** (reference) or RSS/Atom / custom providers | Provider-capability-driven [Field Pack Contract](docs/FIELD-PACK-CONTRACT.md) — each domain can use a different upstream architecture and expose only its native capabilities (`apps`, `admin`, `flywheel`, etc.) |
 | **Portable Host Ops** | Built-in **Server Console** + **MCP Operator** (`modules/server-infrastructure/`) | Zero-build console UI + fail-closed HTTPS MCP endpoint |
 | **Personal & Domain Apps** | Native upstream tools (media galleries, scientific tools, note vaults) | Mounted via deployer private overlay; zero coupling to public Core |
 
@@ -147,6 +147,7 @@ super-agent/
 - [Field Pack & Native Provider Contract](docs/FIELD-PACK-CONTRACT.md)
 - [Self-Hosting & Operations Guide](docs/SELF-HOSTING.md)
 - [ADR-0015: Decoupled Architecture & Public Boundary](docs/decisions/ADR-0015-purpose-driven-decoupled-architecture-and-public-boundary.md)
+- [UI Component Library & Interaction Charter (`studio`)](docs/UI-DESIGN-SYSTEM.md) — 6-step typography scale, 3-tier modals + red danger gate, zero-shift independent scrolling, reversible soft-delete & provider-capability domain rows
 - [Design System (`studio`)](DESIGN.md) · [Release Policy](docs/RELEASE-POLICY.md) · [Security](SECURITY.md) · [Third-Party Notices](THIRD-PARTY-NOTICES.md)
 
 ## Licensing & Compliance
