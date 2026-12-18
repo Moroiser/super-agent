@@ -32,6 +32,7 @@ A common mistake in bilingual repositories and GitHub profiles is stacking an En
 ## 3. Anti-Jargon & Enduring Voice Standard
 
 - **Ban Alien Insider Shorthand in Top-Level Copy**: Replace ambiguous English buzzwords like `"Frontier models"` with clear, timeless language (`新一代大模型` / `each new generation of AI models`).
+- **Canonical Voice Benchmark (Verified 2026-12-18)**: Maintain a poised, literary, effortless tone — confident without boasting, inviting without begging (*"疏朗倜傥、举重若轻、言有尽而意无穷"*). Never sound eager for stars or stiff like a corporate brochure; let solid architecture and quiet craft speak for themselves (reference benchmark: the streamlined `Moroiser/Moroiser` profile copy).
 - **Understated Confidence ("举重若轻，藏锋于拙")**:
   - Never beg for stars or shout *"Follow me for awesome stuff!"*.
   - Convey quiet, long-term craftsmanship: projects here target structural layers that *compound* as models improve rather than brittle prompts or static encyclopedic dumps that next quarter's release replaces.
