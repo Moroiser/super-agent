@@ -147,7 +147,8 @@ super-agent/
 - [Field Pack & Native Provider Contract](docs/FIELD-PACK-CONTRACT.md)
 - [Self-Hosting & Operations Guide](docs/SELF-HOSTING.md)
 - [ADR-0015: Decoupled Architecture & Public Boundary](docs/decisions/ADR-0015-purpose-driven-decoupled-architecture-and-public-boundary.md)
-- [UI Component Library & Interaction Charter (`studio`)](docs/UI-DESIGN-SYSTEM.md) — 6-step typography scale, 3-tier modals + red danger gate, zero-shift independent scrolling, reversible soft-delete & provider-capability domain rows
+- [UI Component Library & Interaction Charter (`studio`)](docs/UI-DESIGN-SYSTEM.md) — 6-step typography scale, universal dynamic numeric/text anti-jitter law, motionless header + independent scrolling, 3-tier modals + red danger gate, reversible soft-delete & provider-capability domain rows
+- [GitHub Profile & README Craft Playbook](docs/GITHUB-CRAFT-PLAYBOOK.md) — viral minimalist README architecture, non-redundant bilingual structure, anti-jargon rule & enduring voice standards
 - [Design System (`studio`)](DESIGN.md) · [Release Policy](docs/RELEASE-POLICY.md) · [Security](SECURITY.md) · [Third-Party Notices](THIRD-PARTY-NOTICES.md)
 
 ## Licensing & Compliance
