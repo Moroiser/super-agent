@@ -46,9 +46,9 @@ When integrating with an independently deployed **AIHOT** upstream instance:
 
 ### Physical-Asset Naming & Standard Tracker Color Semantics (物理设施锚点与标准色阶)
 
-- **Physical-Asset Anchor**: Infrastructure and facility trackers must name each row after the fixed physical facility or device (`<Device / Facility> · <Site>`) rather than a corporate vendor, hospital, or operator that may transfer or rebrand. Separate manufacturing/factory EIA filings from active operational/experimental facilities so matrix counts reflect true physical installations.
+- **Physical-Asset Anchor**: Infrastructure and facility trackers must name each row after the fixed physical facility or device (`<Site> · <Device / Facility>`) rather than a corporate vendor, hospital, or operator that may transfer or rebrand. Separate manufacturing/factory EIA filings from active operational/experimental facilities so matrix counts reflect true physical installations.
 - **Standard Tracker Shell**: Every domain tracker strictly uses the shared `_tracker-kit` structure (`TrackerHeader` -> `StageKpiGrid` -> `LandscapeStrip` -> Filter bar -> Matrix -> `TrackerFooter`). Do not insert bespoke summary banners or hardcode review/item counts in UI chrome; keep technical parameters and per-field inline citations inside expandable detail tabs.
-- **Reserved Retired Gray**: Neutral slate/gray (`#64748b` / `#94a3b8`) is strictly reserved for **Retired / Decommissioned / Archived** items. Active early-stage pipelines (planning, permitting, construction, commissioning) must use active chromatic tones (e.g. cool sky/cyan blue) so users never mistake planned projects for abandoned ones.
+- **Reserved Retired Gray**: Neutral slate/gray (`#64748b` / `#94a3b8`) is strictly reserved for **Retired / Decommissioned / Archived** items. Active stages must follow a smooth, monotonic progressive depth ramp (lighter for early short bars, progressively deeper for advanced long bars, with zero jarring hue jumps across adjacent stages) so users can read maturity at a glance and never mistake planned projects for abandoned ones.
 
 ---
 
