@@ -105,7 +105,7 @@ All self-developed first-party web surfaces MUST hide native browser scrollbars 
 
 ### 6.3 Frameless Frosted Sticky Topbar & Strict Independent Dual-Pane Scrolling
 
-- **Topbar**: Fixed/sticky top navigation uses a translucent frosted Gaussian blur (`backdrop-filter: saturate(185%) blur(...)`) with a weakened or transparent resting bottom hairline so scrolled content glides softly underneath.
+- **Topbar**: Fixed/sticky top navigation uses a translucent frosted Gaussian blur (`backdrop-filter: saturate(180%) blur(...)`) and MUST remain strictly **shadow-free and borderless** across all routes and scroll positions (never toggle drop-shadows or bottom lines on scroll or tab switch).
 - **Strict Dual-Pane Isolation (Desktop `>= 801px`)**: Left modular navigation rail and right content canvas MUST be two independent `100dvh` scroll containers (`overflow-y: auto; overscroll-behavior: contain`). Scrolling the right pane all the way to the footer MUST NEVER pull or nudge the left rail, and scrolling the left rail MUST NEVER move the right pane.
 - **Zero Navigation Duplication**: Do not repeat top-bar logo home triggers as separate pinned buttons in the left rail, and do not duplicate external service links inside sub-overlays when they already exist in dedicated sidebar modules.
 
