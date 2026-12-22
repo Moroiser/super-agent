@@ -1330,6 +1330,30 @@ export function openDatabase(filename) {
     `);
     db.pragma("user_version = 33");
   }
+  if (schemaVersion < 34) {
+    const replyCols = new Set(db.pragma("table_info(replies)").map((col) => col.name));
+    if (!replyCols.has("parent_id")) {
+      db.exec("ALTER TABLE replies ADD COLUMN parent_id INTEGER REFERENCES replies(id) ON DELETE CASCADE");
+    }
+    if (!replyCols.has("reply_to_user_id")) {
+      db.exec("ALTER TABLE replies ADD COLUMN reply_to_user_id INTEGER REFERENCES people(id)");
+    }
+    if (!replyCols.has("reply_to_comment_id")) {
+      db.exec("ALTER TABLE replies ADD COLUMN reply_to_comment_id INTEGER REFERENCES replies(id) ON DELETE SET NULL");
+    }
+    db.exec(`
+      CREATE INDEX IF NOT EXISTS replies_parent ON replies(entry_id, parent_id, id);
+      CREATE TABLE IF NOT EXISTS reply_reactions (
+        user_id INTEGER NOT NULL REFERENCES people(id) ON DELETE CASCADE,
+        reply_id INTEGER NOT NULL REFERENCES replies(id) ON DELETE CASCADE,
+        kind TEXT NOT NULL CHECK(kind IN ('like')),
+        created_at TEXT NOT NULL,
+        PRIMARY KEY(user_id, reply_id, kind)
+      );
+      CREATE INDEX IF NOT EXISTS reply_reactions_reply ON reply_reactions(reply_id, kind);
+    `);
+    db.pragma("user_version = 34");
+  }
   db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('guest_retention_days','180')").run();
   const seedSource = db.prepare(`
     INSERT OR IGNORE INTO news_sources

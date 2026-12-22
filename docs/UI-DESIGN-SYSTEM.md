@@ -113,3 +113,19 @@ All self-developed first-party web surfaces MUST hide native browser scrollbars 
 
 - Every text input pill, modal close button, and action bar MUST maintain generous internal horizontal/vertical breathing room (zero cursor-to-border collision) and optical centerline alignment across sibling controls.
 - Avoid mixing legacy UI styles across linked first-party surfaces; all first-party consoles and portals inherit synchronized design tokens and follow the same zero-scrollbar and frosted topbar craft rules.
+
+
+### 6.5 Strict Hierarchical Navigation (Zero Sibling Leakage)
+
+- If a navigation group or row exposes sibling options `[A, B, C, D]`, opening `D` MUST NOT repeat buttons or links to `A`, `B`, or `C` inside `D`'s content view or modal. Every action belongs cleanly to its own hierarchy level.
+
+### 6.6 Strict Two-Level Comment Threading & Persistent Reactions
+
+- Direct comments on a post form **main floors** (`parent_id = NULL`).
+- Replying to a main floor OR any sub-floor reply ALWAYS attaches as a **sub-floor** directly under the same main-floor root (`parent_id = root_id`), indented visually beneath it with collapse/expand for threads with `>2` sub-replies.
+- Comment likes persist server-side in `reply_reactions` with per-user toggle state and accurate counts.
+
+### 6.7 Cross-Device Ergonomics & Gesture Parity
+
+- All first-party apps MUST adapt cleanly across Desktop (`>=1061px`), Laptop (`<=740px` height), iPad/Tablet (`801px–1060px` & portrait), and Mobile (`<=800px` with safe-area insets and `16px` input text to prevent iOS Safari auto-zoom).
+- Multi-image readers MUST support **mouse left-button drag**, **touch swipe**, **on-screen arrows**, and **keyboard `ArrowLeft`/`ArrowRight`** uniformly.

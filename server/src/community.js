@@ -355,26 +355,106 @@ export function communityRoutes(router, c, auth, mediaRoot, siteFeedEnabled = fa
     }
   });
   router.get("/posts/:id/comments", (req, res) => {
-    entry(req.params.id, req.user?.id || 0);
-    res.json({
-      success: true,
-      data: all(
-        "SELECT r.id,r.author AS user_id,r.content,r.created_at,p.username,p.avatar FROM replies r JOIN people p ON p.id=r.author WHERE r.entry_id=? AND r.visible=1 ORDER BY r.id LIMIT 300",
-        id(req.params.id),
-      ).filter((r) => !c.blocked(req.user?.id || 0, r.user_id)),
-    });
+    const entryId = id(req.params.id);
+    const viewerId = req.user?.id || 0;
+    entry(entryId, viewerId);
+    const rows = all(
+      `SELECT r.id, r.entry_id, r.author AS user_id, r.content, r.created_at,
+              r.parent_id, r.reply_to_user_id, r.reply_to_comment_id,
+              p.username, p.avatar,
+              rp.username AS reply_to_username,
+              (SELECT COUNT(*) FROM reply_reactions rr WHERE rr.reply_id = r.id AND rr.kind = 'like') AS likes,
+              EXISTS(SELECT 1 FROM reply_reactions rr WHERE rr.reply_id = r.id AND rr.kind = 'like' AND rr.user_id = ?) AS is_liked
+         FROM replies r
+         JOIN people p ON p.id = r.author
+         LEFT JOIN people rp ON rp.id = r.reply_to_user_id
+        WHERE r.entry_id = ? AND r.visible = 1
+        ORDER BY r.id
+        LIMIT 500`,
+      viewerId,
+      entryId,
+    )
+      .filter((r) => !c.blocked(viewerId, r.user_id))
+      .map((r) => ({ ...r, likes: Number(r.likes || 0), is_liked: Boolean(r.is_liked) }));
+    res.json({ success: true, data: rows });
   });
   router.post("/posts/:id/comments", auth, (req, res) => {
-    entry(req.params.id, req.user.id);
+    const entryId = id(req.params.id);
+    entry(entryId, req.user.id);
+    let rootId = null;
+    let replyToUserId = null;
+    let replyToCommentId = null;
+    let replyToUsername = null;
+    const rawTarget = req.body?.reply_to_comment_id ?? req.body?.parent_id;
+    if (rawTarget !== undefined && rawTarget !== null && rawTarget !== "") {
+      const targetId = id(rawTarget);
+      const target = get(
+        `SELECT r.id, r.author, r.parent_id, p.username
+           FROM replies r JOIN people p ON p.id = r.author
+          WHERE r.id = ? AND r.entry_id = ? AND r.visible = 1`,
+        targetId,
+        entryId,
+      );
+      if (!target) reject("要回复的评论不存在", 404);
+      // Enforce strict 2-level Xiaohongshu threading: replying to a main floor OR any sub-floor attaches under the main floor root.
+      rootId = target.parent_id ? Number(target.parent_id) : Number(target.id);
+      replyToUserId = Number(target.author);
+      replyToCommentId = Number(target.id);
+      replyToUsername = target.username;
+    }
     const result = run(
-      "INSERT INTO replies(entry_id,author,content,created_at) VALUES(?,?,?,?)",
-      id(req.params.id),
+      "INSERT INTO replies(entry_id,author,content,created_at,parent_id,reply_to_user_id,reply_to_comment_id) VALUES(?,?,?,?,?,?,?)",
+      entryId,
       req.user.id,
       text(req.body.content, 1000),
       now(),
+      rootId,
+      replyToUserId,
+      replyToCommentId,
     );
-    res.status(201).json({ success: true, id: Number(result.lastInsertRowid) });
+    res.status(201).json({
+      success: true,
+      id: Number(result.lastInsertRowid),
+      parent_id: rootId,
+      reply_to_user_id: replyToUserId,
+      reply_to_comment_id: replyToCommentId,
+      reply_to_username: replyToUsername,
+    });
   });
+  for (const method of ["post", "delete"])
+    router[method]("/posts/:id/comments/:commentId/like", auth, (req, res) => {
+      const entryId = id(req.params.id);
+      const commentId = id(req.params.commentId);
+      entry(entryId, req.user.id);
+      const reply = get(
+        "SELECT id FROM replies WHERE id = ? AND entry_id = ? AND visible = 1",
+        commentId,
+        entryId,
+      );
+      if (!reply) reject("评论不存在", 404);
+      if (method === "post") {
+        run(
+          "INSERT OR IGNORE INTO reply_reactions(user_id,reply_id,kind,created_at) VALUES(?,?,?,?)",
+          req.user.id,
+          commentId,
+          "like",
+          now(),
+        );
+      } else {
+        run(
+          "DELETE FROM reply_reactions WHERE user_id=? AND reply_id=? AND kind='like'",
+          req.user.id,
+          commentId,
+        );
+      }
+      const likes = Number(
+        get(
+          "SELECT COUNT(*) AS n FROM reply_reactions WHERE reply_id=? AND kind='like'",
+          commentId,
+        )?.n || 0,
+      );
+      res.json({ success: true, likes, is_liked: method === "post" });
+    });
   for (const kind of ["like", "save"])
     for (const method of ["post", "delete"])
       router[method]("/posts/:id/" + kind, auth, (req, res) => {
