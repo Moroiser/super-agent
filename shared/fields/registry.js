@@ -1,6 +1,6 @@
 // Public framework Field Pack registry.
 // Deployers provide their own domain packs declaratively in shared/fields/fields.json
-// without overriding JavaScript source files (see ADR-0015).
+// without overriding JavaScript source files (see docs/ARCHITECTURE-BOUNDARY.md).
 import customFields from "./fields.json" with { type: "json" };
 import { EXAMPLE_VERTICAL } from "./example/vertical.js";
 

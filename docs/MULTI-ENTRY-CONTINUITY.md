@@ -66,7 +66,7 @@ If you work across multiple computers (office laptop, home workstation, backup m
    - Now an authorized agent on your phone, web browser, or Laptop A can inspect live rules on the relay, check whether Laptop B is online, and pick up work seamlessly.
 3. **Keep public framework & private relay strictly separated**:
    - Track **`Super Agent`** only for generic, reusable architecture.
-   - Keep personal relay configs, host topology, curated feeds, prompts, and secrets in your **own private repository** (see [ADR-0015](decisions/ADR-0015-purpose-driven-decoupled-architecture-and-public-boundary.md)).
+   - Keep personal relay configs, host topology, curated feeds, prompts, and secrets in your **own private repository** (see [Architecture & Public Boundary](ARCHITECTURE-BOUNDARY.md)).
 
 ---
 

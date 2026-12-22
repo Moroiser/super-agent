@@ -1,4 +1,4 @@
-# ADR-0015: Purpose-Driven Decoupled Architecture & Public Framework Boundary
+# Purpose-Driven Decoupled Architecture & Public Framework Boundary
 
 - **Status**: Accepted
 - **Tier**: 1 (Foundational Architecture Decision)

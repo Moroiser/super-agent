@@ -1,5 +1,5 @@
 // Public framework source seed contract.
-// Per ADR-0015, private curated source catalogs are NOT distributed with the
+// Per docs/ARCHITECTURE-BOUNDARY.md, private curated source catalogs are NOT distributed with the
 // public framework. Deployers supply their own source manifests at runtime.
 export const SOURCE_SEEDS = Object.freeze([]);
 export const ACADEMIC_SEEDS = Object.freeze([]);

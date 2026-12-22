@@ -132,7 +132,7 @@ super-agent/
     ├── EVOLUTION-AND-LIVING-CONSTRAINTS.md# 三层活约束与受治理自优化
     ├── FIELD-PACK-CONTRACT.md             # 原生优先模块与情报流接入契约
     ├── SELF-HOSTING.md                    # 自托管部署、SQLite 在线备份与安全边界
-    └── decisions/ADR-0015-*.md            # 公共框架仓与私有覆盖层边界决策
+    └── ARCHITECTURE-BOUNDARY.md            # 公共框架仓与私有覆盖层边界决策
 ```
 
 </details>
@@ -146,7 +146,7 @@ super-agent/
 - [活约束与受治理自优化](docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md)
 - [Field Pack 与原生提供方契约](docs/FIELD-PACK-CONTRACT.md)
 - [自托管与运维指南](docs/SELF-HOSTING.md)
-- [ADR-0015：目的驱动解耦架构与公开边界](docs/decisions/ADR-0015-purpose-driven-decoupled-architecture-and-public-boundary.md)
+- [目的驱动解耦架构与公开边界规范](docs/ARCHITECTURE-BOUNDARY.md)
 - [UI 组件库与交互章法 (`studio`)](docs/UI-DESIGN-SYSTEM.md) — 6 级字体标尺、全局动态数值/字体防抖动铁律、吸顶顶栏与独立滚动、三档悬浮窗与红框危险确认、模块可撤销软删除与按能力渲染规则
 - [GitHub 主页与 README 写作样式库](docs/GITHUB-CRAFT-PLAYBOOK.md) — 爆火极简开源项目排版方法、非重叠双语结构、反生硬黑话规范与可持续沉淀的长期主义措辞
 - [设计系统 (`studio`)](DESIGN.md) · [发布策略](docs/RELEASE-POLICY.md) · [安全声明](SECURITY.md) · [第三方声明](THIRD-PARTY-NOTICES.md)

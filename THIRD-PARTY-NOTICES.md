@@ -57,7 +57,7 @@ Generated deterministically from tracked `package-lock.json` metadata.
 
 ## 2. Optional External Open-Source Ecosystem (Not Bundled)
 
-Per [ADR-0015](docs/decisions/ADR-0015-purpose-driven-decoupled-architecture-and-public-boundary.md), Super Agent integrates optional third-party open-source software
+Per [Architecture & Public Boundary](docs/ARCHITECTURE-BOUNDARY.md), Super Agent integrates optional third-party open-source software
 via configuration, routing, and documented contracts **without bundling or redistributing upstream source code**.
 Deployers install and upgrade these upstream projects directly from their official repositories under their respective licenses:
 

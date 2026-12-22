@@ -45,5 +45,5 @@ Constraints exist to serve human goals—not to calcify into obsolete dogma or d
 | Field Pack & native provider integration | `docs/FIELD-PACK-CONTRACT.md` |
 | Design system (`studio` tokens) | `DESIGN.md` |
 | Self-hosting, Docker Compose & backup/restore | `docs/SELF-HOSTING.md` |
-| Architecture decisions & public boundary | `docs/decisions/ADR-0015-purpose-driven-decoupled-architecture-and-public-boundary.md` |
+| Architecture decisions & public boundary | `docs/ARCHITECTURE-BOUNDARY.md` |
 | Release & security policy | `docs/RELEASE-POLICY.md`, `SECURITY.md` |

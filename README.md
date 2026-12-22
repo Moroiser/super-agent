@@ -132,7 +132,7 @@ super-agent/
     ├── EVOLUTION-AND-LIVING-CONSTRAINTS.md# Three-tier living constraints governance
     ├── FIELD-PACK-CONTRACT.md             # Native-first module & feed integration contract
     ├── SELF-HOSTING.md                    # Deployment, online SQLite backup & security boundaries
-    └── decisions/ADR-0015-*.md            # Public framework vs. private overlay boundary
+    └── ARCHITECTURE-BOUNDARY.md            # Public framework vs. private overlay boundary
 ```
 
 </details>
@@ -146,7 +146,7 @@ super-agent/
 - [Governed Self-Evolution & Living Constraints](docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md)
 - [Field Pack & Native Provider Contract](docs/FIELD-PACK-CONTRACT.md)
 - [Self-Hosting & Operations Guide](docs/SELF-HOSTING.md)
-- [ADR-0015: Decoupled Architecture & Public Boundary](docs/decisions/ADR-0015-purpose-driven-decoupled-architecture-and-public-boundary.md)
+- [Decoupled Architecture & Public Boundary](docs/ARCHITECTURE-BOUNDARY.md)
 - [UI Component Library & Interaction Charter (`studio`)](docs/UI-DESIGN-SYSTEM.md) — 6-step typography scale, universal dynamic numeric/text anti-jitter law, motionless header + independent scrolling, 3-tier modals + red danger gate, reversible soft-delete & provider-capability domain rows
 - [GitHub Profile & README Craft Playbook](docs/GITHUB-CRAFT-PLAYBOOK.md) — viral minimalist README architecture, non-redundant bilingual structure, anti-jargon rule & enduring voice standards
 - [Design System (`studio`)](DESIGN.md) · [Release Policy](docs/RELEASE-POLICY.md) · [Security](SECURITY.md) · [Third-Party Notices](THIRD-PARTY-NOTICES.md)

@@ -18,7 +18,7 @@ Super Agent resolves both failure modes with a **Tiered Living Constraints model
 | Tier | Scope | Mutability Policy | Examples |
 | --- | --- | --- | --- |
 | **Tier 0 · Hard Invariants** | Security, sovereignty, non-destructive safety | **Never auto-relaxed.** Requires explicit human approval + security review. | Data sovereignty, fail-closed unauthenticated admin (`401`), Core vs. Host privilege separation, zero secrets in Git, verified backup before destructive cleanup |
-| **Tier 1 · Architectural Decisions (ADRs)** | Module contracts, provider choices, design tokens | **Review-triggered.** Updated only through ADR revision + regression verification. | `ADR-0015` public/private boundary, Field Pack schema, single `studio` design token source, database & transport choices |
+| **Tier 1 · Core Architecture Boundaries** | Module contracts, provider choices, design tokens | **Review-triggered.** Updated only through architecture spec revision + regression verification. | `docs/ARCHITECTURE-BOUNDARY.md` public/private boundary, Field Pack schema, single `studio` design token source, database & transport choices |
 | **Tier 2 · Living Heuristics & Workflows** | Operational practices, tooling recipes, model policies | **Continuously evolvable.** Stamped with `Verified: YYYY-MM-DD` and `Review-After-Days: N`; audited automatically. | Build pipelines, Node/Python baselines, MCP tool ergonomics, upstream adapter versions, test strategies |
 
 ---

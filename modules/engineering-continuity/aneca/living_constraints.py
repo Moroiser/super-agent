@@ -48,7 +48,7 @@ def audit_document(path: Path, rel: str, *, today: date, default_max_age_days: i
 
     age_days = (today - latest_verified).days if latest_verified else None
     stale = bool(age_days is not None and age_days > max_age_days)
-    is_adr = "/decisions/ADR-" in f"/{rel}" or rel.startswith("docs/decisions/ADR-")
+    is_adr = "/decisions/ADR-" in f"/{rel}" or rel.startswith("docs/decisions/ADR-") or rel == "docs/ARCHITECTURE-BOUNDARY.md"
     has_review_triggers = bool(TRIGGERS_HEADING_RE.search(text))
 
     recommendations: list[str] = []

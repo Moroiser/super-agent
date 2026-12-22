@@ -83,3 +83,33 @@ Every operational or workflow view (such as Multi-Entry Continuity, Host Overvie
 1. A plain-language **1-sentence Purpose Banner** explaining what the view does and why it is useful;
 2. A concise **visual workflow strip** (`Step 1 → Step 2 → Step 3`) where applicable;
 3. Human-readable status pills, local wall-clock timezone (`Asia/Shanghai` for Chinese workspace deployments), and explicit next-step actions (e.g., one-click copy of a handoff resume prompt) instead of raw internal jargon.
+
+
+## 6. Three-Tier Theme Incubation & Modern Shell Craft Laws
+
+*Verified: 2026-12-22*
+
+### 6.1 Three-Tier Theme Lifecycle (Single Source of Truth per Theme)
+
+All Super Agent visual evolution follows a strict three-tier incubation model mirroring our project incubation lifecycle:
+
+1. **Production (`/`)**: The stable public release served to everyday visitors; never overwritten without explicit owner approval.
+2. **Candidate (`/candidate/`)**: The actively refined next-generation theme promoted from multi-style exploration.
+3. **Multi-Style Exploration Workbench (`/foresight/`)**: Orthogonal multi-direction prototypes generated rapidly for horizontal comparison.
+
+**Single-Source Rule**: Once a theme direction is promoted from the Multi-Style Exploration Workbench into Candidate, both `/candidate/` and its card in `/foresight/` MUST point to the **exact same single deployment**. Never maintain parallel "experimental" and "candidate" copies of the same theme.
+
+### 6.2 Universal Zero-Scrollbar Law (First-Party Apps)
+
+All self-developed first-party web surfaces MUST hide native browser scrollbars (`scrollbar-width: none; -ms-overflow-style: none;` and `::-webkit-scrollbar { display: none; }`) while preserving smooth wheel/touch scrolling and `overscroll-behavior: contain`. Never override third-party/upstream native applications.
+
+### 6.3 Frameless Frosted Sticky Topbar & Strict Independent Dual-Pane Scrolling
+
+- **Topbar**: Fixed/sticky top navigation uses a translucent frosted Gaussian blur (`backdrop-filter: saturate(185%) blur(...)`) with a weakened or transparent resting bottom hairline so scrolled content glides softly underneath.
+- **Strict Dual-Pane Isolation (Desktop `>= 801px`)**: Left modular navigation rail and right content canvas MUST be two independent `100dvh` scroll containers (`overflow-y: auto; overscroll-behavior: contain`). Scrolling the right pane all the way to the footer MUST NEVER pull or nudge the left rail, and scrolling the left rail MUST NEVER move the right pane.
+- **Zero Navigation Duplication**: Do not repeat top-bar logo home triggers as separate pinned buttons in the left rail, and do not duplicate external service links inside sub-overlays when they already exist in dedicated sidebar modules.
+
+### 6.4 Optical Alignment, Input Breathing Room & Zero Legacy UI Mixing
+
+- Every text input pill, modal close button, and action bar MUST maintain generous internal horizontal/vertical breathing room (zero cursor-to-border collision) and optical centerline alignment across sibling controls.
+- Avoid mixing legacy UI styles across linked first-party surfaces; all first-party consoles and portals inherit synchronized design tokens and follow the same zero-scrollbar and frosted topbar craft rules.

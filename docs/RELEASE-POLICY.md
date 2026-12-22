@@ -4,7 +4,7 @@
 - **Verified**: 2026-12-09
 - **Review-After-Days**: 90
 
-Super Agent follows a **framework-only open-source distribution model** defined in [ADR-0015](decisions/ADR-0015-purpose-driven-decoupled-architecture-and-public-boundary.md):
+Super Agent follows a **framework-only open-source distribution model** defined in [Architecture & Public Boundary](ARCHITECTURE-BOUNDARY.md):
 
 1. **Framework Only, Zero Private Assets**: Public releases distribute reusable Core code, Engineering Continuity (`ANECA`), Living Constraints auditing, Portable Server Infrastructure, the `studio` design system, Field Pack contracts, and one minimal fictional `example` Field Pack. Private deployer field packs, curated source catalogs, prompts, databases, host hardware details, and credentials stay strictly outside public distributions.
 2. **Automated Boundary & Living-Constraints Audits**: Every commit and pull request is verified in CI via:
