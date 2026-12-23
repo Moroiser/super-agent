@@ -30,7 +30,7 @@
 1. **Multi-Entry AI Engineering Continuity** — Preserve rules, task state, and verified handoffs seamlessly across Claude, Codex/GPT, Gemini, local coding agents, web/mobile chat apps, and multiple workstations.
 2. **Modular Native-First Composition** — Compose battle-tested, community-maintained upstream modules (such as plugin-first agent runtimes like **[DeepSeek Harness (`dsh`)](https://github.com/deepseek-ai/deepseek-harness)** and intelligence engines like **[AIHOT](https://github.com/KKKKhazix/AIHOT)**) without maintaining fragile monolithic forks.
 
-> **Core principle:** This is not a static knowledge dump or a brittle prompt pack that next quarter's model release will obsolete. The faster external open-source software and foundation models evolve, the more leverage this architecture gains—and the less custom code you have to maintain yourself.
+> **Core principle:** As general AI compresses technology cycles and extends automation from digital workflows into physical reality, durability comes from **strategically deferring model-absorbable complexity and compounding sovereign data, cross-agent continuity, human visual invariants, and live authoritative feed contracts** (see [Theoretical Foundations](docs/THEORETICAL-FOUNDATIONS.md)). The faster external ecosystems and foundation models evolve, the more leverage this chassis gains—and the less custom code you have to maintain yourself.
 
 ---
 
@@ -90,6 +90,7 @@ Adopt the level that fits your setup—from a single laptop to an N-device cloud
 | **Plugin Agent Runtime** | **[DeepSeek Harness (`dsh`)](https://github.com/deepseek-ai/deepseek-harness)** (`#dsh-plugin`) | Native runtime & upstream upgrades; never forked into Core |
 | **Domain Intelligence** | **[AIHOT](https://github.com/KKKKhazix/AIHOT)** (reference) or RSS/Atom / custom providers | Provider-capability-driven [Field Pack Contract](docs/FIELD-PACK-CONTRACT.md) — each domain can use a different upstream architecture and expose only its native capabilities (`apps`, `admin`, `flywheel`, etc.) |
 | **Portable Host Ops** | Built-in **Server Console** + **MCP Operator** (`modules/server-infrastructure/`) | Zero-build console UI + fail-closed HTTPS MCP endpoint |
+| **Companion Satellites** | [`feed-twin`](https://github.com/Moroiser/feed-twin) (personal attention proxy & feed distillation), [`monte-carlo-transport`](https://github.com/Moroiser/monte-carlo-transport) (physics invariants) | Standalone public repos connected back to `Super Agent` via open contracts |
 | **Personal & Domain Apps** | Native upstream tools (media galleries, scientific tools, note vaults) | Mounted via deployer private overlay; zero coupling to public Core |
 
 ---
@@ -141,6 +142,7 @@ super-agent/
 
 ## Documentation
 
+- [Theoretical Foundations](docs/THEORETICAL-FOUNDATIONS.md) · [理论基石 (简体中文)](docs/THEORETICAL-FOUNDATIONS.zh-CN.md) — Strategic Deferral (Big Sleep 2.0), digital-to-physical automation, shift toward primary authority, human visual invariants & silent AI discovery
 - [Multi-Entry AI Agent Continuity Cookbook](docs/MULTI-ENTRY-CONTINUITY.md) — Tier 1 (Local) / Tier 2 (Web ChatGPT & Gemini via MCP) / Tier 3 (Self-Hosted Relay)
 - [Architecture Guide](docs/ARCHITECTURE.md) · [系统架构详解 (简体中文)](docs/ARCHITECTURE.zh-CN.md)
 - [Governed Self-Evolution & Living Constraints](docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md)

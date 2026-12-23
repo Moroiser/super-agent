@@ -41,14 +41,45 @@ LOCAL_PATH_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
 MD_LINK_PATTERN = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 FENCED_CODE_PATTERN = re.compile(r"```[\s\S]*?```")
 ALLOWLIST = frozenset({"ops/audit-public-boundary.py"})
+DEFAULT_HOST_DENYLIST = pathlib.Path("/etc/super-agent/public-audit-denylist.txt")
+
+
+def load_denylist_terms(denylist_path: pathlib.Path | None = None) -> tuple[str | None, list[str]]:
+    cand = denylist_path
+    if cand is None:
+        env_p = os.environ.get("SUPER_AGENT_AUDIT_DENYLIST_FILE", "").strip()
+        if env_p:
+            cand = pathlib.Path(env_p)
+        elif DEFAULT_HOST_DENYLIST.is_file():
+            cand = DEFAULT_HOST_DENYLIST
+    if cand is None or not cand.is_file():
+        return None, []
+    try:
+        raw_lines = cand.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return None, []
+    terms: list[str] = []
+    for line in raw_lines:
+        item = line.strip()
+        if not item or item.startswith("#"):
+            continue
+        terms.append(item)
+    return str(cand), terms
 
 
 def _is_binary(raw: bytes) -> bool:
     return bool(raw) and b"\x00" in raw[:8192]
 
 
-def audit_repository(root: pathlib.Path, *, check_living_constraints: bool = True) -> dict[str, Any]:
+def audit_repository(
+    root: pathlib.Path,
+    *,
+    check_living_constraints: bool = True,
+    denylist_path: pathlib.Path | None = None,
+) -> dict[str, Any]:
     root = root.resolve()
+    denylist_source, denylist_terms = load_denylist_terms(denylist_path)
+    denylist_folded = [(term, term.casefold()) for term in denylist_terms]
     findings: list[dict[str, Any]] = []
     binaries: list[dict[str, Any]] = []
     text_files_scanned = 0
@@ -103,6 +134,16 @@ def audit_repository(root: pathlib.Path, *, check_living_constraints: bool = Tru
                 for name, pat in LOCAL_PATH_PATTERNS:
                     if pat.search(line):
                         findings.append({"category": f"local_path:{name}", "file": rel, "line": lineno, "detail": f"Matched {name}"})
+                if denylist_folded:
+                    folded = line.casefold()
+                    for idx, (_orig, needle) in enumerate(denylist_folded, start=1):
+                        if needle in folded:
+                            findings.append({
+                                "category": "private_boundary_denylist",
+                                "file": rel,
+                                "line": lineno,
+                                "detail": f"Matched host-local private denylist entry #{idx}",
+                            })
 
             if rel.endswith(".md"):
                 cleaned = FENCED_CODE_PATTERN.sub("", text)
@@ -149,6 +190,8 @@ def audit_repository(root: pathlib.Path, *, check_living_constraints: bool = Tru
         "target": str(root),
         "text_files_scanned": text_files_scanned,
         "binary_files": binaries,
+        "denylist_active": bool(denylist_terms),
+        "denylist_entries_checked": len(denylist_terms),
         "living_constraints_status": living_report.get("status") if living_report else "skipped",
         "blocking_findings_count": len(findings),
         "blocking_findings": findings,
@@ -160,9 +203,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Audit public repository boundaries, links, secrets, and living constraints.")
     parser.add_argument("--root", type=pathlib.Path, default=REPO_ROOT, help="Repository root to audit")
     parser.add_argument("--skip-living-constraints", action="store_true", help="Skip ANECA living constraints freshness check")
+    parser.add_argument("--denylist", type=pathlib.Path, default=None, help="Optional local private denylist file (never committed to Git)")
     args = parser.parse_args(argv)
 
-    report = audit_repository(args.root, check_living_constraints=not args.skip_living_constraints)
+    report = audit_repository(args.root, check_living_constraints=not args.skip_living_constraints, denylist_path=args.denylist)
     print(json.dumps(report, indent=2, ensure_ascii=False))
     return 0 if report["passed"] else 1
 

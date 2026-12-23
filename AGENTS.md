@@ -1,7 +1,7 @@
 # AGENTS.md
 
 - **Tier**: 2 (Living Agent Entrypoint)
-- **Verified**: 2026-12-09
+- **Verified**: 2026-12-24
 - **Review-After-Days**: 90
 
 Canonical entrypoint for AI agents (Claude, Codex, Gemini, MCP clients, or custom harnesses) collaborating on **Super Agent**. Read live repository state and active continuity handoffs before making changes.
@@ -14,6 +14,7 @@ Canonical entrypoint for AI agents (Claude, Codex, Gemini, MCP clients, or custo
 2. **Fail-Closed Security**: Keep unconfigured integrations disabled, enforce `401` on unauthenticated admin endpoints, never embed secrets in Git or `.env.example`, and never grant privileged host permissions to the web Core.
 3. **Native-First, Zero Upstream Forks**: Integrate external open-source software through configuration and thin adapters. Never inject CSS into third-party UIs or fork upstream apps when native configuration suffices.
 4. **Honest Verification**: Never claim tests, builds, or deployments passed without executing and verifying them. State clearly what was tested vs. what remains out of scope.
+5. **Public vs. Private Boundary Zero-Leak Gate**: This repository is a **public open-source framework**. Never commit real personal/family/client names, private site catalogs, private business labels, private domains, or workstation names into code, fixtures, tests, or commit messages. Inject deployer-specific lists strictly through `SUPER_AGENT_*` environment variables (e.g., `SUPER_AGENT_ACCESS_CATALOG_JSON`, `SUPER_AGENT_SSO_TARGETS`, `SUPER_AGENT_FIELDS`) or private overlays, and pass `python3 ops/audit-public-boundary.py` (which enforces host-local private denylists when present) before any commit or push.
 
 ---
 
@@ -40,6 +41,7 @@ Constraints exist to serve human goals—not to calcify into obsolete dogma or d
 
 | Task | Entrypoint |
 | --- | --- |
+| Core theoretical charter & enduring invariants | `docs/THEORETICAL-FOUNDATIONS.md` (`docs/THEORETICAL-FOUNDATIONS.zh-CN.md`) |
 | System architecture & modular contracts | `docs/ARCHITECTURE.md` (`docs/ARCHITECTURE.zh-CN.md`) |
 | Living constraints & self-optimization loop | `docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md` |
 | Field Pack & native provider integration | `docs/FIELD-PACK-CONTRACT.md` |

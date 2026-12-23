@@ -30,7 +30,7 @@
 1. **多入口 AI 工程连续性** — 在 Claude、Codex/GPT、Gemini、本机终端 Agent、网页/移动端聊天入口与多台设备之间，保持规则、任务状态与工程交接永不断裂。
 2. **原生优先的模块化组合** — 直接挂载并复用成熟社区维护的上游模块（如插件化 Agent 运行时 **[DeepSeek Harness (`dsh`)](https://github.com/deepseek-ai/deepseek-harness)** 与领域情报流引擎 **[AIHOT](https://github.com/KKKKhazix/AIHOT)**），告别高昂的私有魔改单体维护债。
 
-> **核心原则：** 这不是静态维基百科，也不是会被下一代大模型顺手替代的脆弱提示词集合。外部开源生态与基础模型发展得越快，这套基于不变量与开放标准的架构杠杆越高，你自己需要维护的代码反而越少。
+> **核心原则：** 当通用大模型持续压缩技术周期并把自动化从数字空间延伸到现实场域，真正能对抗过时的不是重型胶水代码，而是**战略性搁置模型可吸收的复杂度，把精力沉淀在数据主权、跨 Agent 连续性、人类视觉不变量与实时权威信源契约上**（详见 [理论基石：加速 AI 时代的个人基础设施逻辑](docs/THEORETICAL-FOUNDATIONS.zh-CN.md)）。外部生态与模型演进越快，这套骨架的杠杆越高，你自己需要维护的代码反而越少。
 
 ---
 
@@ -90,6 +90,7 @@ Super Agent 正位于三条可核验行业主线的交汇处：
 | **插件化 Agent 运行时** | **[DeepSeek Harness (`dsh`)](https://github.com/deepseek-ai/deepseek-harness)**（`#dsh-plugin`） | 原生运行与升级，不魔改并入 Core |
 | **领域情报流引擎** | **[AIHOT](https://github.com/KKKKhazix/AIHOT)**（参考样板）或 RSS/Atom / 其他自定义信源 | 基于能力的 [Field Pack 契约](docs/FIELD-PACK-CONTRACT.md)——不同领域可各自选用不同架构，并按信源实际能力自定义是否挂载 `应用 / 后台 / 飞轮` 等快捷入口 |
 | **便携主机运维** | 内置 **便携控制台** + **MCP Operator**（`modules/server-infrastructure/`） | 零构建控制台 + 默认拒绝安全边界 |
+| **卫星伴生项目** | [`feed-twin`](https://github.com/Moroiser/feed-twin)（个人注意力代理与信息流蒸馏）、[`monte-carlo-transport`](https://github.com/Moroiser/monte-carlo-transport)（粒子输运物理不变量） | 独立公开仓库演进，通过开放契约与 `Super Agent` 互补 |
 | **个人与专业应用** | 原生开源图库、科研工具、笔记库、运维面板 | 经部署者私有 Overlay 挂载，与公共框架零耦合 |
 
 ---
@@ -141,6 +142,7 @@ super-agent/
 
 ## 文档导航
 
+- [理论基石：加速 AI 时代的个人基础设施逻辑](docs/THEORETICAL-FOUNDATIONS.zh-CN.md) · [Theoretical Foundations (EN)](docs/THEORETICAL-FOUNDATIONS.md) — 战略性搁置（大睡理论 2.0）、从数字到物理的自动化、权威信源收敛、人类视觉不变量与双受众开源现实
 - [多入口 AI Agent 接续实战手册](docs/MULTI-ENTRY-CONTINUITY.md) — 本机多客户端 / 网页版 ChatGPT & Gemini 桥接 / 自建轻量中转站
 - [系统架构详解（简体中文）](docs/ARCHITECTURE.zh-CN.md) · [Architecture Guide (EN)](docs/ARCHITECTURE.md)
 - [活约束与受治理自优化](docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md)
