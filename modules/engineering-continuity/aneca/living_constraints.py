@@ -48,7 +48,13 @@ def audit_document(path: Path, rel: str, *, today: date, default_max_age_days: i
 
     age_days = (today - latest_verified).days if latest_verified else None
     stale = bool(age_days is not None and age_days > max_age_days)
-    is_adr = "/decisions/ADR-" in f"/{rel}" or rel.startswith("docs/decisions/ADR-") or rel == "docs/ARCHITECTURE-BOUNDARY.md"
+    charter_docs = {
+        "docs/ARCHITECTURE-BOUNDARY.md",
+        "docs/THEORETICAL-FOUNDATIONS.md",
+        "docs/THEORETICAL-FOUNDATIONS.zh-CN.md",
+        "docs/RELEASE-POLICY.md",
+    }
+    is_adr = "/decisions/ADR-" in f"/{rel}" or rel.startswith("docs/decisions/ADR-") or rel in charter_docs
     has_review_triggers = bool(TRIGGERS_HEADING_RE.search(text))
 
     recommendations: list[str] = []
@@ -88,9 +94,16 @@ def audit_repository(
     agents_md = root / "AGENTS.md"
     if agents_md.is_file():
         targets.append(agents_md)
-    evo_doc = root / "docs" / "EVOLUTION-AND-LIVING-CONSTRAINTS.md"
-    if evo_doc.is_file():
-        targets.append(evo_doc)
+    for rel_doc in (
+        "docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md",
+        "docs/THEORETICAL-FOUNDATIONS.md",
+        "docs/THEORETICAL-FOUNDATIONS.zh-CN.md",
+        "docs/ARCHITECTURE-BOUNDARY.md",
+        "docs/RELEASE-POLICY.md",
+    ):
+        doc_path = root / rel_doc
+        if doc_path.is_file():
+            targets.append(doc_path)
     decisions_dir = root / "docs" / "decisions"
     if decisions_dir.is_dir():
         targets.extend(sorted(decisions_dir.glob("ADR-*.md")))

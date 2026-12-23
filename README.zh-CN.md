@@ -142,7 +142,7 @@ super-agent/
 
 ## 文档导航
 
-- [理论基石：加速 AI 时代的个人基础设施逻辑](docs/THEORETICAL-FOUNDATIONS.zh-CN.md) · [Theoretical Foundations (EN)](docs/THEORETICAL-FOUNDATIONS.md) — 战略性搁置（大睡理论 2.0）、从数字到物理的自动化、权威信源收敛、人类视觉不变量与双受众开源现实
+- [理论纲领：加速 AI 时代的个人基础设施与活实践体系](docs/THEORETICAL-FOUNDATIONS.zh-CN.md) · [Theoretical Charter (EN)](docs/THEORETICAL-FOUNDATIONS.md) — **纲领与实践（Charter & Praxis）**双向闭环、战略性搁置与门槛窗口、分形模块论、全时感知与跨模块 Agent 交接、人类短期抗衡前沿（高维时空综合与具身人际服务）及底层不变量
 - [多入口 AI Agent 接续实战手册](docs/MULTI-ENTRY-CONTINUITY.md) — 本机多客户端 / 网页版 ChatGPT & Gemini 桥接 / 自建轻量中转站
 - [系统架构详解（简体中文）](docs/ARCHITECTURE.zh-CN.md) · [Architecture Guide (EN)](docs/ARCHITECTURE.md)
 - [活约束与受治理自优化](docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md)

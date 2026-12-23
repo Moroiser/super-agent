@@ -55,5 +55,31 @@ class LivingConstraintsTests(unittest.TestCase):
             self.assertFalse(report["governance_checks"]["agent_evolution_duty_declared"])
 
 
+    def test_audits_de_numbered_charter_and_boundary_documents(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir(parents=True)
+            (root / "AGENTS.md").write_text(
+                "# AGENTS.md\n- **Tier**: 2\n- **Verified**: 2026-12-24\n- **Review-After-Days**: 90\n"
+                "## Tier 0 — Hard Invariants\n## Evolution Proposal\nObserve -> Propose -> Ratify -> Verify\n",
+                encoding="utf-8",
+            )
+            (root / "docs" / "THEORETICAL-FOUNDATIONS.md").write_text(
+                "# Charter\n- **Tier**: 1\n- **Verified**: 2026-12-24\n- **Review-After-Days**: 90\n"
+                "## Review Triggers\n- Shift.\n",
+                encoding="utf-8",
+            )
+            (root / "docs" / "ARCHITECTURE-BOUNDARY.md").write_text(
+                "# Boundary\n- **Tier**: 1\n- **Verified**: 2026-12-24\n- **Review-After-Days**: 90\n"
+                "No triggers section here.\n",
+                encoding="utf-8",
+            )
+            report = audit_repository(root, today=date(2026, 12, 24))
+            audited = {d["file"] for d in report["documents"]}
+            self.assertIn("docs/THEORETICAL-FOUNDATIONS.md", audited)
+            self.assertIn("docs/ARCHITECTURE-BOUNDARY.md", audited)
+            self.assertEqual(report["status"], "review_recommended")
+            self.assertIn("docs/ARCHITECTURE-BOUNDARY.md", report["missing_review_triggers"])
+
 if __name__ == "__main__":
     unittest.main()

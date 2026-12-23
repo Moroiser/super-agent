@@ -142,7 +142,7 @@ super-agent/
 
 ## Documentation
 
-- [Theoretical Foundations](docs/THEORETICAL-FOUNDATIONS.md) · [理论基石 (简体中文)](docs/THEORETICAL-FOUNDATIONS.zh-CN.md) — Strategic Deferral (Big Sleep 2.0), digital-to-physical automation, shift toward primary authority, human visual invariants & silent AI discovery
+- [Theoretical Charter](docs/THEORETICAL-FOUNDATIONS.md) · [理论纲领 (简体中文)](docs/THEORETICAL-FOUNDATIONS.zh-CN.md) — **Charter & Praxis** dual-loop, Strategic Deferral & Friction Window, Fractal Module Model, Ambient Capture & Federated Handoff, Near-Term Human Frontiers (high-dimensional synthesis & embodied services) & enduring invariants
 - [Multi-Entry AI Agent Continuity Cookbook](docs/MULTI-ENTRY-CONTINUITY.md) — Tier 1 (Local) / Tier 2 (Web ChatGPT & Gemini via MCP) / Tier 3 (Self-Hosted Relay)
 - [Architecture Guide](docs/ARCHITECTURE.md) · [系统架构详解 (简体中文)](docs/ARCHITECTURE.zh-CN.md)
 - [Governed Self-Evolution & Living Constraints](docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md)

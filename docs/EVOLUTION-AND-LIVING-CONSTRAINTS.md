@@ -1,7 +1,7 @@
 # Governed Self-Evolution & Living Constraints
 
 - **Tier**: 1 (Architectural Governance Protocol)
-- **Verified**: 2026-12-09
+- **Verified**: 2026-12-24
 - **Review-After-Days**: 90
 
 Most AI-agent instruction files fail in one of two opposite ways:
@@ -9,7 +9,7 @@ Most AI-agent instruction files fail in one of two opposite ways:
 1. **Ossification (Dogma)**: Constraints written for last quarter's models, runtimes, or protocols remain frozen forever, forcing agents and humans into brittle workarounds.
 2. **Uncontrolled Drift (Chaos)**: Agents silently weaken security boundaries, invent parallel abstractions, or rewrite architecture without evidence, user consent, or rollback safety.
 
-Super Agent resolves both failure modes with a **Tiered Living Constraints model** and a **Closed-Loop Self-Optimization Protocol**.
+Super Agent resolves both failure modes with a bidirectional **Charter & Praxis** model (see [`THEORETICAL-FOUNDATIONS.md`](THEORETICAL-FOUNDATIONS.md) / [`简体中文`](THEORETICAL-FOUNDATIONS.zh-CN.md)): **Charter guides Praxis** (`L0/L1/L2 → L3`), and **Praxis empirically revises Charter** (`L3 → L1/L2`) through a **Tiered Living Constraints** and **Closed-Loop Self-Optimization Protocol**.
 
 ---
 
@@ -18,7 +18,7 @@ Super Agent resolves both failure modes with a **Tiered Living Constraints model
 | Tier | Scope | Mutability Policy | Examples |
 | --- | --- | --- | --- |
 | **Tier 0 · Hard Invariants** | Security, sovereignty, non-destructive safety | **Never auto-relaxed.** Requires explicit human approval + security review. | Data sovereignty, fail-closed unauthenticated admin (`401`), Core vs. Host privilege separation, zero secrets in Git, verified backup before destructive cleanup |
-| **Tier 1 · Core Architecture Boundaries** | Module contracts, provider choices, design tokens | **Review-triggered.** Updated only through architecture spec revision + regression verification. | `docs/ARCHITECTURE-BOUNDARY.md` public/private boundary, Field Pack schema, single `studio` design token source, database & transport choices |
+| **Tier 1 · Theoretical Charter & Architecture Contracts** | Theoretical foundations, module contracts, provider choices, design tokens | **Review-triggered.** Updated through evidence-backed charter/spec revision + regression verification. | `docs/THEORETICAL-FOUNDATIONS*.md`, `docs/ARCHITECTURE-BOUNDARY.md`, `docs/RELEASE-POLICY.md`, Field Pack schema, single `studio` design token source |
 | **Tier 2 · Living Heuristics & Workflows** | Operational practices, tooling recipes, model policies | **Continuously evolvable.** Stamped with `Verified: YYYY-MM-DD` and `Review-After-Days: N`; audited automatically. | Build pipelines, Node/Python baselines, MCP tool ergonomics, upstream adapter versions, test strategies |
 
 ---
@@ -57,10 +57,10 @@ PYTHONPATH=modules/engineering-continuity \
   python3 -m aneca.living_constraints --root .
 ```
 
-It inspects `AGENTS.md`, this protocol, and every `docs/decisions/ADR-*.md` for:
+It inspects `AGENTS.md`, this protocol, `docs/THEORETICAL-FOUNDATIONS.md` (and `.zh-CN.md`), `docs/ARCHITECTURE-BOUNDARY.md`, `docs/RELEASE-POLICY.md`, and any optional `docs/decisions/ADR-*.md` for:
 - Presence of Tier 0 invariants and Agent Evolution Proposal duty;
 - Freshness of `Verified: YYYY-MM-DD` stamps against `Review-After-Days`;
-- Presence of explicit `## Review Triggers` in every ADR.
+- Presence of explicit `## Review Triggers` in every Charter, Policy, and Architecture Boundary document.
 
 Pass `--strict` in CI or release preparation to flag stale constraints before they silently rot.
 
