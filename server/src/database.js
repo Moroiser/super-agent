@@ -1354,6 +1354,63 @@ export function openDatabase(filename) {
     `);
     db.pragma("user_version = 34");
   }
+  if (schemaVersion < 35) {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS app_access_grants (
+        account_key TEXT NOT NULL,
+        app_id TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'approved' CHECK(status IN ('approved','revoked')),
+        role_level TEXT NOT NULL DEFAULT 'member',
+        note TEXT NOT NULL DEFAULT '',
+        granted_by INTEGER REFERENCES people(id),
+        granted_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY(account_key, app_id)
+      );
+      CREATE INDEX IF NOT EXISTS app_access_grants_app ON app_access_grants(app_id, status);
+      CREATE TABLE IF NOT EXISTS app_access_requests (
+        id INTEGER PRIMARY KEY,
+        account_key TEXT NOT NULL,
+        user_id INTEGER NOT NULL REFERENCES people(id) ON DELETE CASCADE,
+        app_id TEXT NOT NULL,
+        app_label TEXT NOT NULL,
+        reason TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected')),
+        reviewer_id INTEGER REFERENCES people(id),
+        review_note TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        reviewed_at TEXT
+      );
+      CREATE INDEX IF NOT EXISTS app_access_requests_status ON app_access_requests(status, id DESC);
+      CREATE INDEX IF NOT EXISTS app_access_requests_account ON app_access_requests(account_key, app_id);
+    `);
+    const seedAt = now();
+    const seedGrant = db.prepare(
+      `INSERT OR IGNORE INTO app_access_grants(account_key,app_id,status,role_level,note,granted_at,updated_at)
+       VALUES(?,?,'approved',?,'历史存量权限初始化',?,?)`,
+    );
+    const pCols = new Set(db.pragma("table_info(people)").map((col) => col.name));
+    const selFamily = pCols.has("is_family") ? "is_family" : "0 AS is_family";
+    const selGuest = pCols.has("is_guest") ? "is_guest=0 AND " : "";
+    const selKey = pCols.has("account_key") ? "account_key" : "NULL AS account_key";
+    for (const p of db.prepare(`SELECT ${selKey}, role, ${selFamily} FROM people WHERE ${selGuest}disabled=0 AND account_key IS NOT NULL`).all()) {
+      let configuredApps = [];
+      try {
+        const rawCat = JSON.parse(String(process.env.SUPER_AGENT_ACCESS_CATALOG_JSON || "[]"));
+        if (Array.isArray(rawCat)) configuredApps = rawCat.filter((x) => /^[a-z0-9][a-z0-9_-]{0,31}$/.test(String(x?.id || "").trim().toLowerCase()));
+      } catch { configuredApps = []; }
+      if (p.role === "admin") {
+        for (const item of configuredApps) {
+          seedGrant.run(p.account_key, String(item.id).trim().toLowerCase(), "admin", seedAt, seedAt);
+        }
+      } else if (p.is_family) {
+        for (const item of configuredApps.filter((x) => Boolean(x?.familyDefault))) {
+          seedGrant.run(p.account_key, String(item.id).trim().toLowerCase(), "member", seedAt, seedAt);
+        }
+      }
+    }
+    db.pragma("user_version = 35");
+  }
   db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('guest_retention_days','180')").run();
   const seedSource = db.prepare(`
     INSERT OR IGNORE INTO news_sources

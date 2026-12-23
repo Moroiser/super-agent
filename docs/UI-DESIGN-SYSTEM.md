@@ -129,3 +129,10 @@ All self-developed first-party web surfaces MUST hide native browser scrollbars 
 
 - All first-party apps MUST adapt cleanly across Desktop (`>=1061px`), Laptop (`<=740px` height), iPad/Tablet (`801px–1060px` & portrait), and Mobile (`<=800px` with safe-area insets and `16px` input text to prevent iOS Safari auto-zoom).
 - Multi-image readers MUST support **mouse left-button drag**, **touch swipe**, **on-screen arrows**, and **keyboard `ArrowLeft`/`ArrowRight`** uniformly.
+
+
+### 6.8 Multi-Section Layout Symmetry & Unified Identity Boundary
+
+- **Balanced Multi-Section Grids**: Multi-panel views (such as 3D portraits, dashboards, and split workspaces) MUST balance row/column heights cleanly so no tall column creates a large empty void beside a shorter sibling card and no trailing card hangs as an unbalanced orphan across Desktop, Tablet, and Mobile viewports.
+- **Uniform List & Menu Alignment**: Every navigation menu, popover, and modal list MUST keep icons and text strictly left-aligned with consistent spacing (never push icons right with `margin-left: auto`).
+- **Unified Cross-Site Account & Access Approval**: All linked first-party sites/projects authenticate against the single Super Agent identity authority (`account_key`). Users can self-service update their login name and password directly from any linked app (synced via authenticated SSO bridge), and cross-site project access requests flow through one canonical approval pipeline (`app_access_requests` / `app_access_grants`).

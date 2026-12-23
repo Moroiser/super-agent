@@ -76,7 +76,7 @@ export default function AccountMenu() {
               <MenuLink close={close} href="/store" icon={ShoppingBag}>狗狗币商店</MenuLink>
               <MenuLink close={close} href="/account?tab=settings" icon={Settings}>账号与安全</MenuLink>
               {session.isFamily && !mainForum && [
-                { href: session.familyHomeUrl, label: "家时光", Icon: Home },
+                { href: session.familyHomeUrl, label: instance.uiLocale.startsWith("zh") ? "家庭空间" : "Family Space", Icon: Home },
                 { href: session.familyPhotosUrl, label: instance.uiLocale.startsWith("zh") ? "家庭相册" : "Media Gallery", Icon: Images },
               ].map(({ href, label, Icon }) => href && (
                 <a

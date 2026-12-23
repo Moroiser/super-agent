@@ -1,3 +1,4 @@
+import { isAppGranted, listGrantedApps, submitAccessRequest, getAccessCatalog } from "./access.js";
 import bcrypt from "bcryptjs";
 import { instanceConfig } from "./instance-config.js";
 import { randomBytes, timingSafeEqual } from "node:crypto";
@@ -194,6 +195,8 @@ export function appSsoRoutes(
         login_name: person.login_name,
         isAdmin: person.role === "admin",
         isFamily: Boolean(person.is_family),
+        app_granted: isAppGranted(authority, person, app),
+        granted_apps: listGrantedApps(authority, person.account_key),
         ...(app === OWNER_APP ? { sessionHash: profile.proof.sessionHash } : {}),
       },
     });
@@ -242,6 +245,8 @@ export function appSsoRoutes(
         login_name: account.login_name,
         isAdmin: account.role === "admin",
         isFamily: Boolean(account.is_family),
+        app_granted: isAppGranted(authority, account, app),
+        granted_apps: listGrantedApps(authority, account.account_key),
       },
     });
   });
@@ -278,7 +283,142 @@ export function appSsoRoutes(
         login_name: person.login_name,
         isAdmin: person.role === "admin",
         isFamily: Boolean(person.is_family),
+        app_granted: isAppGranted(authority, person, app),
+        granted_apps: listGrantedApps(authority, person.account_key),
       },
     });
+  });
+
+  router.post("/sso/change-credentials", async (req, res) => {
+    if (!verifySecret(req.get("x-app-sso-secret"), secret)) {
+      return res.status(403).json({ success: false, error: "bridge not authorized" });
+    }
+    const app = String(req.body?.app || "").trim().toLowerCase();
+    if (app === OWNER_APP || !activeTargets.has(app)) {
+      return res.status(404).json({ success: false, error: "unknown target app" });
+    }
+    const accountKey = String(req.body?.account_key || "").trim();
+    const currentPw = req.body?.current_password;
+    const rawLogin = typeof req.body?.new_login_name === "string" ? req.body.new_login_name.trim() : "";
+    const rawPw = typeof req.body?.new_password === "string" ? req.body.new_password : "";
+    if (!accountKey || typeof currentPw !== "string" || !currentPw || Buffer.byteLength(currentPw) > 72) {
+      return res.status(400).json({ success: false, error: "请输入当前密码以验证身份" });
+    }
+    if (!rawLogin && !rawPw) {
+      return res.status(400).json({ success: false, error: "请填写新登录账号或新密码" });
+    }
+    const account = authority.get(
+      "SELECT * FROM people WHERE account_key=? AND is_guest=0",
+      accountKey,
+    );
+    const valid = await bcrypt.compare(currentPw, account?.password_hash || FAKE_HASH);
+    if (!valid || !account || account.disabled) {
+      return res.status(403).json({ success: false, error: "当前密码不正确，或账号已停用" });
+    }
+    let nextLogin = account.login_name || account.username;
+    if (rawLogin) {
+      if (!/^[\p{L}\p{N}_.-]{2,24}$/u.test(rawLogin)) {
+        return res.status(400).json({ success: false, error: "登录账号需为 2–24 位汉字、字母、数字、下划线、点或短横线" });
+      }
+      const clash = authority.get(
+        "SELECT id FROM people WHERE (lower(login_name)=lower(?) OR lower(username)=lower(?)) AND id<>?",
+        rawLogin,
+        rawLogin,
+        account.id,
+      );
+      if (clash) {
+        return res.status(409).json({ success: false, error: "该登录账号已被使用，请换一个" });
+      }
+      nextLogin = rawLogin;
+    }
+    if (rawPw && (rawPw.length < 8 || Buffer.byteLength(rawPw) > 72)) {
+      return res.status(400).json({ success: false, error: "新密码至少 8 个字符，最多 72 字节" });
+    }
+    const nextHash = rawPw ? await bcrypt.hash(rawPw, 12) : account.password_hash;
+    authority.atomic(() => {
+      const ch = authority.run(
+        "UPDATE people SET login_name=?, password_hash=? WHERE id=? AND password_hash=?",
+        nextLogin,
+        nextHash,
+        account.id,
+        account.password_hash,
+      ).changes;
+      if (!ch) throw Object.assign(new Error("账号凭据已更新，请重试"), { status: 409 });
+      if (rawPw) {
+        authority.run("DELETE FROM sessions WHERE user_id=?", account.id);
+      }
+      authority.audit(account.id, "account.sso_credentials", `${app}:${rawLogin ? "login" : ""}${rawLogin && rawPw ? "+" : ""}${rawPw ? "password" : ""}`);
+    });
+    res.set("Cache-Control", "no-store").json({
+      success: true,
+      data: {
+        account_key: account.account_key,
+        login_name: nextLogin,
+        username: account.username,
+        password_changed: Boolean(rawPw),
+      },
+    });
+  });
+
+  router.post("/sso/access-overview", (req, res) => {
+    if (!verifySecret(req.get("x-app-sso-secret"), secret)) {
+      return res.status(403).json({ success: false, error: "bridge not authorized" });
+    }
+    const app = String(req.body?.app || "").trim().toLowerCase();
+    if (app === OWNER_APP || !activeTargets.has(app)) {
+      return res.status(404).json({ success: false, error: "unknown target app" });
+    }
+    const accountKey = String(req.body?.account_key || "").trim();
+    const person = authority.get(
+      "SELECT id, account_key, username, login_name, role, is_family, disabled, is_guest FROM people WHERE account_key=? AND is_guest=0",
+      accountKey,
+    );
+    if (!person || person.disabled) {
+      return res.status(404).json({ success: false, error: "账号不存在或已停用" });
+    }
+    const grants = authority.all(
+      "SELECT app_id, status, role_level, updated_at FROM app_access_grants WHERE account_key=?",
+      accountKey,
+    );
+    const grantByApp = new Map(grants.map((g) => [g.app_id, g]));
+    const pendingRows = authority.all(
+      "SELECT id, app_id, reason, created_at FROM app_access_requests WHERE account_key=? AND status='pending'",
+      accountKey,
+    );
+    const pendingByApp = new Map(pendingRows.map((r) => [r.app_id, r]));
+    const items = getAccessCatalog().map((spec) => {
+      const granted = isAppGranted(authority, person, spec.id);
+      const grant = grantByApp.get(spec.id);
+      const pend = pendingByApp.get(spec.id);
+      return {
+        ...spec,
+        status: granted ? "approved" : pend ? "pending" : grant?.status === "revoked" ? "revoked" : "none",
+        pending_request_id: pend?.id || null,
+      };
+    });
+    res.set("Cache-Control", "no-store").json({
+      success: true,
+      data: { login_name: person.login_name || person.username, items },
+    });
+  });
+
+  router.post("/sso/access-request", (req, res) => {
+    if (!verifySecret(req.get("x-app-sso-secret"), secret)) {
+      return res.status(403).json({ success: false, error: "bridge not authorized" });
+    }
+    const app = String(req.body?.app || "").trim().toLowerCase();
+    if (app === OWNER_APP || !activeTargets.has(app)) {
+      return res.status(404).json({ success: false, error: "unknown target app" });
+    }
+    const accountKey = String(req.body?.account_key || "").trim();
+    const person = authority.get(
+      "SELECT id, account_key, username, login_name, role, is_family, disabled, is_guest FROM people WHERE account_key=? AND is_guest=0",
+      accountKey,
+    );
+    if (!person || person.disabled) {
+      return res.status(404).json({ success: false, error: "账号不存在或已停用" });
+    }
+    const out = submitAccessRequest(authority, c, person, req.body?.target_app_id, req.body?.reason);
+    res.set("Cache-Control", "no-store").json({ success: true, data: out });
   });
 }

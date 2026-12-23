@@ -295,7 +295,7 @@ function Users({ version, busy, mutate, session, setRecipient }) {
                         disabled={busy}
                         onClick={() => {
                           const nextFamily = user.is_family ? 0 : 1;
-                          if (confirm((nextFamily ? "将 " : "取消 ") + user.username + (nextFamily ? " 标注为家人（可自动登录家时光与相册）？" : " 的家人标注？")))
+                          if (confirm((nextFamily ? "将 " : "取消 ") + user.username + (nextFamily ? " 标注为家人（可自动登录家庭空间与相册）？" : " 的家人标注？")))
                             mutate("users/" + user.id, "PUT", { is_family: nextFamily });
                         }}
                       >

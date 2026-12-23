@@ -209,6 +209,50 @@ export function authRoutes(router, c, presence, accountAuthority = null, hotOpti
     if (accountAuthority) run("UPDATE community_session_stamps SET stamp=? WHERE token_hash=?",digest(hash),req.sessionHash);
     res.json({ success: true });
   });
+  router.put("/me/credentials", auth, async (req, res) => {
+    const account = authority.get("SELECT * FROM people WHERE account_key=?", req.user.account_key);
+    if (!account || typeof req.body?.current_password !== "string" ||
+        !(await bcrypt.compare(req.body.current_password, account.password_hash))) {
+      reject("当前密码不正确", 403);
+    }
+    const rawLogin = typeof req.body?.new_login_name === "string" ? req.body.new_login_name.trim() : "";
+    const rawPw = typeof req.body?.new_password === "string" ? req.body.new_password : "";
+    if (!rawLogin && !rawPw) reject("请填写新登录账号或新密码");
+    let nextLogin = account.login_name || account.username;
+    if (rawLogin) {
+      if (!/^[\p{L}\p{N}_.-]{2,24}$/u.test(rawLogin)) {
+        reject("登录账号需为 2–24 位汉字、字母、数字、下划线、点或短横线");
+      }
+      const clash = authority.get(
+        "SELECT id FROM people WHERE (lower(login_name)=lower(?) OR lower(username)=lower(?)) AND id<>?",
+        rawLogin,
+        rawLogin,
+        account.id,
+      );
+      if (clash) reject("该登录账号已被使用", 409);
+      nextLogin = rawLogin;
+    }
+    const nextHash = rawPw ? await bcrypt.hash(password(rawPw), 12) : account.password_hash;
+    authority.atomic(() => {
+      if (!authority.run(
+        "UPDATE people SET login_name=?, password_hash=? WHERE id=? AND password_hash=?",
+        nextLogin,
+        nextHash,
+        account.id,
+        account.password_hash,
+      ).changes) {
+        reject("账号安全状态已变更，请重新登录", 409);
+      }
+      if (rawPw) {
+        authority.run("DELETE FROM sessions WHERE user_id=? AND token_hash<>?", account.id, req.sessionHash);
+      }
+      authority.audit(account.id, "account.credentials", `${rawLogin ? "login" : ""}${rawLogin && rawPw ? "+" : ""}${rawPw ? "password" : ""}`);
+    });
+    if (rawPw && accountAuthority) {
+      run("UPDATE community_session_stamps SET stamp=? WHERE token_hash=?", digest(nextHash), req.sessionHash);
+    }
+    res.json({ success: true, data: { login_name: nextLogin, password_changed: Boolean(rawPw) } });
+  });
   router.put("/me/profile", auth, (req, res) => {
     const name = text(req.body.username,24);
     if (!/^[\p{L}\p{N}_· -]+$/u.test(name)) reject("昵称支持文字、数字、空格和短横线");
