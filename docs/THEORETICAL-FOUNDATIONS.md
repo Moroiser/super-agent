@@ -28,6 +28,13 @@ This is disciplined architectural triage, not passivity. Every engineering effor
 | **Trajectory as Models Improve** | **Decays into maintenance tax** | **Compounds in leverage**—stronger models multiply the value of the same chassis |
 | **Engineering Stance** | Defer, adopt mature native upstreams, or isolate behind a thin replaceable driver | Guard with explicit contracts, automated boundary gates, and verified backups |
 
+### Corollary: The Friction Window & "Turns-to-Quality" as a Living Metric
+
+Strategic Deferral does not mean waiting passively for turnkey consumer apps. It pairs with a complementary reality—**the Friction Window**:
+
+1. **Opportunity Lives Inside Friction**: Today's AI stack still carries real setup friction—cross-region network routing, fragmented agent runtimes, and non-unified personal context. Building a clean, unified personal chassis *while this friction exists* creates asymmetric leverage. **Once every layer is compressed into a zero-friction consumer product spoon-fed to everyone, the early advantage is already gone.**
+2. **Quantify Friction with "Turns-to-Quality" (Living Benchmark, Not Dogma)**: As of `2026-12`, producing a genuinely high-craft few-minute video through AI workflows still routinely takes **~50 turns** of iterative steering. Measuring *turns-to-quality* gives a grounded signal of where real workflow friction sits—yet it must be treated as a **living, decaying metric** that could compress to a handful of turns within weeks or months (or even as you read this). Super Agent records such thresholds as dated review triggers, never as permanent architectural assumptions.
+
 ---
 
 ## 2. "AI Automates Everything": From Digital Workflows to Physical Reality
