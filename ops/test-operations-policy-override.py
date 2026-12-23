@@ -1,4 +1,4 @@
-"""Verify optional Server Infra lifecycle overrides do not change repository defaults."""
+"""Verify optional instance-repository lifecycle overrides do not change repository defaults."""
 from __future__ import annotations
 
 import json

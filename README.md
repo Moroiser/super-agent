@@ -44,7 +44,7 @@ Super Agent sits at the convergence of three verified industry trends:
 - **Multi-Agent Engineering Practice** — Widely adopted developer workflows (such as **Kazike / `KKKKhazix/khazix-skills` (`agent-cast`)**) demonstrate dividing planning, coding, and review across specialized models instead of manual copy-pasting. Super Agent generalizes this into a **model-agnostic, cross-device protocol** that never locks any vendor to a fixed role.
 - **Plugin-First Modularity (`DSH` & `AIHOT`)** — Echoing **[DeepSeek Harness (`deepseek-ai/deepseek-harness`, `dsh-superagent-prototype`)](https://github.com/deepseek-ai/deepseek-harness)**'s *"everything is a plugin"* (`#dsh-plugin`) philosophy and pairing cleanly with upstream intelligence engines like **[AIHOT](https://github.com/KKKKhazix/AIHOT)**, Super Agent keeps your custom surface tiny while inheriting upstream progress automatically.
 
-| Dimension | Ad-Hoc Multi-Chat | Monolithic Personal Fork | **Super Agent (Morois)** |
+| Dimension | Ad-Hoc Multi-Chat | Monolithic Personal Fork | **Super Agent** |
 |---|:---:|:---:|:---:|
 | Cross-agent & cross-device handoff | Manual copy-paste | Tied to one client | **Versioned `ANECA` + `AGENTS.md` + `MCP`** |
 | Model & vendor flexibility | High friction to switch | Hard-wired SDKs | **Agent-neutral, zero lock-in** |
@@ -90,7 +90,7 @@ Adopt the level that fits your setup—from a single laptop to an N-device cloud
 | **Plugin Agent Runtime** | **[DeepSeek Harness (`dsh`)](https://github.com/deepseek-ai/deepseek-harness)** (`#dsh-plugin`) | Native runtime & upstream upgrades; never forked into Core |
 | **Domain Intelligence** | **[AIHOT](https://github.com/KKKKhazix/AIHOT)** (reference) or RSS/Atom / custom providers | Provider-capability-driven [Field Pack Contract](docs/FIELD-PACK-CONTRACT.md) — each domain can use a different upstream architecture and expose only its native capabilities (`apps`, `admin`, `flywheel`, etc.) |
 | **Portable Host Ops** | Built-in **Server Console** + **MCP Operator** (`modules/server-infrastructure/`) | Zero-build console UI + fail-closed HTTPS MCP endpoint |
-| **Companion Satellites** | [`feed-twin`](https://github.com/Moroiser/feed-twin) (personal attention proxy & feed distillation), [`monte-carlo-transport`](https://github.com/Moroiser/monte-carlo-transport) (physics invariants) | Standalone public repos connected back to `Super Agent` via open contracts |
+| **Companion Repositories** | Discoverable dynamically via the [`super-agent` topic](https://github.com/search?q=user%3AMoroiser+topic%3Asuper-agent&type=repositories) | Standalone public repositories connected via open contracts (never hand-maintained in prose) |
 | **Personal & Domain Apps** | Native upstream tools (media galleries, scientific tools, note vaults) | Mounted via deployer private overlay; zero coupling to public Core |
 
 ---
@@ -142,7 +142,9 @@ super-agent/
 
 ## Documentation
 
-- [Theoretical Charter](docs/THEORETICAL-FOUNDATIONS.md) · [理论纲领 (简体中文)](docs/THEORETICAL-FOUNDATIONS.zh-CN.md) — **Charter & Praxis** dual-loop, Strategic Deferral & Friction Window, Fractal Module Model, Ambient Capture & Federated Handoff, Near-Term Human Frontiers (high-dimensional synthesis & embodied services) & enduring invariants
+- [Theoretical Charter](docs/THEORETICAL-FOUNDATIONS.md) · [理论纲领 (简体中文)](docs/THEORETICAL-FOUNDATIONS.zh-CN.md) — **Charter & Praxis** governance, Three-Way Investment Triad (Strategic Deferral, Present-Utility Craft, Friction Window), Fractal Module Model, Accountable Principal & enduring invariants
+- [Perspectives (Non-Normative)](docs/PERSPECTIVES.md) · [思想库 (简体中文)](docs/PERSPECTIVES.zh-CN.md) — Taste in art & game design, cognitive signaling crisis, verifiable track record × accountability, and social/employment theses (non-rule essay)
+- [Canonical Glossary & Retired Terms](docs/GLOSSARY.md) — Single naming authority, `lucide-react` icon map, and automated retired-term guard
 - [Multi-Entry AI Agent Continuity Cookbook](docs/MULTI-ENTRY-CONTINUITY.md) — Tier 1 (Local) / Tier 2 (Web ChatGPT & Gemini via MCP) / Tier 3 (Self-Hosted Relay)
 - [Architecture Guide](docs/ARCHITECTURE.md) · [系统架构详解 (简体中文)](docs/ARCHITECTURE.zh-CN.md)
 - [Governed Self-Evolution & Living Constraints](docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md)

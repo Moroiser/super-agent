@@ -1,6 +1,5 @@
 import React from "react";
 import {
-  Info,
   LogIn,
   Settings,
   ShieldCheck,
@@ -131,7 +130,7 @@ export default function AccountMenu() {
               <span className="account-menu-icon" aria-hidden="true"><LogIn size={14} strokeWidth={2} /></span>
               <span className="account-menu-label">登录 / 注册</span>
             </button>
-            <MenuLink close={close} href="/sources" icon={Info}>
+            <MenuLink close={close} href="/sources" icon={BookOpen}>
               关于与来源
             </MenuLink>
           </>

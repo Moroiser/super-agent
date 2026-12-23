@@ -53,6 +53,9 @@ def audit_document(path: Path, rel: str, *, today: date, default_max_age_days: i
         "docs/THEORETICAL-FOUNDATIONS.md",
         "docs/THEORETICAL-FOUNDATIONS.zh-CN.md",
         "docs/RELEASE-POLICY.md",
+        "docs/GLOSSARY.md",
+        "docs/PERSPECTIVES.md",
+        "docs/PERSPECTIVES.zh-CN.md",
     }
     is_adr = "/decisions/ADR-" in f"/{rel}" or rel.startswith("docs/decisions/ADR-") or rel in charter_docs
     has_review_triggers = bool(TRIGGERS_HEADING_RE.search(text))
@@ -98,6 +101,9 @@ def audit_repository(
         "docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md",
         "docs/THEORETICAL-FOUNDATIONS.md",
         "docs/THEORETICAL-FOUNDATIONS.zh-CN.md",
+        "docs/PERSPECTIVES.md",
+        "docs/PERSPECTIVES.zh-CN.md",
+        "docs/GLOSSARY.md",
         "docs/ARCHITECTURE-BOUNDARY.md",
         "docs/RELEASE-POLICY.md",
     ):

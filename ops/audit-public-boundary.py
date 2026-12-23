@@ -67,6 +67,35 @@ def load_denylist_terms(denylist_path: pathlib.Path | None = None) -> tuple[str 
     return str(cand), terms
 
 
+def load_retired_terms(root: pathlib.Path) -> list[tuple[str, re.Pattern[str]]]:
+    glossary = root / "docs" / "GLOSSARY.md"
+    if not glossary.is_file():
+        return []
+    text = glossary.read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"^##\s+Retired terms\b([\s\S]*?)(?=^##\s+|\Z)", text, re.MULTILINE)
+    if not m:
+        return []
+    section = m.group(1)
+    patterns: list[tuple[str, re.Pattern[str]]] = []
+    for line in section.splitlines():
+        row = re.match(r"^\|\s*`([^`]+)`\s*\|", line.strip())
+        if not row:
+            continue
+        term = row.group(1).strip()
+        if not term:
+            continue
+        if term == "Server Infra":
+            pat = re.compile(r"Server Infra(?!structure)")
+        elif term == "ADR-00":
+            pat = re.compile(r"ADR-00")
+        elif re.fullmatch(r"[A-Za-z0-9 _-]+", term):
+            pat = re.compile(re.escape(term), re.IGNORECASE)
+        else:
+            pat = re.compile(re.escape(term))
+        patterns.append((term, pat))
+    return patterns
+
+
 def _is_binary(raw: bytes) -> bool:
     return bool(raw) and b"\x00" in raw[:8192]
 
@@ -80,6 +109,7 @@ def audit_repository(
     root = root.resolve()
     denylist_source, denylist_terms = load_denylist_terms(denylist_path)
     denylist_folded = [(term, term.casefold()) for term in denylist_terms]
+    retired_terms = load_retired_terms(root)
     findings: list[dict[str, Any]] = []
     binaries: list[dict[str, Any]] = []
     text_files_scanned = 0
@@ -144,6 +174,15 @@ def audit_repository(
                                 "line": lineno,
                                 "detail": f"Matched host-local private denylist entry #{idx}",
                             })
+                if retired_terms and rel != "docs/GLOSSARY.md" and not rel.startswith("ops/tests/"):
+                    for term, rpat in retired_terms:
+                        if rpat.search(line):
+                            findings.append({
+                                "category": "retired_term",
+                                "file": rel,
+                                "line": lineno,
+                                "detail": f"Matched retired term `{term}` (see docs/GLOSSARY.md)",
+                            })
 
             if rel.endswith(".md"):
                 cleaned = FENCED_CODE_PATTERN.sub("", text)
@@ -192,6 +231,7 @@ def audit_repository(
         "binary_files": binaries,
         "denylist_active": bool(denylist_terms),
         "denylist_entries_checked": len(denylist_terms),
+        "retired_terms_checked": len(retired_terms),
         "living_constraints_status": living_report.get("status") if living_report else "skipped",
         "blocking_findings_count": len(findings),
         "blocking_findings": findings,

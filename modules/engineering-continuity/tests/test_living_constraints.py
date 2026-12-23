@@ -23,8 +23,8 @@ class LivingConstraintsTests(unittest.TestCase):
                 "Follow Observe -> Propose -> Ratify -> Verify when upstream knowledge changes.\n",
                 encoding="utf-8",
             )
-            (root / "docs" / "decisions" / "ADR-0001-example.md").write_text(
-                "# ADR-0001\n- **Verified**: 2026-12-01\n\n## Review Triggers\n- Major protocol shift.\n",
+            (root / "docs" / "decisions" / "ADR-1-example.md").write_text(
+                "# ADR-1\n- **Verified**: 2026-12-01\n\n## Review Triggers\n- Major protocol shift.\n",
                 encoding="utf-8",
             )
             report = audit_repository(root, today=date(2026, 12, 9))
@@ -43,14 +43,14 @@ class LivingConstraintsTests(unittest.TestCase):
                 "# AGENTS.md\nVerified: 2026-01-01\nReview-After-Days: 60\n",
                 encoding="utf-8",
             )
-            (root / "docs" / "decisions" / "ADR-0002-ossified.md").write_text(
-                "# ADR-0002\n- Verified: 2026-12-05\n\n## Decision\nNo review trigger section.\n",
+            (root / "docs" / "decisions" / "ADR-2-ossified.md").write_text(
+                "# ADR-2\n- Verified: 2026-12-05\n\n## Decision\nNo review trigger section.\n",
                 encoding="utf-8",
             )
             report = audit_repository(root, today=date(2026, 12, 9))
             self.assertEqual(report["status"], "review_recommended")
             self.assertIn("AGENTS.md", report["stale_files"])
-            self.assertIn("docs/decisions/ADR-0002-ossified.md", report["missing_review_triggers"])
+            self.assertIn("docs/decisions/ADR-2-ossified.md", report["missing_review_triggers"])
             self.assertFalse(report["governance_checks"]["tier0_invariants_declared"])
             self.assertFalse(report["governance_checks"]["agent_evolution_duty_declared"])
 

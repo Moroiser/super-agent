@@ -44,7 +44,7 @@ Super Agent 正位于三条可核验行业主线的交汇处：
 - **多 AI Agent 协作工程实践** — 一线工程实践（如 **数字生命卡兹克 / `KKKKhazix/khazix-skills`（`agent-cast`）** 所普及的多模型分工协作）证明了让不同优势模型协同规划、编码与审校的价值。Super Agent 进一步将其泛化为**模型中立、跨设备的动态接续协议**，不把任何厂商绑死在固定岗位上。
 - **万物模块化与插件化生态共振（`DSH` 与 `AIHOT`）** — 与 **[DeepSeek Harness (`deepseek-ai/deepseek-harness`, `dsh-superagent-prototype`)](https://github.com/deepseek-ai/deepseek-harness)** 的“一切皆插件（`#dsh-plugin`）”架构不谋而合，并自然衔接 **[AIHOT](https://github.com/KKKKhazix/AIHOT)** 等成熟社区项目——即使未来大模型让写代码越来越廉价，复用成熟上游依然是最省心、最可靠的可持续路线。
 
-| 对比维度 | 手动切窗口复制粘贴 | 私有魔改单体系统 | **Super Agent (Morois)** |
+| 对比维度 | 手动切窗口复制粘贴 | 私有魔改单体系统 | **Super Agent** |
 |---|:---:|:---:|:---:|
 | 跨 Agent / 跨设备交接 | 人工搬运上下文 | 绑定单一客户端 | **带版本号 `ANECA` + `AGENTS.md` + `MCP`** |
 | 模型与客户端自由度 | 切换摩擦大 | 写死特定 SDK | **Agent 中立，零厂商锁死** |
@@ -90,7 +90,7 @@ Super Agent 正位于三条可核验行业主线的交汇处：
 | **插件化 Agent 运行时** | **[DeepSeek Harness (`dsh`)](https://github.com/deepseek-ai/deepseek-harness)**（`#dsh-plugin`） | 原生运行与升级，不魔改并入 Core |
 | **领域情报流引擎** | **[AIHOT](https://github.com/KKKKhazix/AIHOT)**（参考样板）或 RSS/Atom / 其他自定义信源 | 基于能力的 [Field Pack 契约](docs/FIELD-PACK-CONTRACT.md)——不同领域可各自选用不同架构，并按信源实际能力自定义是否挂载 `应用 / 后台 / 飞轮` 等快捷入口 |
 | **便携主机运维** | 内置 **便携控制台** + **MCP Operator**（`modules/server-infrastructure/`） | 零构建控制台 + 默认拒绝安全边界 |
-| **卫星伴生项目** | [`feed-twin`](https://github.com/Moroiser/feed-twin)（个人注意力代理与信息流蒸馏）、[`monte-carlo-transport`](https://github.com/Moroiser/monte-carlo-transport)（粒子输运物理不变量） | 独立公开仓库演进，通过开放契约与 `Super Agent` 互补 |
+| **伴生仓库** | 按 GitHub 主题标签自动聚合：[`topic:super-agent`](https://github.com/search?q=user%3AMoroiser+topic%3Asuper-agent&type=repositories) | 独立公开仓库演进，通过开放契约互联（不在文档手工维护静态列表） |
 | **个人与专业应用** | 原生开源图库、科研工具、笔记库、运维面板 | 经部署者私有 Overlay 挂载，与公共框架零耦合 |
 
 ---
@@ -142,7 +142,9 @@ super-agent/
 
 ## 文档导航
 
-- [理论纲领：加速 AI 时代的个人基础设施与活实践体系](docs/THEORETICAL-FOUNDATIONS.zh-CN.md) · [Theoretical Charter (EN)](docs/THEORETICAL-FOUNDATIONS.md) — **纲领与实践（Charter & Praxis）**双向闭环、战略性搁置与门槛窗口、分形模块论、全时感知与跨模块 Agent 交接、人类短期抗衡前沿（高维时空综合与具身人际服务）及底层不变量
+- [理论纲领：加速 AI 时代的个人基础设施与活实践体系](docs/THEORETICAL-FOUNDATIONS.zh-CN.md) · [Theoretical Charter (EN)](docs/THEORETICAL-FOUNDATIONS.md) — **纲领与实践**治理、三元投入纪律（战略性搁置 / 当下可用性打磨 / 门槛窗口）、分形模块论、人类责任主体账本与底层不变量
+- [思想库（非规范）](docs/PERSPECTIVES.zh-CN.md) · [Perspectives (EN)](docs/PERSPECTIVES.md) — 艺术与游戏审美祛魅、认知信号危机、可验证履历 × 责任担当与就业/私域社交演进假说（非执行规则）
+- [唯一命名词表与退役词门禁](docs/GLOSSARY.md) — 全生态规范命名、`lucide-react` 图标映射与自动化退役词审计
 - [多入口 AI Agent 接续实战手册](docs/MULTI-ENTRY-CONTINUITY.md) — 本机多客户端 / 网页版 ChatGPT & Gemini 桥接 / 自建轻量中转站
 - [系统架构详解（简体中文）](docs/ARCHITECTURE.zh-CN.md) · [Architecture Guide (EN)](docs/ARCHITECTURE.md)
 - [活约束与受治理自优化](docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md)
