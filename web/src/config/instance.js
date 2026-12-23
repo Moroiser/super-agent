@@ -27,5 +27,4 @@ export const instance = Object.freeze({
   )),
   publicOrigin: String(compiled.publicOrigin || "https://www.example.org"),
   uiLocale: String(compiled.uiLocale || "en").trim() || "en",
-  legacySessionKeys: Object.freeze(csv(compiled.legacySessionKeys || "")),
 });

@@ -5,7 +5,7 @@ import React, {
   useState,
   useRef,
 } from "react";
-import { api, readSession, SESSION_KEY, COMPAT_SESSION_KEYS } from "./api";
+import { api, readSession, SESSION_KEY } from "./api";
 const Context = createContext(null);
 export function Provider({ children }) {
   const [session, setSession] = useState(readSession),
@@ -14,10 +14,7 @@ export function Provider({ children }) {
     [compose, setCompose] = useState(null);
   function save(value) {
     if (value) localStorage.setItem(SESSION_KEY, JSON.stringify(value));
-    else {
-      localStorage.removeItem(SESSION_KEY);
-      for (const prior of COMPAT_SESSION_KEYS) localStorage.removeItem(prior);
-    }
+    else localStorage.removeItem(SESSION_KEY);
     setSession(value);
   }
   useEffect(() => {
@@ -52,7 +49,7 @@ export function Provider({ children }) {
   }, [session?.token]);
   useEffect(() => {
     const listener = (e) => {
-      if (e.key === SESSION_KEY || COMPAT_SESSION_KEYS.includes(e.key)) {
+      if (e.key === SESSION_KEY) {
         setSession(readSession());
         setCompose(null);
       }

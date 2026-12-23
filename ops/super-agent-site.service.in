@@ -11,8 +11,6 @@ Environment=NODE_ENV=production
 Environment=PORT=3010
 Environment=SUPER_AGENT_DATA_DIR=@@STATE_ROOT@@/core
 EnvironmentFile=-@@STATE_ROOT@@/core/ai.env
-# Legacy production compatibility; new installs should use ai.env.
-EnvironmentFile=-@@STATE_ROOT@@/core/minimax.env
 ExecStart=@@NODE_BIN@@ src/server.js
 Restart=on-failure
 RestartSec=3

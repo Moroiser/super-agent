@@ -179,7 +179,6 @@ function RecordTable({ label, columns, rows, primaryColumn }) {
 
 function ProjectRecords() {
   const state = useResource("/api/me/project-records");
-  const legacy = useResource("/api/me/legacy-slots");
   const names = {
     "example-app": "Example Standalone App",
     "example-tool": "Example Native Workbench",
@@ -207,19 +206,6 @@ function ProjectRecords() {
       {!state.loading && !state.error && !state.data?.length && (
         <Empty>还没有使用记录。进入项目后会自动记录。</Empty>
       )}
-      {Boolean(legacy.data?.length) && (
-        <div className="legacy-records">
-          <h3 className="section-card-title">旧站服务记录</h3>
-          <p className="muted">迁移保留的原账号起止日期，仅本人可见。</p>
-          {legacy.data.map((item) => (
-            <div className="service-row" key={item.id}>
-              <span>{date(item.starts_at)} — {date(item.expires_at)}</span>
-              <small>{new Date(item.expires_at) > new Date() ? "有效期内" : "已到期"}</small>
-            </div>
-          ))}
-        </div>
-      )}
-      <Status {...legacy} />
     </section>
   );
 }

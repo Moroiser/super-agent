@@ -8,7 +8,7 @@
 
 Technology cycles are compressing faster than traditional engineering roadmaps can survive. Vertical stacks that once took small teams two years to hand-craft—from fragile multi-hop prompt pipelines to narrow robotic control loops—are increasingly absorbed within months by each new generation of general foundation models.
 
-**Super Agent** does not compete with foundation models, nor does it aim to grow into a sprawling private monolith. It establishes a bidirectional **Charter & Praxis** system to answer one durable question: **as AI accelerates toward automating everything, what should individuals and small teams publish and compound so their work stays valuable after the next model release?**
+**Super Agent** does not compete with foundation models, nor does it aim to grow into a sprawling private monolith. It establishes a bidirectional **Charter & Praxis** system to answer one durable question: **as AI accelerates toward automating execution, what should individuals and small teams publish, protect, and compound so their work—and human agency—stays valuable after the next model release?**
 
 ---
 
@@ -19,11 +19,11 @@ Rules frozen around last quarter's assumptions ossify into dogma; workflows unmo
 | Tier | Layer | Scope | Evolution & Verification |
 |---|---|---|---|
 | **L0 · Hard Invariants** | *Constitutional Floor* | Data sovereignty, fail-closed security, public/private zero-leak gate, honest verification ([`AGENTS.md`](../AGENTS.md) §1) | Never auto-relaxed; requires explicit human security review |
-| **L1 · Theoretical Charter** | *Worldview & First Principles* | This document: Strategic Deferral & Friction Window, Fractal Module Model, Ambient Capture & Federated Handoff, Human Frontiers & Enduring Invariants | Stamped with `Verified` dates and `Review Triggers`; **explicitly epochal and falsifiable** |
+| **L1 · Theoretical Charter** | *Worldview & First Principles* | This document: Strategic Deferral & Friction Window, Fractal Module Model, Ambient Capture & Federated Handoff, High-Dimensional Taste & Post-Scarcity Human Differentiation, Enduring Invariants | Stamped with `Verified` dates and `Review Triggers`; **explicitly epochal and falsifiable** |
 | **L2 · Architecture Contracts** | *Enforceable Seams* | Public/private boundary ([`ARCHITECTURE-BOUNDARY.md`](ARCHITECTURE-BOUNDARY.md)), Field Pack schema, visual system ([`DESIGN.md`](../DESIGN.md)) | Translates charter principles into machine-checked contracts and tests |
 | **L3 · Living Praxis** | *Workflows & Benchmarks* | Operational workflows, cross-agent `ANECA` handoffs, and dated living metrics (e.g., *Turns-to-Quality*) | Runs daily; when practice hits friction or metrics shift, feeds back via `Observe → Propose → Ratify → Verify` ([`EVOLUTION-AND-LIVING-CONSTRAINTS.md`](EVOLUTION-AND-LIVING-CONSTRAINTS.md)) to **revise L1** |
 
-> **Epistemic Humility (Epochal Scope)**: Human judgment about technological and organizational trajectories is bounded by its era. Items marked **Epochal Thesis** below are falsifiable working hypotheses for the current phase—not eternal laws. Whenever primary evidence or real workflow outcomes supersede an assumption, collaborating agents are expected to propose an update for human ratification.
+> **Epistemic Humility (Epochal Scope)**: Human judgment about technological and social trajectories is bounded by its era. Items marked **Epochal Thesis** or **Epochal Frontier** below are falsifiable working hypotheses for the current phase—not eternal laws. Whenever primary evidence or real workflow outcomes supersede an assumption, collaborating agents are expected to propose an update for human ratification.
 
 ---
 
@@ -35,7 +35,7 @@ From this follows a paired engineering discipline—**Strategic Deferral** (info
 
 1. **Strategic Deferral**: When a hard capability gap demands months of brittle glue code today, do not burn your health and focus grinding through it. Clarify the intent, safeguard your data, live well, and step back—within months, general AI models often absorb that complexity outright.
 2. **The Friction Window**: Deferral is not passive waiting. Today's AI stack still carries tangible friction—cross-region routing, fragmented local runtimes, and non-unified personal context. **Opportunity lives inside friction**: building a clean, unified personal chassis *while this friction exists* yields asymmetric leverage. Once every layer compresses into a zero-friction consumer product spoon-fed to everyone, the early structural advantage is already gone.
-3. **"Turns-to-Quality" as a Living Metric (*Epochal Benchmark*)**: As of `2026-12`, producing a genuinely high-craft few-minute video through AI workflows still routinely requires **~50 turns** of iterative steering. Measuring *turns-to-quality* quantifies real workflow friction—yet it must be treated as a **decaying living benchmark** that may compress to a handful of turns within weeks or months (or even as you read this). Super Agent logs such thresholds as dated review triggers, never as permanent dogma.
+3. **"Turns-to-Quality" as a Living Metric (*Epochal Benchmark*)**: As of `2026-12`, producing a genuinely high-craft few-minute video through AI workflows still routinely requires **~50 turns** of iterative steering. Measuring *turns-to-quality* quantifies real workflow friction—yet it must be treated as a **decaying living benchmark** that may compress to a handful of turns within weeks or months. Super Agent logs such thresholds as dated review triggers, never as permanent dogma.
 
 | Dimension | Model-Absorbable Complexity (Defer or Wrap Thinly) | Structural Invariants (Invest & Compound) |
 |---|---|---|
@@ -73,21 +73,50 @@ From 24/7 wearable audio recorders and live meeting transcription to group-chat 
 2. **Scoped Context Enrichment (Not Indiscriminate Exposure)**: Organizations are deploying departmental agents that continuously synthesize internal context, creating a high-density **Context-Enriched State**. Crucially, unconstrained all-to-all sharing produces permission blast radius and noise; durable enterprise systems require **role-scoped context projection + tamper-evident audit trails + explicit approval gates**.
 3. **Federated Agent-to-Agent Handoff**: Routine cross-team and cross-company coordination is poised to shift from manual alignment meetings to **bounded Agent-to-Agent protocol rooms**—where Team A's Agent and Team B's Agent exchange verified context, check interfaces, and draft proposals, escalating only binding decisions and approvals to human owners. `ANECA` provides the continuity substrate to scale from single-owner multi-device handoffs toward federated inter-module handoffs.
 4. **Staged Evolution of Governance & Talent (*Epochal Thesis · Verified: 2026-12-24*)**:
-   - **Early Stage (High Context, Thin Guardrails)**: Wide agent permissions paired with immature approval and audit rails create large blast radii → organizations heavily prize **AI-literate, high-responsibility operators** whose personal rigor contains operational risk;
-   - **Mature Stage (Approval, Audit & Rollback Closed-Loop)**: Once role-based permissions, automated approval gates, tamper-evident audits, and verification pipelines become default infrastructure → talent demand shifts back toward **intent framing, high-dimensional aesthetic judgment, cross-boundary synthesis, and exception arbitration**.
+   - **Early Stage (High Context, Thin Guardrails)**: Wide agent permissions paired with immature approval and audit rails create large blast radii → organizations heavily prize **AI-literate, high-conscientiousness operators** whose personal rigor contains operational risk;
+   - **Mature Stage (Approval, Audit & Rollback Closed-Loop)**: Once role-based permissions, automated approval gates, tamper-evident audits, and verification pipelines become default infrastructure → talent demand shifts toward **intent framing, high-dimensional aesthetic & systems judgment, cross-boundary synthesis, and exception arbitration**.
 
 ---
 
-## 4. Near-Term Human Frontiers & Enduring Invariants
+## 4. High-Dimensional Taste, Post-Scarcity Human Differentiation & Social Restructuring
 
-Smart long-term investment distinguishes sharply between **near-term human competitive frontiers (living boundaries)** and **structural/biological invariants that endure or strengthen as AI scales**:
+When generative AI drives the marginal cost of conventional cognitive output toward zero, the question shifts from *"what tasks can humans still out-compute?"* to a deeper scientific question: **what fundamentally differentiates one human from another, and how does that reshape art, employment, and private relationships?**
 
-### 4.1 Near-Term Human Competitive Frontiers (*Epochal Frontier · Verified: 2026-12-24*)
+### 4.1 High-Dimensional Synthesis & De-Mystifying "Taste" (*Epochal Frontier · Verified: 2026-12-24*)
 
-1. **High-Dimensional Spatiotemporal Synthesis**: In fixed, low-dimensional deterministic domains—numerical computation, formal optimization, narrow spatial search, boilerplate code—computers and AI decisively outperform humans. Yet in **ultra-high-dimensional, non-deterministic creative synthesis**—such as film/video direction, visual pacing, stylistic coherence, and instantaneous spatiotemporal & pixel-level aesthetic coupling where information density and intent are deeply entangled—top directors, producers, and artists retain a meaningful near-term edge against pure automation.
-2. **Embodied Interpersonal & Affective Services**: Services grounded in physical human presence, tactile warmth, vocal intimacy, and psychological trust (e.g., therapeutic massage, hands-on caregiving, in-person accompaniment) remain psychologically irreplaceable by machines over the foreseeable horizon.
+In fixed, low-dimensional deterministic domains—numerical computation, formal optimization, bounded spatial search, boilerplate code—computers and AI decisively outperform humans. Yet in **ultra-high-dimensional, non-deterministic synthesis**—such as **film/video direction, visual art, and game design & development**—top creators retain a real near-term competitive frontier against pure automation.
 
-### 4.2 Enduring Invariants
+"Aesthetic taste" is often dismissed as mystical, yet cognitive science and sociology decompose it into three concrete mechanisms that current probabilistic models struggle to replicate end-to-end:
+
+1. **Tacit Subsidiary-to-Focal Integration (Michael Polanyi)**: *"We know more than we can tell."* Judging why a game's jump physics *feels right* (kinesthetics, input latency, camera shake, audio decay, level geometry) or why a film cut sustains dread requires simultaneously integrating thousands of coupled sensory, temporal, and emotional cues that cannot be losslessly flattened into a prompt.
+2. **Long-Horizon Global Coherence vs. Stochastic Drift**: Generative models excel at local high-density beauty, yet across a 2-hour film or a 40-hour interactive game world they suffer from *stochastic drift*—subtle decay of thematic, mechanical, visual, and pacing consistency. Top directors and game designers act as **high-dimensional boundary setters**, enforcing global aesthetic and structural coherence across time.
+3. **Embodied Cultural Capital vs. Machine Habitus (Pierre Bourdieu)**: Authentic taste is rooted in lived cultural context, friction, and deliberate boundary-breaking (*habitus*), whereas models trained on population distributions gravitate toward a statistical consensus (*machine habitus*—polished yet subtly averaged).
+
+### 4.2 Post-Scarcity Human Differentiation: What Actually Separates Humans?
+
+In labor economics, **Michael Spence's Signaling Theory** shows that credentials (degrees, polished essays, coding tests, static portfolios) function only when they are *costly to fake*. Generative AI triggers a **Cognitive Signaling Crisis**: static knowledge artifacts deflate rapidly because anyone can synthesize an impressive output in seconds.
+
+Once synthetic cognitive polish is stripped away, human differentiation converges on **four irreducible axes**:
+
+| Differentiation Axis | Scientific Grounding | Why AI Cannot Easily Commoditize It |
+|---|---|---|
+| **1. Hard Physiological & Embodied Variance** | Moravec's Paradox; embodied cognition & affective neuroscience | Sensorimotor agility, physical stamina, real-world presence, tactile warmth, vocal intimacy, and face-to-face psychological safety (e.g., bodywork, caregiving, in-person mentorship) remain biologically grounded |
+| **2. Verifiable Lived History & Skin in the Game** | Spence Costly Signaling; handicap principle & institutional accountability | Time-indexed real-world execution, reputation built under non-zero friction, and the legal/moral capacity to **bear irreversible consequences** for decisions—none of which can be zero-cost generated |
+| **3. Personality & Character Architecture** | Big Five / HEXACO personality psychology; organizational behavior | **Conscientiousness** (reliability, adversarial verification, disciplined stewardship of probabilistic AI agents), **Emotional Stability** under ambiguity, **Openness** to novel synthesis, and **High Agency** (autonomous intent framing and ownership) become primary differentiators |
+| **4. High-Dimensional Taste & Relational Resonance** | Polanyi tacit knowledge; Bourdieu cultural capital; social attachment | Situated judgment over *what is worth building* and genuine psychological chemistry between living people |
+
+### 4.3 Structural Transformation of Employment & Private Interaction (*Epochal Thesis · Verified: 2026-12-24*)
+
+Because cognitive execution is no longer scarce, **human-to-human contact is undergoing a structural phase change** in both public and private spheres:
+
+1. **Employment Shifts from Output Screening to Character & Agency Verification**:
+   - Traditional hiring tested *static cognitive production* (resumes, take-home essays, routine algorithmic drills)—all now cheaply spoofable.
+   - Post-scarcity hiring increasingly selects for **Conscientiousness** (can this person be trusted to audit, govern, and stop a probabilistic AI before it causes damage?), **High Agency** (do they define real problems without waiting for prompts?), **Taste & Global Coherence** (can they recognize excellence amid abundant AI mediocrity?), and **Verifiable Skin-in-the-Game Track Records**.
+2. **Private & Social Relationships Shed Transactional Utility**:
+   - Historically, a large fraction of human social ties served practical informational, logistical, or shallow conversational functions. As personal AI absorbs routine assistance and frictionless small talk, **purely utilitarian or performative social ties lose their structural glue**.
+   - What remains—and rises sharply in value—is **unmediated embodied presence, character compatibility, emotional trust, and shared lived friction**. Private contact becomes sparser in shallow volume yet far higher in psychological depth, authenticity, and personality alignment.
+
+### 4.4 Enduring Structural & Biological Invariants
 
 1. **Physical Infrastructure Demand Grows**: Stronger AI does not reduce demand for **reliable electricity** or **network bandwidth**; it structurally amplifies both.
 2. **Human Visual Cognition Is a Biological Invariant**: AI may reason across thousands of latent dimensions, yet its conclusions **must still terminate at human eyes and human judgment**. Human visual perception and working memory do not double every six months. Consequently, timeless visual principles—**simplicity, clear hierarchy, intuitive comprehension, high data-ink ratio (Edward Tufte), overview-first exploration (Ben Shneiderman), and jitter-free stability**—outlive every model generation. This is why Super Agent treats [`DESIGN.md`](../DESIGN.md) and [`docs/UI-DESIGN-SYSTEM.md`](UI-DESIGN-SYSTEM.md) as evergreen core assets rather than disposable styling.
@@ -119,7 +148,8 @@ Super Agent serves as the calm, minimal **Mother Chassis**, surrounded by focuse
 ## Review Triggers
 
 Revisit and revise this Theoretical Charter (`Observe → Propose → Ratify → Verify`) whenever:
-1. **Living Metrics Shift by an Order of Magnitude**: e.g., *Turns-to-Quality* for high-craft short video compresses drastically, or multimodal spatiotemporal consistency crosses a generational threshold;
+1. **Living Metrics Shift by an Order of Magnitude**: e.g., *Turns-to-Quality* for high-craft short video compresses drastically, or multimodal long-horizon consistency in film/game generation crosses a generational threshold;
 2. **Capture & Agent Protocols Standardize**: OS-level computer/phone-use agents, open wearable context protocols, or federated Agent-to-Agent approval/handoff standards achieve broad adoption;
-3. **Physical Module Seams Mature**: Open cross-vendor protocols emerge for embodied site control, warranting a dedicated physical contract layer at L2;
-4. **Praxis Feedback Contradicts Theory**: Daily workflows or satellite deployments produce repeated primary evidence invalidating any epochal thesis above.
+3. **Signaling & Verification Norms Shift**: Cryptographic provenance, verified work-graph credentials, or new hiring/social trust protocols substantially alter the post-scarcity signaling landscape;
+4. **Physical Module Seams Mature**: Open cross-vendor protocols emerge for embodied site control, warranting a dedicated physical contract layer at L2;
+5. **Praxis Feedback Contradicts Theory**: Daily workflows or satellite deployments produce repeated primary evidence invalidating any epochal thesis above.

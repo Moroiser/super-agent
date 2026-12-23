@@ -70,16 +70,6 @@ if (!values["prepare-only"]) {
   const result = spawnSync("dsh", ["plugin","--profile",values.profile,"add", ...install],{stdio:"inherit"});
   if (result.error) throw result.error;
   if (result.status !== 0) process.exit(result.status || 1);
-  // Retire only the previous Super Agent community bundles after installing their replacement.
-  const profileRoot = join(process.env.DSH_HOME || join(homedir(), ".dsh"), "profiles", values.profile);
-  const profile = JSON.parse(readFileSync(join(profileRoot, "package.json"), "utf8"));
-  const legacy = ["dsh-super-agent-main-community", "dsh-super-agent-self-community"]
-    .filter(name => Object.hasOwn(profile.dependencies || {}, name));
-  if (legacy.length) {
-    const removed = spawnSync("dsh", ["plugin", "--profile", values.profile, "remove", ...legacy], {stdio:"inherit"});
-    if (removed.error) throw removed.error;
-    if (removed.status !== 0) process.exit(removed.status || 1);
-  }
   if (list.some(p => p.kind !== "community" && p.embed !== false) && enableSidebarBrowser(values.profile))
     console.log("Enabled the native DSH Sidebar Browser; restart this profile to apply it.");
 }

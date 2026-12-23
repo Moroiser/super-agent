@@ -1,26 +1,9 @@
 import { PRODUCT_EVENT_NAMESPACE } from "../../../shared/identity.js";
-import { instance } from "../config/instance.js";
 export const SESSION_KEY = "super_agent_session_v2";
 export const NAVIGATION_EVENT = PRODUCT_EVENT_NAMESPACE + "navigation";
-// Compatibility: browser sessions issued before the brand rename remain valid.
-export const LEGACY_SESSION_KEY = "super_agent_session_legacy_v2";
-export const ANCIENT_SESSION_KEY = "super_agent_session_legacy_v1";
-export const COMPAT_SESSION_KEYS = Object.freeze([...new Set([LEGACY_SESSION_KEY, ANCIENT_SESSION_KEY, ...(instance.legacySessionKeys || [])])]);
 export function readSession() {
   try {
-    let raw = localStorage.getItem(SESSION_KEY);
-    if (!raw) {
-      for (const oldKey of COMPAT_SESSION_KEYS) {
-        raw = localStorage.getItem(oldKey);
-        if (raw) {
-          // Retain existing authenticated sessions while adopting the new name.
-          localStorage.setItem(SESSION_KEY, raw);
-          break;
-        }
-      }
-    }
-    if (raw) for (const oldKey of COMPAT_SESSION_KEYS) localStorage.removeItem(oldKey);
-    return JSON.parse(raw || "null");
+    return JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
   } catch {
     return null;
   }
@@ -46,13 +29,9 @@ export async function api(path, { method = "GET", body, signal } = {}) {
   if (financial) {
     const fingerprint = await idempotencyFingerprint(session?.id, path, body);
     pendingKey = SESSION_KEY + ".pending." + fingerprint;
-    const legacySuffix = ".pending." + session?.id + ":" + path + ":" + JSON.stringify(body || {});
-    const legacyKeys = [SESSION_KEY, ...COMPAT_SESSION_KEYS].map((name) => name + legacySuffix);
     let key = localStorage.getItem(pendingKey);
-    for (const prior of legacyKeys) key ||= localStorage.getItem(prior);
     if (!key) key = globalThis.crypto.randomUUID();
     localStorage.setItem(pendingKey, key);
-    for (const prior of legacyKeys) localStorage.removeItem(prior);
     headers["Idempotency-Key"] = key;
   }
   if (body && !(body instanceof FormData))

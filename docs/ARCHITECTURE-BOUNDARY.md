@@ -57,7 +57,7 @@ Before building or modifying any component, compare four options across full lif
 
 ## Review Triggers
 
-Revisit this ADR whenever:
+Revisit this architecture contract whenever:
 1. Dynamic runtime plugin/Field Pack loading replaces build-time registry composition;
 2. Multi-tenant hosted deployment becomes a primary goal (today Super Agent optimizes for sovereign personal/small-team self-hosting);
 3. Cross-agent standards (`AGENTS.md`, `MCP`, `Interoperable Context`) supersede `ANECA`'s local handoff model.

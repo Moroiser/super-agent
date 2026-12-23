@@ -72,16 +72,6 @@ export function nativeRoutes(router, c, guestAuth, auth = guestAuth, dsaOwnerOnl
     }),
   );
 
-  router.get("/me/legacy-slots", auth, (req, res) =>
-    res.json({
-      success: true,
-      data: c.all(
-        "SELECT id,starts_at,expires_at FROM past_slots WHERE user_id=? ORDER BY starts_at DESC,id DESC",
-        req.user.id,
-      ),
-    }),
-  );
-
   router.post("/native/:project/session", guestAuth, (req, res) => {
     const id = req.params.project;
     const policy = nativeProjectPolicy[id];

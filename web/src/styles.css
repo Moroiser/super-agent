@@ -39,7 +39,7 @@ a {
   text-decoration: none;
 }
 a:hover {
-  color: var(--jade);
+  color: var(--color-accent);
 }
 button:focus-visible,
 a:focus-visible {
@@ -51,7 +51,7 @@ textarea,
 select {
   border: 1px solid var(--color-line-strong);
   background: var(--color-surface);
-  color: var(--ink);
+  color: var(--color-ink);
   padding: 8px 10px;
   border-radius: 6px;
   max-width: 100%;
@@ -64,7 +64,7 @@ select {
 input:focus,
 textarea:focus,
 select:focus {
-  border-color: var(--jade);
+  border-color: var(--color-accent);
   box-shadow: 0 0 0 3px var(--color-accent-soft);
 }
 label {
@@ -85,7 +85,7 @@ p {
 h1,
 h2,
 h3 {
-  font-family: var(--serif);
+  font-family: var(--font-ui);
   font-weight: 600;
   line-height: 1.45;
 }
@@ -99,11 +99,11 @@ h3 {
 }
 small {
   font-size: var(--text-xs);
-  color: var(--muted);
+  color: var(--color-muted);
 }
 hr {
   border: 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--color-line);
   margin: 18px 0;
 }
 code {
@@ -118,9 +118,9 @@ code {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border: 1px solid var(--jade);
+  border: 1px solid var(--color-accent);
   border-radius: 6px;
-  background: var(--jade);
+  background: var(--color-accent);
   padding: 8px 14px;
   color: #ffffff;
   font-size: var(--text-sm);
@@ -137,7 +137,7 @@ code {
   transform: none;
 }
 .button.secondary {
-  color: var(--ink);
+  color: var(--color-ink);
   background: transparent;
   border-color: var(--color-line-strong);
 }
@@ -159,11 +159,11 @@ code {
 .text-button {
   background: none;
   border: 0;
-  color: var(--jade);
+  color: var(--color-accent);
   padding: 8px 0;
 }
 .muted {
-  color: var(--muted);
+  color: var(--color-muted);
   font-size: var(--text-sm);
 }
 .error {
@@ -174,14 +174,14 @@ code {
   overflow-wrap: anywhere;
 }
 .success {
-  color: var(--jade);
+  color: var(--color-accent);
 }
 .loading {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 24px 4px;
-  color: var(--muted);
+  color: var(--color-muted);
 }
 .spin {
   animation: spin 1.2s linear infinite;
@@ -193,7 +193,7 @@ code {
 }
 .empty {
   padding: 50px 22px;
-  color: var(--muted);
+  color: var(--color-muted);
   text-align: center;
   font-size: 14px;
   line-height: 2;
@@ -202,7 +202,7 @@ code {
   width: 185px;
   position: fixed;
   inset: 0 auto 0 0;
-  border-right: 1px solid var(--line);
+  border-right: 1px solid var(--color-line);
   display: flex;
   flex-direction: column;
   padding: 26px 0 22px;
@@ -223,7 +223,7 @@ code {
   letter-spacing: 0.5px;
 }
 .brand small {
-  font: 10px/1.6 var(--serif);
+  font: 10px/1.6 var(--font-ui);
   letter-spacing: 5px;
 }
 .seal {
@@ -248,7 +248,7 @@ code {
   align-items: center;
   gap: 17px;
   padding: 13px 26px;
-  font-family: var(--serif);
+  font-family: var(--font-ui);
   font-size: 18px;
   border-left: 3px solid transparent;
   transition: 0.18s;
@@ -261,14 +261,14 @@ code {
 }
 .sidebar nav a.selected {
   background: linear-gradient(90deg, var(--color-accent-soft), transparent);
-  border-left-color: var(--jade);
+  border-left-color: var(--color-accent);
   color: var(--color-accent-hover);
 }
 .rail-poem {
   margin: auto 0 24px;
   text-align: center;
   letter-spacing: 6px;
-  font-family: var(--serif);
+  font-family: var(--font-ui);
   font-size: 11px;
   line-height: 2.6;
   color: var(--color-muted);
@@ -292,7 +292,7 @@ code {
   z-index: var(--layer-page-nav);
 }
 .breadcrumb {
-  font-family: var(--serif);
+  font-family: var(--font-ui);
   font-size: 14px;
   white-space: nowrap;
 }
@@ -307,7 +307,7 @@ code {
   margin-left: auto;
   max-width: 340px;
   width: 28%;
-  border: 1px solid var(--line);
+  border: 1px solid var(--color-line);
   border-radius: 6px;
   background: var(--color-subtle);
   padding-left: 12px;
@@ -326,8 +326,8 @@ code {
   font-size: 12px;
 }
 .topbar > .button:not(.secondary) {
-  background: var(--bronze);
-  border-color: var(--bronze);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
 }
 .user-button {
   display: flex;
@@ -374,7 +374,7 @@ code {
   margin: 0 0 5px;
 }
 .page-head p {
-  font-family: var(--serif);
+  font-family: var(--font-ui);
   font-size: 17px;
   color: var(--color-muted);
   margin: 0;
@@ -382,7 +382,7 @@ code {
 }
 .head-poem {
   writing-mode: vertical-rl;
-  font-family: var(--serif);
+  font-family: var(--font-ui);
   font-size: 12px;
   color: var(--color-tertiary);
   letter-spacing: 8px;
@@ -391,7 +391,7 @@ code {
 .tabs {
   display: flex;
   align-items: stretch;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--color-line);
   gap: 22px;
   min-height: 47px;
   margin-bottom: 20px;
@@ -406,10 +406,10 @@ code {
   transition: 0.18s;
 }
 .tabs button:hover {
-  color: var(--jade);
+  color: var(--color-accent);
 }
 .tabs button.selected {
-  border-bottom-color: var(--bronze);
+  border-bottom-color: var(--color-accent);
   color: var(--color-muted);
   font-weight: 600;
 }
@@ -420,7 +420,7 @@ code {
 }
 .feed-controls {
   display: flex;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--color-line);
   margin-bottom: 18px;
   align-items: center;
   justify-content: space-between;
@@ -437,7 +437,7 @@ code {
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  color: var(--muted);
+  color: var(--color-muted);
 }
 .masonry {
   column-count: 3;
@@ -519,7 +519,7 @@ code {
   place-items: center;
   background: var(--color-selection);
   color: var(--color-accent);
-  font-family: var(--serif);
+  font-family: var(--font-ui);
   font-size: 14px;
   border: 1px solid var(--color-line);
 }
@@ -529,7 +529,7 @@ code {
   padding: 0;
   display: block;
   text-align: left;
-  font: 600 17px/1.5 var(--serif);
+  font: 600 17px/1.5 var(--font-ui);
   margin-bottom: 10px;
   width: 100%;
   overflow-wrap: anywhere;
@@ -557,7 +557,7 @@ code {
   border-radius: 5px;
 }
 .post-content {
-  font-family: var(--serif);
+  font-family: var(--font-ui);
   font-size: 13px;
   line-height: 1.8;
   white-space: pre-wrap;
@@ -642,7 +642,7 @@ code {
 }
 .tool-shortcut strong {
   display: block;
-  font-family: var(--serif);
+  font-family: var(--font-ui);
   font-size: 14px;
 }
 .tool-shortcut small {
@@ -667,7 +667,7 @@ code {
   inset: auto 0 0;
   padding: 25px 18px 18px;
   color: #ffffff;
-  font: 23px/1.8 var(--serif);
+  font: 23px/1.8 var(--font-ui);
   background: linear-gradient(transparent, rgb(15 23 42 / 78%));
 }
 .art-panel > div span {
@@ -682,7 +682,7 @@ code {
 .panel {
   padding: 25px;
   background: var(--color-surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--color-line);
   border-radius: 9px;
   margin: 22px 0;
 }
@@ -692,7 +692,7 @@ code {
 .tool-triptych {
   display: grid;
   grid-template-columns: 270px minmax(300px, 1fr) 280px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--color-line);
   border-radius: 6px;
   min-height: 410px;
   background: var(--color-subtle);
@@ -703,14 +703,14 @@ code {
   padding: 24px;
 }
 .data-pane {
-  border-left: 1px solid var(--line);
-  border-right: 1px solid var(--line);
+  border-left: 1px solid var(--color-line);
+  border-right: 1px solid var(--color-line);
 }
 .query-pane .button {
   width: 100%;
 }
 .result-list {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--color-line);
   margin-top: 22px;
   padding-top: 10px;
 }
@@ -725,11 +725,11 @@ code {
   padding: 10px 12px;
 }
 .result-list button.selected {
-  border-left-color: var(--bronze);
+  border-left-color: var(--color-accent);
   background: var(--color-selection);
 }
 .result-list strong {
-  font-family: var(--serif);
+  font-family: var(--font-ui);
   font-size: 18px;
 }
 .facts {
@@ -739,7 +739,7 @@ code {
   display: grid;
   grid-template-columns: minmax(105px, 1fr) minmax(0, 1.3fr);
   gap: 14px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--color-line);
   padding: 11px 6px;
 }
 .facts > div:nth-child(odd) {
@@ -788,17 +788,17 @@ code {
   display: flex;
   align-items: center;
   gap: 24px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--color-line);
   padding: 18px 15px;
 }
 .native-row > svg {
-  color: var(--jade);
+  color: var(--color-accent);
   stroke-width: 1.4;
 }
 .native-row strong {
   font:
     600 21px/1.5 Georgia,
-    var(--serif);
+    var(--font-ui);
   min-width: 130px;
 }
 .native-row p {
@@ -812,7 +812,7 @@ code {
   display: inline-flex;
   gap: 9px;
   align-items: center;
-  color: var(--jade);
+  color: var(--color-accent);
   font-size: 13px;
 }
 .native-row .external {
@@ -846,7 +846,7 @@ code {
 .table-scroll {
   overflow: auto;
   max-height: 540px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--color-line);
   border-radius: 4px;
 }
 table {
@@ -858,7 +858,7 @@ table {
 th,
 td {
   text-align: left;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--color-line);
   padding: 12px 16px;
 }
 th {
@@ -875,7 +875,7 @@ tbody tr:hover {
 }
 .source-line {
   font-size: 11px;
-  color: var(--muted);
+  color: var(--color-muted);
   word-break: break-all;
 }
 .formula {
@@ -900,7 +900,7 @@ tbody tr:hover {
   margin: 45px auto;
   padding: 55px;
   max-width: 650px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--color-line);
   background: #fff9;
   border-radius: 12px;
 }
@@ -908,7 +908,7 @@ tbody tr:hover {
   margin: 0 auto 20px;
 }
 .auth-gate p {
-  color: var(--muted);
+  color: var(--color-muted);
 }
 .actions {
   display: flex;
@@ -1051,7 +1051,7 @@ tbody tr:hover {
 }
 .unread {
   font-size: 10px;
-  background: var(--jade);
+  background: var(--color-accent);
   color: white;
   border-radius: 50%;
   padding: 1px 6px;
@@ -1061,7 +1061,7 @@ tbody tr:hover {
   align-items: center;
   gap: 14px;
   padding: 18px 4px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--color-line);
 }
 .person-row strong,
 .person-row small {
@@ -1100,7 +1100,7 @@ tbody tr:hover {
 .mail-row.unread-mail strong::before {
   content: "";
   display: inline-block;
-  background: var(--jade);
+  background: var(--color-accent);
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -1121,7 +1121,7 @@ tbody tr:hover {
   justify-content: space-between;
   gap: 20px;
   padding: 20px 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--color-line);
 }
 .service-row:last-child {
   border: 0;
@@ -1133,7 +1133,7 @@ tbody tr:hover {
   font: 500 48px/1.35 var(--font-ui);
   letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
-  color: var(--bronze);
+  color: var(--color-accent);
   padding-bottom: 30px;
 }
 .balance small {
@@ -1179,19 +1179,19 @@ tbody tr:hover {
   text-align: left;
   border: 0;
   border-left: 3px solid transparent;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--color-line);
   padding: 20px;
   background: transparent;
 }
 .news-list > button.selected {
-  border-left-color: var(--bronze);
+  border-left-color: var(--color-accent);
   background: #fff8;
 }
 .news-list h3 {
   margin: 8px 0;
 }
 .news-list p {
-  color: var(--muted);
+  color: var(--color-muted);
   font-size: 12px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -1203,7 +1203,7 @@ tbody tr:hover {
   top: 88px;
   background: var(--color-canvas);
   padding: 30px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--color-line);
   border-radius: 8px;
   max-height: calc(100vh - 125px);
   overflow: auto;
@@ -1213,7 +1213,7 @@ tbody tr:hover {
   line-height: 1.45;
 }
 .news-summary {
-  font: 15px/2 var(--serif);
+  font: 15px/2 var(--font-ui);
   margin: 25px 0;
   white-space: pre-wrap;
 }
@@ -1251,7 +1251,7 @@ tbody tr:hover {
   display: grid;
   grid-template-columns: 180px minmax(0, 1fr) 255px;
   min-height: 520px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--color-line);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -1289,7 +1289,7 @@ tbody tr:hover {
 }
 .editor-inspector {
   padding: 20px;
-  border-left: 1px solid var(--line);
+  border-left: 1px solid var(--color-line);
   font-size: 12px;
 }
 .issue {
@@ -1324,7 +1324,7 @@ tbody tr:hover {
   width: 460px;
   max-height: 88vh;
   overflow: auto;
-  color: var(--ink);
+  color: var(--color-ink);
 }
 .modal.wide {
   width: 660px;
@@ -1359,7 +1359,7 @@ tbody tr:hover {
   display: flex;
   gap: 12px;
   padding: 16px 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--color-line);
 }
 .comment p {
   white-space: pre-wrap;
@@ -1387,7 +1387,7 @@ tbody tr:hover {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--color-line);
   padding: 22px 40px;
   color: var(--color-muted);
   font-size: 10px;

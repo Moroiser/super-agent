@@ -266,16 +266,6 @@ try:
         shutil.copy2(unit, pathlib.Path("/etc/systemd/system") / unit.name)
     for timer in release.glob("ops/super-agent-*.timer"):
         shutil.copy2(timer, pathlib.Path("/etc/systemd/system") / timer.name)
-    # Retire the legacy daily-backup unit names after the new release units
-    # have been installed. The release-class backup runs directly above.
-    subprocess.run(
-        ["systemctl", "disable", "--now", "super-agent-site-backup.timer"],
-        check=False,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
-    for legacy_unit in ("super-agent-site-backup.service", "super-agent-site-backup.timer"):
-        (pathlib.Path("/etc/systemd/system") / legacy_unit).unlink(missing_ok=True)
     if RUNTIME_DRIVER == "docker-compose":
         subprocess.run(
             ["systemctl", "disable", "--now", *LEGACY_RUNTIME_UNITS],

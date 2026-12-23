@@ -52,7 +52,6 @@ export default defineConfig(({ mode }) => {
           || configured("SUPER_AGENT_MAIN_COMMUNITY_ORIGIN", "").trim(),
         publicOrigin,
         uiLocale: configured("SUPER_AGENT_UI_LOCALE", "en"),
-        legacySessionKeys: configured("SUPER_AGENT_LEGACY_SESSION_KEYS", ""),
         hotOrigins: hotOriginsFromEnv({...env, ...process.env}),
       }),
     },

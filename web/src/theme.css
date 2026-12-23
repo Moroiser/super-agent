@@ -149,15 +149,4 @@
   --layer-toast: 140;
   --layer-reveal: 160;
 
-  /* Compatibility aliases for older feature modules. */
-  --paper: var(--color-canvas);
-  --surface: var(--color-surface);
-  --ink: var(--color-ink);
-  --muted: var(--color-muted);
-  --jade: var(--color-accent);
-  --bronze: var(--color-accent);
-  --color-science: var(--color-accent);
-  --color-bronze: var(--color-accent);
-  --line: var(--color-line);
-  --serif: var(--font-ui);
 }

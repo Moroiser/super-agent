@@ -43,9 +43,7 @@ const actions = {
 
 function normalizedAdminTab() {
   const raw = new URLSearchParams(location.search).get("tab");
-  const legacy = { overview: "site", operations: "insights", users: "site", content: "site", governance: "site" };
-  const candidate = legacy[raw] || raw;
-  return SYSTEM_SECTIONS.some(([id]) => id === candidate) ? candidate : SYSTEM_SECTIONS[0][0];
+  return SYSTEM_SECTIONS.some(([id]) => id === raw) ? raw : SYSTEM_SECTIONS[0][0];
 }
 
 export default function Admin() {

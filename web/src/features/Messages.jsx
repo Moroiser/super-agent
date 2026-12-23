@@ -14,20 +14,15 @@ import {
   Tabs,
 } from "../components/ui";
 export default function Messages({ tab = "chat", relation = "friends", id = "" }) {
-  const legacyRelation = ["friends", "following", "followers"].includes(tab) ? tab : null;
   const tabs = [
     ["chat", "会话"],
     ["contacts", "联系人"],
     ["mail", "站内邮件"],
   ];
-  const activeTab = legacyRelation
-    ? "contacts"
-    : tabs.some(([key]) => key === tab)
-      ? tab
-      : "chat";
+  const activeTab = tabs.some(([key]) => key === tab) ? tab : "chat";
   const contactType = ["friends", "following", "followers"].includes(relation)
     ? relation
-    : legacyRelation || "friends";
+    : "friends";
   return (
     <PageShell
       title="消息与联系人"
