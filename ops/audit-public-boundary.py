@@ -67,8 +67,11 @@ def load_denylist_terms(denylist_path: pathlib.Path | None = None) -> tuple[str 
     return str(cand), terms
 
 
-def load_retired_terms(root: pathlib.Path) -> list[tuple[str, re.Pattern[str]]]:
-    glossary = root / "docs" / "GLOSSARY.md"
+def load_retired_terms(
+    root: pathlib.Path,
+    glossary_path: pathlib.Path | None = None,
+) -> list[tuple[str, re.Pattern[str]]]:
+    glossary = glossary_path if glossary_path is not None else (root / "docs" / "GLOSSARY.md")
     if not glossary.is_file():
         return []
     text = glossary.read_text(encoding="utf-8", errors="replace")
@@ -105,11 +108,12 @@ def audit_repository(
     *,
     check_living_constraints: bool = True,
     denylist_path: pathlib.Path | None = None,
+    glossary_path: pathlib.Path | None = None,
 ) -> dict[str, Any]:
     root = root.resolve()
     denylist_source, denylist_terms = load_denylist_terms(denylist_path)
     denylist_folded = [(term, term.casefold()) for term in denylist_terms]
-    retired_terms = load_retired_terms(root)
+    retired_terms = load_retired_terms(root, glossary_path=glossary_path)
     findings: list[dict[str, Any]] = []
     binaries: list[dict[str, Any]] = []
     text_files_scanned = 0
@@ -244,9 +248,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", type=pathlib.Path, default=REPO_ROOT, help="Repository root to audit")
     parser.add_argument("--skip-living-constraints", action="store_true", help="Skip ANECA living constraints freshness check")
     parser.add_argument("--denylist", type=pathlib.Path, default=None, help="Optional local private denylist file (never committed to Git)")
+    parser.add_argument("--glossary", type=pathlib.Path, default=None, help="Optional external GLOSSARY.md path for cross-repository retired-term checks")
     args = parser.parse_args(argv)
 
-    report = audit_repository(args.root, check_living_constraints=not args.skip_living_constraints, denylist_path=args.denylist)
+    report = audit_repository(
+        args.root,
+        check_living_constraints=not args.skip_living_constraints,
+        denylist_path=args.denylist,
+        glossary_path=args.glossary,
+    )
     print(json.dumps(report, indent=2, ensure_ascii=False))
     return 0 if report["passed"] else 1
 

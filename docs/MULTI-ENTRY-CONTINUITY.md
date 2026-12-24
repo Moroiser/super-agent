@@ -6,7 +6,7 @@
 
 On **December 7, 2026**, **OpenAI, Microsoft, NVIDIA, and Notion** published a joint industry open letter on **Interoperable Context**—explicitly calling out "digital amnesia" and vendor lock-in whenever individuals or teams switch AI tools, and converging on **MCP**, **`AGENTS.md`**, and **Agent Skills / Plugins** as open building blocks (alongside the Linux Foundation's **Agentic AI Foundation / AAIF**).
 
-Meanwhile, in everyday engineering practice—popularized in multi-agent collaboration workflows such as **Digital Life Kazike (`KKKKhazix/khazix-skills`, `agent-cast`)**—developers increasingly combine multiple frontier models (for example, letting one model orchestrate plans, another implement backend modules, and another review or advise) rather than relying on one monolithic chat window.
+Meanwhile, in everyday engineering practice—popularized in multi-agent collaboration workflows such as **Digital Life Kazike (`KKKKhazix/khazix-skills`, `agent-cast`)**—developers increasingly combine multiple specialized AI models (for example, letting one model orchestrate plans, another implement backend modules, and another review or advise) rather than relying on one monolithic chat window.
 
 **Super Agent** turns both trends into a runnable, self-hostable engineering protocol today—without hard-coding any vendor to a fixed role.
 
@@ -72,7 +72,7 @@ If you work across multiple computers (office laptop, home workstation, backup m
 
 ## Modular Personal Workbench: Why Native-First Beats Reinvention
 
-Even as frontier LLMs make writing code dramatically cheaper, **maintaining a monolithic custom fork still carries permanent lifecycle cost**: dependency CVEs, upstream drift, auth bugs, database migrations, and UI upkeep.
+Even as each new generation of AI models makes writing code dramatically cheaper, **maintaining a monolithic custom fork still carries permanent lifecycle cost**: dependency CVEs, upstream drift, auth bugs, database migrations, and UI upkeep.
 
 Super Agent embraces the same modular philosophy shared by modern plugin-first ecosystems:
 

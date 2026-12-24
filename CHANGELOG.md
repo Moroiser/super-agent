@@ -4,6 +4,18 @@ All notable changes to the **Super Agent** public framework are documented in th
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Charter & Praxis Governance**: Normative bilingual `docs/THEORETICAL-FOUNDATIONS.md` (`.zh-CN.md`), decoupled non-normative `docs/PERSPECTIVES.md` (`.zh-CN.md`), and the 50/50 Idea Intake & Triage Protocol in `docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md`.
+- **Single Naming Authority & Retired-Term Guard**: `docs/GLOSSARY.md` enforced automatically by `ops/audit-public-boundary.py` (with optional `--glossary` cross-repo auditing and host-local private denylist support) plus `ops/tests/test_retired_terms.py`.
+- **Living Design & Repository Craft Standards**: `docs/UI-DESIGN-SYSTEM.md` (universal numeric/text anti-jitter invariants, motionless sticky topbars, reversible soft-delete) and `docs/GITHUB-CRAFT-PLAYBOOK.md`.
+- **Community & Identity Enhancements**: Strict 2-level comment threading with persistent reply likes (SQLite v34) and env-driven cross-site SSO credentials bridge & project access approval hub (`SUPER_AGENT_ACCESS_CATALOG_JSON`, SQLite v35).
+
+### Changed
+- Consolidated the public boundary decision into subject-named `docs/ARCHITECTURE-BOUNDARY.md` and purged legacy compatibility layers across `ops/`, `server/`, `shared/`, and `web/`.
+- Switched companion ecosystem discovery in READMEs to dynamic GitHub topic aggregation (`topic:super-agent`).
+
 ## [v0.1.0-preview] - 2026-12-09
 
 ### Added

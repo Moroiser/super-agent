@@ -52,5 +52,25 @@ class RetiredTermsAuditTests(unittest.TestCase):
             self.assertEqual(cats.count("retired_term"), 3, bad_report["blocking_findings"])
 
 
+    def test_external_glossary_path_enforces_retired_terms_in_companion_repo(self):
+        with tempfile.TemporaryDirectory() as tmp_core, tempfile.TemporaryDirectory() as tmp_comp:
+            core_root = pathlib.Path(tmp_core)
+            comp_root = pathlib.Path(tmp_comp)
+            self._seed_glossary(core_root)
+            (comp_root / "README.md").write_text(
+                "# Companion\n\nBuilt on Mother Chassis.\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            rep = audit_mod.audit_repository(
+                comp_root,
+                check_living_constraints=False,
+                glossary_path=core_root / "docs/GLOSSARY.md",
+            )
+            self.assertFalse(rep["passed"])
+            self.assertEqual(rep["retired_terms_checked"], 3)
+            self.assertEqual([f["category"] for f in rep["blocking_findings"]], ["retired_term"])
+
+
 if __name__ == "__main__":
     unittest.main()

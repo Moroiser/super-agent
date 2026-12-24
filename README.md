@@ -30,7 +30,7 @@
 1. **Multi-Entry AI Engineering Continuity** — Preserve rules, task state, and verified handoffs seamlessly across Claude, Codex/GPT, Gemini, local coding agents, web/mobile chat apps, and multiple workstations.
 2. **Modular Native-First Composition** — Compose battle-tested, community-maintained upstream modules (such as plugin-first agent runtimes like **[DeepSeek Harness (`dsh`)](https://github.com/deepseek-ai/deepseek-harness)** and intelligence engines like **[AIHOT](https://github.com/KKKKhazix/AIHOT)**) without maintaining fragile monolithic forks.
 
-> **Core principle:** As general AI compresses technology cycles and extends automation from digital workflows into physical reality, durability comes from **strategically deferring model-absorbable complexity and compounding sovereign data, cross-agent continuity, human visual invariants, and live authoritative feed contracts** (see [Theoretical Foundations](docs/THEORETICAL-FOUNDATIONS.md)). The faster external ecosystems and foundation models evolve, the more leverage this chassis gains—and the less custom code you have to maintain yourself.
+> **Core principle:** As general AI compresses technology cycles and extends automation from digital workflows into physical reality, durability comes from **strategically deferring model-absorbable complexity and compounding sovereign data, cross-agent continuity, human visual invariants, and live authoritative feed contracts** (see [Theoretical Charter](docs/THEORETICAL-FOUNDATIONS.md)). The faster external ecosystems and foundation models evolve, the more leverage this core gains—and the less custom code you have to maintain yourself.
 
 ---
 
@@ -128,12 +128,17 @@ super-agent/
 ├── shared/                                # Identity contract, Field Pack registry & fictional example pack
 ├── ops/                                   # Compose/systemd/Nginx templates, backup drills & boundary auditor
 └── docs/
-    ├── MULTI-ENTRY-CONTINUITY.md          # 3-tier local / web-MCP / VPS relay cookbook
-    ├── ARCHITECTURE.md / .zh-CN.md        # Six-layer architecture & N-device continuity
-    ├── EVOLUTION-AND-LIVING-CONSTRAINTS.md# Three-tier living constraints governance
-    ├── FIELD-PACK-CONTRACT.md             # Native-first module & feed integration contract
-    ├── SELF-HOSTING.md                    # Deployment, online SQLite backup & security boundaries
-    └── ARCHITECTURE-BOUNDARY.md            # Public framework vs. private overlay boundary
+    ├── THEORETICAL-FOUNDATIONS.md/.zh-CN.md # Normative Charter & Praxis foundations
+    ├── PERSPECTIVES.md / .zh-CN.md          # Non-normative essays & long-term theses
+    ├── GLOSSARY.md                          # Single naming authority, icon map & retired-term guard
+    ├── MULTI-ENTRY-CONTINUITY.md            # 3-tier local / web-MCP / VPS relay cookbook
+    ├── ARCHITECTURE.md / .zh-CN.md          # Six-layer architecture & N-device continuity
+    ├── EVOLUTION-AND-LIVING-CONSTRAINTS.md  # Living constraints & 50/50 idea triage protocol
+    ├── FIELD-PACK-CONTRACT.md               # Native-first module & feed integration contract
+    ├── UI-DESIGN-SYSTEM.md                  # Living `studio` UI charter & anti-jitter invariants
+    ├── GITHUB-CRAFT-PLAYBOOK.md             # Minimalist bilingual repository craft playbook
+    ├── SELF-HOSTING.md                      # Deployment, online SQLite backup & security boundaries
+    └── ARCHITECTURE-BOUNDARY.md             # Public framework vs. private overlay boundary
 ```
 
 </details>

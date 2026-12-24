@@ -42,6 +42,8 @@ Constraints exist to serve human goals—not to calcify into obsolete dogma or d
 | Task | Entrypoint |
 | --- | --- |
 | Core theoretical charter & enduring invariants | `docs/THEORETICAL-FOUNDATIONS.md` (`docs/THEORETICAL-FOUNDATIONS.zh-CN.md`) |
+| Canonical naming, icons & retired-term authority | `docs/GLOSSARY.md` |
+| Non-normative long-term theses (**do NOT treat as rules**) | `docs/PERSPECTIVES.md` (`docs/PERSPECTIVES.zh-CN.md`) |
 | System architecture & modular contracts | `docs/ARCHITECTURE.md` (`docs/ARCHITECTURE.zh-CN.md`) |
 | Living constraints & self-optimization loop | `docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md` |
 | Field Pack & native provider integration | `docs/FIELD-PACK-CONTRACT.md` |

@@ -30,7 +30,7 @@
 1. **多入口 AI 工程连续性** — 在 Claude、Codex/GPT、Gemini、本机终端 Agent、网页/移动端聊天入口与多台设备之间，保持规则、任务状态与工程交接永不断裂。
 2. **原生优先的模块化组合** — 直接挂载并复用成熟社区维护的上游模块（如插件化 Agent 运行时 **[DeepSeek Harness (`dsh`)](https://github.com/deepseek-ai/deepseek-harness)** 与领域情报流引擎 **[AIHOT](https://github.com/KKKKhazix/AIHOT)**），告别高昂的私有魔改单体维护债。
 
-> **核心原则：** 当通用大模型持续压缩技术周期并把自动化从数字空间延伸到现实场域，真正能对抗过时的不是重型胶水代码，而是**战略性搁置模型可吸收的复杂度，把精力沉淀在数据主权、跨 Agent 连续性、人类视觉不变量与实时权威信源契约上**（详见 [理论基石：加速 AI 时代的个人基础设施逻辑](docs/THEORETICAL-FOUNDATIONS.zh-CN.md)）。外部生态与模型演进越快，这套骨架的杠杆越高，你自己需要维护的代码反而越少。
+> **核心原则：** 当通用大模型持续压缩技术周期并把自动化从数字空间延伸到现实场域，真正能对抗过时的不是重型胶水代码，而是**战略性搁置模型可吸收的复杂度，把精力沉淀在数据主权、跨 Agent 连续性、人类视觉不变量与实时权威信源契约上**（详见 [理论纲领：加速 AI 时代的个人基础设施与活实践体系](docs/THEORETICAL-FOUNDATIONS.zh-CN.md)）。外部生态与模型演进越快，这套核心框架的杠杆越高，你自己需要维护的代码反而越少。
 
 ---
 
@@ -128,12 +128,17 @@ super-agent/
 ├── shared/                                # 身份契约、Field Pack 注册表与虚构 example 样板
 ├── ops/                                   # Compose/systemd/Nginx 模板、备份脚本与边界审计器
 └── docs/
-    ├── MULTI-ENTRY-CONTINUITY.md          # 本机 / 网页 MCP / 自建中转站三档接续手册
-    ├── ARCHITECTURE.zh-CN.md / .md        # 六层架构与多设备连续性详解
-    ├── EVOLUTION-AND-LIVING-CONSTRAINTS.md# 三层活约束与受治理自优化
-    ├── FIELD-PACK-CONTRACT.md             # 原生优先模块与情报流接入契约
-    ├── SELF-HOSTING.md                    # 自托管部署、SQLite 在线备份与安全边界
-    └── ARCHITECTURE-BOUNDARY.md            # 公共框架仓与私有覆盖层边界决策
+    ├── THEORETICAL-FOUNDATIONS.zh-CN.md/.md # 规范理论纲领（纲领与实践双向闭环）
+    ├── PERSPECTIVES.zh-CN.md / .md          # 非规范思想库（宏观社会/审美/信用思考）
+    ├── GLOSSARY.md                          # 唯一命名词表、图标映射与退役词门禁
+    ├── MULTI-ENTRY-CONTINUITY.md            # 本机 / 网页 MCP / 自建中转站三档接续手册
+    ├── ARCHITECTURE.zh-CN.md / .md          # 六层架构与多设备连续性详解
+    ├── EVOLUTION-AND-LIVING-CONSTRAINTS.md  # 三层活约束与 50/50 观点研判协议
+    ├── FIELD-PACK-CONTRACT.md               # 原生优先模块与情报流接入契约
+    ├── UI-DESIGN-SYSTEM.md                  # `studio` UI 组件章法与全局防抖动铁律
+    ├── GITHUB-CRAFT-PLAYBOOK.md             # 极简双语 GitHub 主页与 README 写作手册
+    ├── SELF-HOSTING.md                      # 自托管部署、SQLite 在线备份与安全边界
+    └── ARCHITECTURE-BOUNDARY.md             # 公共框架仓与私有覆盖层边界决策
 ```
 
 </details>
