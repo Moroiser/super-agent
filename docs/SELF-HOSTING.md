@@ -120,3 +120,25 @@ but does not inherit other project roles. Verify authorize, token exchange and
 userinfo after revocation. Check the relying party's own session termination
 procedure separately. For a rollback, keep revoked resources closed until the
 previous application and policy have been verified together.
+
+For a managed native tool, set its policy's `accessId` to the catalog ID.
+Session creation, renewal and proxy authorization all consult current grants.
+Omitting the property preserves an independent tool's original policy. Keep
+existing owner-only and guest restrictions. A native gateway still needs to
+use the authorization endpoint for each protected request.
+
+A catalog item may include `launchUrl` (HTTPS without credentials, query
+or fragment), `mode` (native, ticket or oidc), `moduleClass` and `stage`.
+The member overview includes a launch URL only for granted items. Bind optional
+family menu links with `SUPER_AGENT_FAMILY_HOME_APP_ID` and
+`SUPER_AGENT_FAMILY_PHOTOS_APP_ID`. Keep ticket origins in
+`SUPER_AGENT_SSO_TARGETS` aligned with each application's callback host.
+
+For a relying party supporting OpenID Connect Back-Channel Logout, set
+`SUPER_AGENT_OIDC_LOGOUT_URL` on an already registered callback origin.
+The optional administrator action is separate from grant withdrawal and
+requires the current revoked row's timestamp. It requests termination of
+linked OIDC sessions for the subject, without ending password sessions.
+A timeout leaves the remote result unconfirmed. Check the relying party
+before repeating the action. Removing the optional endpoint disables the
+action and leaves existing grant decisions intact.

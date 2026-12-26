@@ -1404,7 +1404,7 @@ export function openDatabase(filename) {
           seedGrant.run(p.account_key, String(item.id).trim().toLowerCase(), "admin", seedAt, seedAt);
         }
       } else if (p.is_family) {
-        for (const item of configuredApps.filter((x) => Boolean(x?.familyDefault))) {
+        for (const item of configuredApps.filter((x) => x?.familyDefault === true)) {
           seedGrant.run(p.account_key, String(item.id).trim().toLowerCase(), "member", seedAt, seedAt);
         }
       }

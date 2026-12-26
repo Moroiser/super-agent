@@ -1,4 +1,4 @@
-import { isAppGranted } from "./access.js";
+import { isAppGranted, getAccessCatalogMap } from "./access.js";
 import express from "express";
 import {
   createHash,
@@ -102,8 +102,8 @@ export function loadOrCreateOidcKey(keyPath) {
   };
 }
 
-function signJwt(payload, keyPair) {
-  const header = { alg: "RS256", typ: "JWT", kid: keyPair.kid };
+function signJwt(payload, keyPair, typ = "JWT") {
+  const header = { alg: "RS256", typ, kid: keyPair.kid };
   const body = `${b64url(JSON.stringify(header))}.${b64url(JSON.stringify(payload))}`;
   const signer = createSign("RSA-SHA256");
   signer.update(body);
@@ -155,6 +155,9 @@ export function oidcRoutes(
       ? resolve(process.env.SUPER_AGENT_DATA_DIR, "oidc-rsa-key.pem")
       : null,
     accessAppId = process.env.SUPER_AGENT_OIDC_APP_ID || "",
+    admin = null,
+    logoutUrl = process.env.SUPER_AGENT_OIDC_LOGOUT_URL || "",
+    send = fetch,
     keyPair = null,
     clock = Date.now,
   } = {},
@@ -190,9 +193,53 @@ export function oidcRoutes(
     };
   }
 
+  // Opt-in only. No browser-provided target, redirects or automatic retries.
+  let logoutApp = null;
+  if (logoutUrl) {
+    const url = new URL(logoutUrl);
+    if (!admin || !accessAppId || !getAccessCatalogMap().has(accessAppId) ||
+        url.protocol !== "https:" || url.username || url.password || url.search || url.hash ||
+        ![...redirectUris].some(uri => new URL(uri).origin === url.origin))
+      throw new Error("Invalid OIDC logout binding");
+    logoutApp = accessAppId;
+    router.post("/admin/access/logout", admin, async (req, res) => {
+      const body = req.body || {};
+      const stamp = body.expected_updated_at;
+      if (body.app_id !== accessAppId || typeof body.account_key !== "string" ||
+          typeof stamp !== "string" || !stamp) return res.status(400).json({ success: false });
+      const member = authority.get(
+        "SELECT id, account_key, role, is_guest, is_family, disabled FROM people WHERE account_key=? AND is_guest=0", body.account_key);
+      const grant = authority.get(
+        "SELECT status,updated_at FROM app_access_grants WHERE app_id=? AND account_key=?", accessAppId, body.account_key);
+      if (!member || member.role === "admin" || grant?.status !== "revoked" || grant.updated_at !== stamp)
+        return res.status(409).json({ success: false, error: "请先核对最新的撤销记录" });
+      const iat = Math.floor(clock() / 1000);
+      const token = signJwt({
+        iss: issuer, aud: clientId, sub: member.account_key, iat, exp: iat + 120,
+        jti: randomBytes(24).toString("base64url"),
+        events: { "http://schemas.openid.net/event/backchannel-logout": {} },
+      }, signingKey, "logout+jwt");
+      const target = accessAppId + ":" + member.id;
+      authority.audit(req.user.id, "oidc.logout.requested", target);
+      let accepted = false;
+      try {
+        const result = await send(url.href, {
+          method: "POST", body: new URLSearchParams({ logout_token: token }),
+          redirect: "error", signal: AbortSignal.timeout(5000),
+        });
+        accepted = [200, 204].includes(result.status);
+        await result.body?.cancel();
+      } catch { /* Response unavailable. A completed remote logout is still possible. */ }
+      authority.audit(req.user.id, accepted ? "oidc.logout.accepted" : "oidc.logout.unconfirmed", target);
+      if (!accepted) return res.status(502).json({ success: false, error: "未收到原生注销确认，请到应用核对会话" });
+      res.json({ success: true, data: { accepted: true } });
+    });
+  }
+
   router.get("/oidc/.well-known/openid-configuration", (_req, res) => {
     res.set("Cache-Control", "public, max-age=300").json({
       issuer,
+      ...(logoutApp ? { backchannel_logout_supported: true, backchannel_logout_session_supported: false } : {}),
       authorization_endpoint: `${origin}/account/oidc-authorize`,
       token_endpoint: `${issuer}/token`,
       userinfo_endpoint: `${issuer}/userinfo`,
@@ -371,4 +418,5 @@ export function oidcRoutes(
     }
     res.set("Cache-Control", "no-store").json(buildClaims(current));
   });
+  return logoutApp;
 }

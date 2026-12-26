@@ -3,6 +3,14 @@ import { now } from "./database.js";
 
 const SAFE_APP_ID = /^[a-z0-9][a-z0-9_-]{0,31}$/;
 
+function launchUrl(value) {
+  if (typeof value !== "string") return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password && !url.search && !url.hash ? url.href : null;
+  } catch { return null; }
+}
+
 export function parseAccessCatalog(raw = process.env.SUPER_AGENT_ACCESS_CATALOG_JSON) {
   const text = String(raw || "").trim();
   if (!text) return Object.freeze([]);
@@ -16,12 +24,18 @@ export function parseAccessCatalog(raw = process.env.SUPER_AGENT_ACCESS_CATALOG_
       const id = String(item.id || "").trim().toLowerCase();
       if (!SAFE_APP_ID.test(id) || seen.has(id)) continue;
       seen.add(id);
+      if (["requiresFamily", "familyDefault"].some(k => k in item && typeof item[k] !== "boolean")) continue;
+      const url = launchUrl(item.launchUrl);
       out.push(Object.freeze({
         id,
         label: String(item.label || id).trim().slice(0, 80),
         desc: String(item.desc || "").trim().slice(0, 200),
         familyDefault: item.familyDefault === true,
         requiresFamily: item.requiresFamily === true,
+        ...(url ? { launchUrl: url } : {}),
+        ...(["oidc","ticket","native"].includes(item.mode) ? { mode: item.mode } : {}),
+        ...(["general","custom","foundation"].includes(item.moduleClass) ? { moduleClass: item.moduleClass } : {}),
+        ...(["official","incubating"].includes(item.stage) ? { stage: item.stage } : {}),
       }));
     }
     return Object.freeze(out);
@@ -46,14 +60,11 @@ export function normalizeAppId(raw) {
 }
 
 export function listGrantedApps(authority, accountKey) {
-  if (!accountKey || typeof authority?.all !== "function") return [];
+  if (!accountKey || typeof authority?.get !== "function") return [];
   try {
-  return authority
-    .all(
-      "SELECT app_id, role_level, note, granted_at, updated_at FROM app_access_grants WHERE account_key=? AND status='approved' ORDER BY app_id",
-      accountKey,
-    )
-    .map((r) => r.app_id);
+    const person = authority.get("SELECT account_key, role, is_guest, is_family, disabled FROM people WHERE account_key=?", accountKey);
+    const catalog = getAccessCatalogMap();
+    return [...catalog.keys()].filter(id => isAppGranted(authority, person, id, catalog));
   } catch { return []; }
 }
 
@@ -124,7 +135,7 @@ export function submitAccessRequest(authority, c, person, rawAppId, rawReason) {
   return { request: created, duplicate: false };
 }
 
-export function accessRoutes(router, c, auth, admin, { accountAuthority = null } = {}) {
+export function accessRoutes(router, c, auth, admin, { accountAuthority = null, logoutApp = null } = {}) {
   const authority = accountAuthority || c;
 
   router.get("/access/overview", auth, (req, res) => {
@@ -152,6 +163,7 @@ export function accessRoutes(router, c, auth, admin, { accountAuthority = null }
       const pending = pendingByApp.get(spec.id) || null;
       return {
         ...spec,
+        launchUrl: granted ? spec.launchUrl : undefined,
         status: granted ? "approved" : pending ? "pending" : grant?.status === "revoked" ? "revoked" : "none",
         role_level: grant?.role_level || (account.role === "admin" ? "admin" : "member"),
         pending_request_id: pending?.id || null,
@@ -211,6 +223,7 @@ export function accessRoutes(router, c, auth, admin, { accountAuthority = null }
       success: true,
       data: {
         catalog,
+        logoutApp,
         requests,
         grants,
         users: users.map(user => ({

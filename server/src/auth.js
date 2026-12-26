@@ -1,3 +1,4 @@
+import { isAppGranted } from "./access.js";
 import bcrypt from "bcryptjs";
 import { hotTargetsFromVerticals, nativeHotCookieScope } from "./hot-control.js";
 import { randomBytes } from "node:crypto";
@@ -40,16 +41,18 @@ export function authRoutes(router, c, presence, accountAuthority = null, hotOpti
   }
   const sessionUser = (user) => {
     const profile = publicUser(user);
-    const isFamily = accountAuthority && user?.account_key
-      ? Boolean(accountAuthority.get("SELECT is_family FROM people WHERE account_key=? AND is_guest=0", user.account_key)?.is_family)
-      : Boolean(profile.isFamily);
+    const account = accountAuthority && user?.account_key
+      ? authority.get("SELECT id, account_key, role, is_guest, is_family, disabled FROM people WHERE account_key=? AND is_guest=0", user.account_key)
+      : user;
+    const isFamily = Boolean(account?.is_family && !account.disabled && !account.is_guest);
+    const visible = id => isFamily && (!id || isAppGranted(authority, account, id));
     return {
       ...profile,
       isFamily,
       agentConsoleUrl: profile.isAdmin ? instanceConfig.agentConsoleUrl : null,
       ownerConsoleUrl: profile.isAdmin ? instanceConfig.ownerConsoleUrl : null,
-      familyHomeUrl: isFamily ? instanceConfig.familyHomeUrl : null,
-      familyPhotosUrl: isFamily ? instanceConfig.familyPhotosUrl : null,
+      familyHomeUrl: visible(process.env.SUPER_AGENT_FAMILY_HOME_APP_ID) ? instanceConfig.familyHomeUrl : null,
+      familyPhotosUrl: visible(process.env.SUPER_AGENT_FAMILY_PHOTOS_APP_ID) ? instanceConfig.familyPhotosUrl : null,
     };
   };
   const fakeHash = bcrypt.hashSync(randomBytes(24).toString("hex"), 12);

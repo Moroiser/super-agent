@@ -114,15 +114,15 @@ export function createApp(
     return finishApp(app, router, mediaRoot);
   }
   appSsoRoutes(router, c, auth, { accountAuthority });
-  oidcRoutes(router, c, auth, { accountAuthority, publicOrigin: instanceConfig.publicOrigin });
-  accessRoutes(router, c, auth, admin, { accountAuthority });
+  const logoutApp = oidcRoutes(router, c, auth, { admin, accountAuthority, publicOrigin: instanceConfig.publicOrigin });
+  accessRoutes(router, c, auth, admin, { accountAuthority, logoutApp });
   identityRoutes(router, c, auth, admin, { accountAuthority });
   interactionRoutes(router, c, auth);
   if (dsaOwnerOnly) {
     router.use("/projects/daily-stock-analysis", admin);
     router.all("/native/dsa/guest-bridge", (_req, res) => res.sendStatus(403));
   }
-  nativeRoutes(router,c,guestAuth,auth,dsaOwnerOnly);
+  nativeRoutes(router,c,guestAuth,auth,dsaOwnerOnly,accountAuthority || c);
   registerAppAdapters({ router, core: c, auth, aiRuntime, researchOptions });
   const enabledFields = new Set(fieldIds || []);
   const hotControl = createHotControlService({

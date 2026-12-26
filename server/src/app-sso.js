@@ -386,6 +386,7 @@ export function appSsoRoutes(
       const pend = pendingByApp.get(spec.id);
       return {
         ...spec,
+        launchUrl: granted ? spec.launchUrl : undefined,
         status: granted ? "approved" : pend ? "pending" : grant?.status === "revoked" ? "revoked" : "none",
         pending_request_id: pend?.id || null,
       };

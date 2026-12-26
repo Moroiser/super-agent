@@ -1,3 +1,4 @@
+import { isAppGranted } from "./access.js";
 import { createHmac, randomBytes } from "node:crypto";
 import { digest, reject } from "./core.js";
 import { now } from "./database.js";
@@ -9,7 +10,15 @@ const cookiePrefix = String(process.env.SUPER_AGENT_COOKIE_PREFIX || "super_agen
 const cookieName = (id) => (id === "dsa" ? `${cookiePrefix}_dsa` : `${cookiePrefix}_tool`);
 const cookiePath = (id) => (id === "dsa" ? "/" : `/tools/${id}/`);
 
-export function nativeRoutes(router, c, guestAuth, auth = guestAuth, dsaOwnerOnly = false) {
+export function nativeRoutes(router, c, guestAuth, auth = guestAuth, dsaOwnerOnly = false, authority = c, policies = nativeProjectPolicy) {
+  // A configured project grant is an additional condition, never a substitute for owner checks.
+  function hasAccess(policy, person) {
+    if (!Object.hasOwn(policy, "accessId")) return true;
+    if (!person?.account_key || person.is_guest) return false;
+    const account = authority.get("SELECT * FROM people WHERE account_key=? AND is_guest=0", person.account_key);
+    return isAppGranted(authority, account, policy.accessId);
+  }
+
   c.run(
     "INSERT OR IGNORE INTO settings VALUES('native_identity_key',?)",
     randomBytes(32).toString("hex"),
@@ -20,7 +29,7 @@ export function nativeRoutes(router, c, guestAuth, auth = guestAuth, dsaOwnerOnl
 
   function capacity(id) {
     c.run("DELETE FROM project_leases WHERE expires_at<=?", Date.now());
-    const policy = nativeProjectPolicy[id];
+    const policy = policies[id];
     const setting = id === "dsa" ? "dsa_capacity" : `project_capacity_${id}`;
     const limit = Number(c.get("SELECT value FROM settings WHERE key=?", setting)?.value) || policy.limit;
     return {
@@ -39,7 +48,7 @@ export function nativeRoutes(router, c, guestAuth, auth = guestAuth, dsaOwnerOnl
   // authenticated session routes retain their historical lease limits,
   // but those limits must not be presented as visitor capacity.
   function displayedCapacity(id) {
-    const policy = nativeProjectPolicy[id];
+    const policy = policies[id];
     if (!policy.guestAccess) return capacity(id);
     return {
       active: null,
@@ -55,7 +64,7 @@ export function nativeRoutes(router, c, guestAuth, auth = guestAuth, dsaOwnerOnl
     res.json({
       success: true,
       data: Object.fromEntries(
-        Object.keys(nativeProjectPolicy)
+        Object.keys(policies)
           .filter((id) => includesCatalogProject(instanceConfig.catalogProjectIds, id))
           .map((id) => [id, displayedCapacity(id)]),
       ),
@@ -74,8 +83,9 @@ export function nativeRoutes(router, c, guestAuth, auth = guestAuth, dsaOwnerOnl
 
   router.post("/native/:project/session", guestAuth, (req, res) => {
     const id = req.params.project;
-    const policy = nativeProjectPolicy[id];
+    const policy = policies[id];
     if (!policy) reject("项目不存在", 404);
+    if (!hasAccess(policy, req.user)) reject("该项目未授权或权限已撤销", 403);
     if ((policy.adminOnly || (id === "dsa" && dsaOwnerOnly)) && req.user.role !== "admin")
       reject("此项目当前仅向管理员开放", 403);
 
@@ -135,6 +145,8 @@ export function nativeRoutes(router, c, guestAuth, auth = guestAuth, dsaOwnerOnl
   });
 
   router.post("/native/:project/heartbeat", guestAuth, (req, res) => {
+    const policy = policies[req.params.project];
+    if (!policy || !hasAccess(policy, req.user)) reject("该项目未授权或权限已撤销", 403);
     const result = c.run(
       "UPDATE project_leases SET expires_at=? WHERE project=? AND token_hash=? AND expires_at>?",
       Date.now() + nativeLeaseMilliseconds,
@@ -157,7 +169,7 @@ export function nativeRoutes(router, c, guestAuth, auth = guestAuth, dsaOwnerOnl
 
   router.get("/native/:project/authorize", (req, res) => {
     const id = req.params.project;
-    const policy = nativeProjectPolicy[id];
+    const policy = policies[id];
     if (!policy) return res.sendStatus(404);
 
     // Native project sessions issued before the rename remain valid.
@@ -172,13 +184,14 @@ export function nativeRoutes(router, c, guestAuth, auth = guestAuth, dsaOwnerOnl
     if (!/^[a-f0-9]{64}$/.test(token || "")) return res.sendStatus(401);
 
     const person = c.get(
-      "SELECT p.id,p.role,p.is_guest FROM sessions s JOIN people p ON p.id=s.user_id JOIN project_leases l ON l.token_hash=s.token_hash WHERE s.token_hash=? AND s.expires_at>? AND p.disabled=0 AND l.project=? AND l.expires_at>?",
+      "SELECT p.id,p.role,p.is_guest,p.account_key FROM sessions s JOIN people p ON p.id=s.user_id JOIN project_leases l ON l.token_hash=s.token_hash WHERE s.token_hash=? AND s.expires_at>? AND p.disabled=0 AND l.project=? AND l.expires_at>?",
       digest(token),
       now(),
       id,
       Date.now(),
     );
     if (!person) return res.sendStatus(401);
+    if (!hasAccess(policy, person)) return res.sendStatus(403);
     if ((policy.adminOnly || (id === "dsa" && dsaOwnerOnly)) && person.role !== "admin") return res.sendStatus(403);
 
     const method = req.get("x-original-method") || "GET";
