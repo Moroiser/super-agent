@@ -1,4 +1,15 @@
 import { isAppGranted, listGrantedApps, submitAccessRequest, getAccessCatalog } from "./access.js";
+import { now } from "./database.js";
+import {
+  findAccountByIdentifier,
+  getAppRoleGrant,
+  isLoginIdentifierTaken,
+  listAccountAliases,
+  resolvePasswordPolicy,
+  validateLoginAlias,
+  validatePasswordForPolicy,
+  verifyAccountPassword,
+} from "./identity-policy.js";
 import bcrypt from "bcryptjs";
 import { instanceConfig } from "./instance-config.js";
 import { randomBytes, timingSafeEqual } from "node:crypto";
@@ -178,7 +189,7 @@ export function appSsoRoutes(
       return res.status(401).json({ success: false, error: "ticket expired or already redeemed" });
     }
     const person = authority.get(
-      "SELECT id, account_key, username, login_name, role, disabled, is_guest, is_family FROM people WHERE account_key=? AND is_guest=0",
+      "SELECT * FROM people WHERE account_key=? AND is_guest=0",
       profile.account_key,
     );
     if (app === OWNER_APP && (!profile.proof || !ownerSessionActive(profile.account_key, profile.proof.sessionHash)))
@@ -186,6 +197,7 @@ export function appSsoRoutes(
     if (!person || person.disabled) {
       return res.status(401).json({ success: false, error: "account not available" });
     }
+    const appGrant = getAppRoleGrant(authority, person, app);
     res.set("Cache-Control", "no-store").json({
       success: true,
       data: {
@@ -195,7 +207,11 @@ export function appSsoRoutes(
         login_name: person.login_name,
         isAdmin: person.role === "admin",
         isFamily: Boolean(person.is_family),
-        app_granted: isAppGranted(authority, person, app),
+        app_granted: appGrant.granted,
+        app_role_level: appGrant.role_level,
+        app_scopes: appGrant.scopes,
+        password_policy: resolvePasswordPolicy(person),
+        must_change_password: Boolean(person.must_change_password),
         granted_apps: listGrantedApps(authority, person.account_key),
         ...(app === OWNER_APP ? { sessionHash: profile.proof.sessionHash } : {}),
       },
@@ -221,21 +237,12 @@ export function appSsoRoutes(
     if (!name || typeof pw !== "string" || !pw || Buffer.byteLength(pw) > 72) {
       return res.status(401).json({ success: false, error: "用户名或密码不正确" });
     }
-    let account = authority.get(
-      "SELECT id, account_key, username, login_name, password_hash, role, disabled, is_guest, is_family FROM people WHERE login_name=? AND is_guest=0",
-      name,
-    );
-    if (!account) {
-      const ciRows = authority.all(
-        "SELECT id, account_key, username, login_name, password_hash, role, disabled, is_guest, is_family FROM people WHERE lower(login_name)=lower(?) AND is_guest=0 LIMIT 2",
-        name,
-      );
-      if (ciRows.length === 1) account = ciRows[0];
-    }
-    const valid = await bcrypt.compare(pw, account?.password_hash || FAKE_HASH);
-    if (!valid || !account || account.disabled) {
+    const { account, matched_via } = findAccountByIdentifier(authority, name);
+    const authCheck = await verifyAccountPassword(authority, account, pw, FAKE_HASH);
+    if (!authCheck.valid || !account || account.disabled) {
       return res.status(401).json({ success: false, error: "用户名或密码不正确，或账号已停用" });
     }
+    const appGrant = getAppRoleGrant(authority, account, app);
     res.set("Cache-Control", "no-store").json({
       success: true,
       data: {
@@ -245,7 +252,13 @@ export function appSsoRoutes(
         login_name: account.login_name,
         isAdmin: account.role === "admin",
         isFamily: Boolean(account.is_family),
-        app_granted: isAppGranted(authority, account, app),
+        app_granted: appGrant.granted,
+        app_role_level: appGrant.role_level,
+        app_scopes: appGrant.scopes,
+        password_policy: resolvePasswordPolicy(account),
+        must_change_password: Boolean(account.must_change_password),
+        matched_via,
+        credential_kind: authCheck.kind,
         granted_apps: listGrantedApps(authority, account.account_key),
       },
     });
@@ -264,7 +277,7 @@ export function appSsoRoutes(
       return res.status(400).json({ success: false, error: "missing account_key" });
     }
     const person = authority.get(
-      "SELECT id, account_key, username, login_name, role, disabled, is_guest, is_family FROM people WHERE account_key=? AND is_guest=0",
+      "SELECT * FROM people WHERE account_key=? AND is_guest=0",
       accountKey,
     );
     if (!person || person.disabled) {
@@ -273,6 +286,7 @@ export function appSsoRoutes(
         data: { active: false, isAdmin: false, isFamily: false },
       });
     }
+    const appGrant = getAppRoleGrant(authority, person, app);
     res.set("Cache-Control", "no-store").json({
       success: true,
       data: {
@@ -283,7 +297,12 @@ export function appSsoRoutes(
         login_name: person.login_name,
         isAdmin: person.role === "admin",
         isFamily: Boolean(person.is_family),
-        app_granted: isAppGranted(authority, person, app),
+        app_granted: appGrant.granted,
+        app_role_level: appGrant.role_level,
+        app_scopes: appGrant.scopes,
+        password_policy: resolvePasswordPolicy(person),
+        must_change_password: Boolean(person.must_change_password),
+        aliases: listAccountAliases(authority, person.account_key).filter((a) => !a.disabled && a.can_login).map((a) => a.alias),
         granted_apps: listGrantedApps(authority, person.account_key),
       },
     });
@@ -317,29 +336,35 @@ export function appSsoRoutes(
     }
     let nextLogin = account.login_name || account.username;
     if (rawLogin) {
-      if (!/^[\p{L}\p{N}_.-]{2,24}$/u.test(rawLogin)) {
-        return res.status(400).json({ success: false, error: "登录账号需为 2–24 位汉字、字母、数字、下划线、点或短横线" });
+      let cleanLogin;
+      try {
+        cleanLogin = validateLoginAlias(rawLogin);
+      } catch (err) {
+        return res.status(err.status || 400).json({ success: false, error: err.message });
       }
-      const clash = authority.get(
-        "SELECT id FROM people WHERE (lower(login_name)=lower(?) OR lower(username)=lower(?)) AND id<>?",
-        rawLogin,
-        rawLogin,
-        account.id,
-      );
-      if (clash) {
+      if (isLoginIdentifierTaken(authority, cleanLogin, account.account_key)) {
         return res.status(409).json({ success: false, error: "该登录账号已被使用，请换一个" });
       }
-      nextLogin = rawLogin;
+      nextLogin = cleanLogin;
     }
-    if (rawPw && (rawPw.length < 8 || Buffer.byteLength(rawPw) > 72)) {
-      return res.status(400).json({ success: false, error: "新密码至少 8 个字符，最多 72 字节" });
+    let nextPwNorm = "";
+    if (rawPw) {
+      try {
+        nextPwNorm = validatePasswordForPolicy(rawPw, resolvePasswordPolicy(account)).normalized;
+      } catch (err) {
+        return res.status(err.status || 400).json({ success: false, error: err.message });
+      }
     }
-    const nextHash = rawPw ? await bcrypt.hash(rawPw, 12) : account.password_hash;
+    const nextHash = rawPw ? await bcrypt.hash(nextPwNorm, 12) : account.password_hash;
+    const changedAt = rawPw ? now() : (account.password_changed_at || null);
+    const mustChange = rawPw ? 0 : Number(account.must_change_password || 0);
     authority.atomic(() => {
       const ch = authority.run(
-        "UPDATE people SET login_name=?, password_hash=? WHERE id=? AND password_hash=?",
+        "UPDATE people SET login_name=?, password_hash=?, password_changed_at=?, must_change_password=? WHERE id=? AND password_hash=?",
         nextLogin,
         nextHash,
+        changedAt,
+        mustChange,
         account.id,
         account.password_hash,
       ).changes;

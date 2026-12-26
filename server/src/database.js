@@ -1411,6 +1411,50 @@ export function openDatabase(filename) {
     }
     db.pragma("user_version = 35");
   }
+  if (schemaVersion < 36) {
+    const pCols36 = new Set(db.pragma("table_info(people)").map((col) => col.name));
+    if (!pCols36.has("password_policy")) {
+      db.exec("ALTER TABLE people ADD COLUMN password_policy TEXT NOT NULL DEFAULT 'auto'");
+    }
+    if (!pCols36.has("password_changed_at")) {
+      db.exec("ALTER TABLE people ADD COLUMN password_changed_at TEXT");
+    }
+    if (!pCols36.has("must_change_password")) {
+      db.exec("ALTER TABLE people ADD COLUMN must_change_password INTEGER NOT NULL DEFAULT 0");
+    }
+    const gCols36 = new Set(db.pragma("table_info(app_access_grants)").map((col) => col.name));
+    if (!gCols36.has("scope_json")) {
+      db.exec("ALTER TABLE app_access_grants ADD COLUMN scope_json TEXT NOT NULL DEFAULT '[]'");
+    }
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS account_aliases (
+        id INTEGER PRIMARY KEY,
+        account_key TEXT NOT NULL,
+        alias TEXT NOT NULL COLLATE NOCASE UNIQUE,
+        alias_type TEXT NOT NULL DEFAULT 'login' CHECK(alias_type IN ('login','nickname','former')),
+        can_login INTEGER NOT NULL DEFAULT 1,
+        disabled INTEGER NOT NULL DEFAULT 0,
+        created_by INTEGER REFERENCES people(id),
+        created_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS account_aliases_account ON account_aliases(account_key, disabled);
+      CREATE TABLE IF NOT EXISTS account_credentials (
+        id INTEGER PRIMARY KEY,
+        account_key TEXT NOT NULL,
+        label TEXT NOT NULL,
+        kind TEXT NOT NULL DEFAULT 'secondary' CHECK(kind IN ('secondary','app_password','temp_reset')),
+        charset_policy TEXT NOT NULL DEFAULT 'unicode_cn' CHECK(charset_policy IN ('ascii_only','unicode_cn')),
+        password_hash TEXT NOT NULL,
+        disabled INTEGER NOT NULL DEFAULT 0,
+        expires_at TEXT,
+        last_used_at TEXT,
+        created_by INTEGER REFERENCES people(id),
+        created_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS account_credentials_account ON account_credentials(account_key, disabled);
+    `);
+    db.pragma("user_version = 36");
+  }
   db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('guest_retention_days','180')").run();
   const seedSource = db.prepare(`
     INSERT OR IGNORE INTO news_sources

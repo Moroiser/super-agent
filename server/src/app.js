@@ -5,6 +5,7 @@ import { authRoutes } from "./auth.js";
 import { registerAppAdapters } from "./app-adapters.js";
 import { appSsoRoutes } from "./app-sso.js";
 import { accessRoutes } from "./access.js";
+import { identityRoutes } from "./identity-policy.js";
 import { oidcRoutes } from "./oidc.js";
 import { communityRoutes } from "./community.js";
 import { socialRoutes } from "./social.js";
@@ -114,6 +115,7 @@ export function createApp(
   appSsoRoutes(router, c, auth, { accountAuthority });
   oidcRoutes(router, c, auth, { accountAuthority, publicOrigin: instanceConfig.publicOrigin });
   accessRoutes(router, c, auth, admin, { accountAuthority });
+  identityRoutes(router, c, auth, admin, { accountAuthority });
   interactionRoutes(router, c, auth);
   if (dsaOwnerOnly) {
     router.use("/projects/daily-stock-analysis", admin);

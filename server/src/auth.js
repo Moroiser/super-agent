@@ -3,6 +3,14 @@ import { hotTargetsFromVerticals, nativeHotCookieScope } from "./hot-control.js"
 import { randomBytes } from "node:crypto";
 import { digest, id, publicUser, reject, text } from "./core.js";
 import { now } from "./database.js";
+import {
+  findAccountByIdentifier,
+  isLoginIdentifierTaken,
+  resolvePasswordPolicy,
+  validateLoginAlias,
+  validatePasswordForPolicy,
+  verifyAccountPassword,
+} from "./identity-policy.js";
 import { instanceConfig } from "./instance-config.js";
 import { GUEST_COOKIE, guestCookie, issueGuest, refreshGuest, requireGuestOrigin } from "./guest-identity.js";
 
@@ -131,9 +139,9 @@ export function authRoutes(router, c, presence, accountAuthority = null, hotOpti
       pw = req.body.password;
     if (typeof pw !== "string" || !pw || Buffer.byteLength(pw) > 72)
       reject("用户名或密码不正确", 401);
-    const account = authority.get("SELECT * FROM people WHERE login_name=? AND is_guest=0", name);
-    const valid = await bcrypt.compare(pw, account?.password_hash || fakeHash);
-    if (!valid || account?.disabled)
+    const { account } = findAccountByIdentifier(authority, name);
+    const authCheck = await verifyAccountPassword(authority, account, pw, fakeHash);
+    if (!authCheck.valid || !account || account.disabled)
       reject("用户名或密码不正确，或账号已停用", 401);
     const user = localPersona(account);
     if (user.disabled) reject("账号已停用",401);
@@ -199,10 +207,11 @@ export function authRoutes(router, c, presence, accountAuthority = null, hotOpti
     const account = authority.get("SELECT * FROM people WHERE account_key=?",req.user.account_key);
     if (!account || typeof req.body.current_password !== "string" ||
         !(await bcrypt.compare(req.body.current_password,account.password_hash))) reject("当前密码不正确",403);
-    const hash = await bcrypt.hash(password(req.body.new_password),12);
+    const checkedPw = validatePasswordForPolicy(req.body.new_password, resolvePasswordPolicy(account));
+    const hash = await bcrypt.hash(checkedPw.normalized, 12);
     authority.atomic(() => {
-      if (!authority.run("UPDATE people SET password_hash=? WHERE id=? AND password_hash=?",hash,account.id,account.password_hash).changes)
-        reject("密码已更新，请重新登录",409);
+      if (!authority.run("UPDATE people SET password_hash=?, password_changed_at=?, must_change_password=0 WHERE id=? AND password_hash=?", hash, now(), account.id, account.password_hash).changes)
+        reject("密码已更新，请重新登录", 409);
       authority.run("DELETE FROM sessions WHERE user_id=? AND token_hash<>?",account.id,req.sessionHash);
       authority.audit(account.id,"account.password",account.id);
     });
@@ -220,24 +229,22 @@ export function authRoutes(router, c, presence, accountAuthority = null, hotOpti
     if (!rawLogin && !rawPw) reject("请填写新登录账号或新密码");
     let nextLogin = account.login_name || account.username;
     if (rawLogin) {
-      if (!/^[\p{L}\p{N}_.-]{2,24}$/u.test(rawLogin)) {
-        reject("登录账号需为 2–24 位汉字、字母、数字、下划线、点或短横线");
-      }
-      const clash = authority.get(
-        "SELECT id FROM people WHERE (lower(login_name)=lower(?) OR lower(username)=lower(?)) AND id<>?",
-        rawLogin,
-        rawLogin,
-        account.id,
-      );
-      if (clash) reject("该登录账号已被使用", 409);
-      nextLogin = rawLogin;
+      const cleanLogin = validateLoginAlias(rawLogin);
+      if (isLoginIdentifierTaken(authority, cleanLogin, account.account_key)) reject("该登录账号已被使用", 409);
+      nextLogin = cleanLogin;
     }
-    const nextHash = rawPw ? await bcrypt.hash(password(rawPw), 12) : account.password_hash;
+    const nextHash = rawPw
+      ? await bcrypt.hash(validatePasswordForPolicy(rawPw, resolvePasswordPolicy(account)).normalized, 12)
+      : account.password_hash;
+    const changedAt = rawPw ? now() : (account.password_changed_at || null);
+    const mustChange = rawPw ? 0 : Number(account.must_change_password || 0);
     authority.atomic(() => {
       if (!authority.run(
-        "UPDATE people SET login_name=?, password_hash=? WHERE id=? AND password_hash=?",
+        "UPDATE people SET login_name=?, password_hash=?, password_changed_at=?, must_change_password=? WHERE id=? AND password_hash=?",
         nextLogin,
         nextHash,
+        changedAt,
+        mustChange,
         account.id,
         account.password_hash,
       ).changes) {
