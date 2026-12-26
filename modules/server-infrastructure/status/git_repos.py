@@ -12,7 +12,7 @@ from pathlib import Path
 
 def git(repository: Path, *args: str, timeout=4) -> str:
     result = subprocess.run(
-        ["git", "-c", f"safe.directory={repository}", "-C", str(repository), *args],
+        ["git", "--no-optional-locks", "-c", f"safe.directory={repository}", "-C", str(repository), *args],
         capture_output=True, text=True, timeout=timeout, check=False,
     )
     if result.returncode:
@@ -55,7 +55,7 @@ def git_workspace_snapshot(registry: Path) -> dict:
             entry["state"] = "modified" if changes else "clean"
             # Upstream revs only from local refs, with no network fetch.
             upstream = subprocess.run(
-                ["git", "-c", f"safe.directory={repo}", "-C", str(repo),
+                ["git", "--no-optional-locks", "-c", f"safe.directory={repo}", "-C", str(repo),
                  "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}"],
                 capture_output=True, text=True, timeout=4,
             )
