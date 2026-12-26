@@ -1,5 +1,5 @@
 /* Super Agent — single canonical modern minimalist light design system ("studio").
- * Imported last across first-party shells and synchronized one-way into Server Console.
+ * Shared across first-party shells and synchronized one-way into Server Console.
  * index.html selects studio before JS executes; never injects styles into upstream iframes.
  */
 /* Canonical studio scale & semantic atom tokens (shared one-way with first-party shells). */
@@ -162,12 +162,12 @@ body:has(.app-body.native-open) .main-content { /* Embedded upstream workbench r
 
 html[data-super-agent-theme="studio"] {
   color-scheme:light;
-  --t-canvas:#f8fafc;--t-paper:#ffffff;--t-muted-surface:#f1f5f9;
-  --t-ink:#0f172a;--t-muted:#526071;--t-border:#e2e8f0;--t-border-strong:#cbd5e1;
-  --t-header:#ffffff;--t-header-ink:#0f172a;--t-navfill:#ffffff;
-  --t-accent:#2563eb;--t-accent-hover:#1d4ed8;--t-accent-ink:#ffffff;
-  --t-selected:#eff6ff;--t-soft-hover:#f1f5f9;
-  --t-accent-soft:#eff6ff;--t-accent-border:#bfdbfe;
+  --t-canvas:#fafbf8;--t-paper:#ffffff;--t-muted-surface:#f1f4ef;
+  --t-ink:#172c25;--t-muted:#53675f;--t-border:#e2e9e3;--t-border-strong:#bdcdc3;
+  --t-header:#ffffff;--t-header-ink:#172c25;--t-navfill:#ffffff;
+  --t-accent:#173f36;--t-accent-hover:#22564a;--t-accent-ink:#ffffff;
+  --t-selected:#e6f0ea;--t-soft-hover:#f1f4ef;--t-active-mark:#a24124;
+  --t-accent-soft:#eaf2ed;--t-accent-border:#afcabc;
   --t-canvas-decoration:none;
 }
 

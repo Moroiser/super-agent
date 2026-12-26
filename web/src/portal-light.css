@@ -1,26 +1,15 @@
-/* Shared white surfaces and stable geometry for the portal and Server Console. */
+/* Shared studio surfaces and stable geometry for the portal and Server Console. */
 html[data-super-agent-theme]:is([data-super-agent-surface="portal"],[data-super-agent-surface="console"]) {
   color-scheme: light;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
   --chrome-pressed: inset 0 0 0 1px var(--t-accent-border);
   --chrome-feedback: 140ms ease-out;
-  --t-canvas: #ffffff;
-  --t-ink: #101d36;
-  --t-muted: #465873;
-  --t-accent: #244ddc;
-  --t-accent-hover: #1539b4;
-  --t-selected: #eaf0ff;
-  --t-accent-border: #bccbff;
-  --t-soft-hover: #eff4ff;
-  --t-canvas-decoration: none;
-  --light-field: #f1f5fb;
-  --light-shadow: 0 12px 30px -19px #304ea58c;
+  --light-field: var(--t-muted-surface);
+  --light-shadow: 0 12px 30px -19px color-mix(in srgb,var(--t-ink) 24%,transparent);
 }
 
 html[data-super-agent-theme]:is([data-super-agent-surface="portal"],[data-super-agent-surface="console"]) .portal-header {
-  --t-header-ink: #101d36;
-  --t-soft-hover: #eff4ff;
   background: var(--t-paper);
   border-bottom-color: var(--t-border);
   box-shadow: none;
@@ -41,7 +30,7 @@ html[data-super-agent-theme]:is([data-super-agent-surface="portal"],[data-super-
   color: var(--t-accent-hover);
   background: var(--t-selected);
   border-color: transparent;
-  box-shadow: inset 0 -2px var(--t-accent);
+  box-shadow: inset 0 -2px var(--t-active-mark);
 }
 html[data-super-agent-theme]:is([data-super-agent-surface="portal"],[data-super-agent-surface="console"]) .portal-header :is(a,button):focus-visible { outline-color: var(--t-accent); }
 html[data-super-agent-theme]:is([data-super-agent-surface="portal"],[data-super-agent-surface="console"]) .portal-header .portal-actions .account-trigger[aria-expanded="true"] {
@@ -88,23 +77,23 @@ html[data-super-agent-theme]:is([data-super-agent-surface="portal"],[data-super-
 
 html[data-super-agent-theme][data-super-agent-surface="portal"] :is(.main-content,.auth-dialog,.modal,.portal-actions) .button.primary {
   color: #fff;
-  border-color: #244ddc;
-  background: linear-gradient(108deg,#2048d6,#3260e9 67%,#2854e0);
-  box-shadow: inset 0 1px #ffffff39,0 7px 15px -9px #123bccb3;
+  border-color: var(--t-accent);
+  background: var(--t-accent);
+  box-shadow: none;
 }
 html[data-super-agent-theme][data-super-agent-surface="portal"] :is(.main-content,.auth-dialog,.modal,.portal-actions) .button.primary:hover:not(:disabled) {
   color: #fff;
-  background: linear-gradient(108deg,#1739b5,#2556de 65%,#2049d0);
-  box-shadow: inset 0 1px #ffffff43,0 8px 20px -7px #1a46dcb3;
+  background: var(--t-accent-hover);
+  box-shadow: none;
 }
 html[data-super-agent-theme][data-super-agent-surface="portal"] :is(.main-content,.modal,.floating-popover-panel,.auth-dialog,.site-footer) :is(a,button,input,textarea,select,summary):focus-visible {
   outline: 2px solid var(--t-accent);
   outline-offset: 2px;
 }
 html[data-super-agent-theme][data-super-agent-surface="portal"] :is(.main-content,.modal,.auth-dialog) :is(input:not([type="checkbox"],[type="radio"]),textarea,select):focus {
-  border-color: #6b8df6;
+  border-color: var(--t-accent);
   background-color: #fff;
-  box-shadow: 0 0 0 3px #557fff25;
+  box-shadow: 0 0 0 3px color-mix(in srgb,var(--t-accent) 22%,transparent);
 }
 html[data-super-agent-theme][data-super-agent-surface="portal"] :is(input,textarea,select) { accent-color: var(--t-accent); }
 
@@ -112,45 +101,45 @@ html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .p
 html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .page-shell .tabs button:not(:disabled)[aria-pressed="true"],
 html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .page-shell :is(.chat-list button,.mail-list button).selected {
   color: var(--t-accent-hover);
-  background: linear-gradient(108deg,#e9eeff,#f3faff);
+  background: var(--t-selected);
   border-color: var(--t-accent-border);
-  box-shadow: inset 0 -2px var(--t-accent),0 6px 14px -13px #224bb8;
+  box-shadow: inset 0 -2px var(--t-active-mark),var(--light-shadow);
 }
 html[data-super-agent-theme][data-super-agent-surface="portal"] :is(.floating-popover-panel,.modal,.auth-dialog) {
   color: var(--t-ink);
-  border-color: #cddbf7;
+  border-color: var(--t-border);
   background-color: #fff;
-  box-shadow: 0 20px 54px -20px #18357580;
+  box-shadow: var(--light-shadow);
 }
 html[data-super-agent-theme][data-super-agent-surface="portal"] .floating-popover-panel :is(a,button):is(:hover,[aria-current="page"]):not(:disabled) {
-  background: linear-gradient(100deg,#e8efff,#f4fafc);
+  background: var(--t-selected);
   color: var(--t-accent-hover);
 }
 html[data-super-agent-theme][data-super-agent-surface="portal"] .modal::backdrop,
 html[data-super-agent-theme][data-super-agent-surface="portal"] .auth-dialog::backdrop { background: #22365b50; }
 html[data-super-agent-theme][data-super-agent-surface="portal"] :is(.main-content,.modal) :is(.empty,.auth-gate,.loading) {
-  border-color: #dae5fa;
+  border-color: var(--t-border);
   background: var(--t-paper);
   color: var(--t-muted);
 }
 html[data-super-agent-theme][data-super-agent-surface="portal"] .toast {
   color: var(--t-ink);
-  border: 1px solid #c8d9fb;
+  border: 1px solid var(--t-border);
   border-inline-start: 3px solid var(--t-accent);
-  background: #f8fbff;
-  box-shadow: 0 10px 28px -12px #1b418186;
+  background: var(--t-soft-hover);
+  box-shadow: var(--light-shadow);
 }
 
 /* Media retains its compact sizing and the existing video and gallery interactions. */
 html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .feed-grid .post.feed-card :is(.post-media,.text-cover) {
-  box-shadow: 0 0 0 1px #dfe7f5,0 8px 20px -16px #27438f99;
+  box-shadow: 0 0 0 1px var(--t-border),var(--light-shadow);
 }
 html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .feed-grid .post.feed-card .text-cover {
   color: var(--t-ink);
-  background: radial-gradient(ellipse at 80% 10%,#deebff,#f8fbff 74%);
+  background: radial-gradient(ellipse at 80% 10%,var(--t-selected),var(--t-soft-hover) 74%);
 }
 html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .feed-grid .post.feed-card :is(.post-media,.text-cover):is(:hover,:focus-visible) {
-  box-shadow: 0 0 0 1px #6e8dff,0 12px 28px -14px #2d54bd94;
+  box-shadow: 0 0 0 1px var(--t-accent),var(--light-shadow);
 }
 html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .feed-grid .post.feed-card:focus-within .post-title,
 html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .feed-grid .post.feed-card:hover .post-title {
@@ -162,19 +151,19 @@ html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .p
   .contact-list,.mail-body,.storefront,.store-product,.project-card,.source-project,
   .source-kind-grid > div,.hot-control-candidate,.page-section-surface
 ) {
-  border-color: #dce5f5;
+  border-color: var(--t-border);
   background-color: #fff;
 }
 html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .page-shell :is(.admin-card,.operations-card,.store-product,.project-card,.source-project,.hot-control-candidate) {
-  box-shadow: 0 6px 22px -21px #274892a6;
+  box-shadow: var(--light-shadow);
 }
 html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .page-shell :is(.project-card,.source-project,.person-row,.hot-control-candidate):is(:hover,:focus-within) {
-  border-color: #adc4fb;
+  border-color: var(--t-accent-border);
   box-shadow: var(--light-shadow);
 }
 html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .page-shell :is(.project-card .project-symbol,.settings-profile .person-row,.store-hero .store-hero-wallet) {
   background: radial-gradient(ellipse at 88% 0,var(--light-field),#fff 81%);
-  border-color: #d6e3fa;
+  border-color: var(--t-border);
 }
 html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .page-shell .person-row .avatar-lg {
   border: 2px solid #fff;
@@ -220,8 +209,8 @@ html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .s
 }
 
 html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .operations-metrics > div {
-  border-color: #dae4fa;
-  background: linear-gradient(125deg,#fff 29%,#edf3ff);
+  border-color: var(--t-border);
+  background: linear-gradient(125deg,#fff 29%,var(--t-soft-hover));
 }
 html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .operations-metrics > div strong,
 html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .store-page .store-hero .store-balance.studio-readout {
@@ -229,11 +218,11 @@ html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .s
   font-variant-numeric: tabular-nums;
 }
 html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .page-shell :is(.table-scroll,.admin-card,.wallet-ledger) th {
-  background: #eff4ff;
+  background: var(--t-soft-hover);
   color: var(--t-ink);
 }
 html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content .page-shell :is(.table-scroll,.admin-card,.wallet-ledger) tbody tr:hover {
-  background: #f3f7ff;
+  background: var(--t-soft-hover);
 }
 html[data-super-agent-theme][data-super-agent-surface="portal"] .main-content :is(.settings-disclosure,.governance-center details)[open] > summary {
   color: var(--t-accent-hover);

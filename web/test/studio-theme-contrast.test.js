@@ -13,13 +13,13 @@ const luminance=(hex)=>{
 };
 const contrast=(a,b)=>{const hi=Math.max(luminance(a),luminance(b)),lo=Math.min(luminance(a),luminance(b));return (hi+.05)/(lo+.05);};
 
-test('studio light theme adopts crisp alabaster, white paper, hairline slate and cobalt accent',()=>{
+test('studio light theme adopts warm paper and forest accents from the design contract',()=>{
   const studio=block('studio');
-  assert.equal(token(studio,'t-canvas'),'#f8fafc');
+  assert.equal(token(studio,'t-canvas'),'#fafbf8');
   assert.equal(token(studio,'t-paper'),'#ffffff');
   assert.equal(token(studio,'t-header'),'#ffffff');
-  assert.equal(token(studio,'t-accent'),'#2563eb');
-  assert.equal(token(studio,'t-border'),'#e2e8f0');
+  assert.equal(token(studio,'t-accent'),'#173f36');
+  assert.equal(token(studio,'t-border'),'#e2e9e3');
   assert.match(catalog,/极简浅白/);
 });
 
@@ -64,7 +64,9 @@ test('white portal treatment keeps text, selection and focus legible in its own 
   const palette = portal.match(/html\[data-super-agent-theme\]:is\(\[data-super-agent-surface="portal"\],\[data-super-agent-surface="console"\]\)\s*\{([^}]+)\}/)?.[1] || '';
   const color = (key) => token(palette, key) || token(block('studio'), key);
   assert.match(html, /data-super-agent-surface="portal"/);
-  assert.equal(color('t-canvas'), '#ffffff');
+  assert.equal(color('t-canvas'), '#fafbf8');
+  assert.doesNotMatch(portal, /--t-[a-z-]+\s*:/, 'surface CSS must consume the canonical palette');
+  assert.ok(contrast(color('t-active-mark'), color('t-paper')) >= 4.5);
   for (const [foreground, background] of [
     ['t-ink', 't-canvas'], ['t-muted', 't-canvas'],
     ['t-accent-ink', 't-accent'], ['t-accent-hover', 't-selected'],
