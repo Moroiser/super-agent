@@ -21,9 +21,9 @@ from typing import Any
 
 VERIFIED_RE = re.compile(r"(?i)\b(?:Verified|Reviewed|Revised|Updated)[*`_\s]*[:：][*`_\s]*(\d{4}-\d{2}-\d{2})")
 REVIEW_DAYS_RE = re.compile(r"(?i)\bReview-After-Days[*`_\s]*[:：][*`_\s]*(\d{1,4})")
-TIER_RE = re.compile(r"(?i)\bTier[*`_\s]*[:：][*`_\s]*(0|1|2)\b")
+TIER_RE = re.compile(r"(?i)\b(?:Tier|Layer)[*`_\s]*[:：][*`_\s]*(?:L)?(0|1|2|3)\b")
 TRIGGERS_HEADING_RE = re.compile(r"(?im)^##+\s*(?:\d+\.\s*)?(?:Review\s+triggers|复审触发|Evolution\s+triggers)")
-TIER0_MARKER_RE = re.compile(r"(?i)Tier\s*0|Hard\s+Invariants|不可自动放宽")
+TIER0_MARKER_RE = re.compile(r"(?i)L0\b|Tier\s*0|Hard\s+Invariants|不可自动放宽")
 EVOLUTION_DUTY_RE = re.compile(r"(?i)Evolution\s+Proposal|Observe\s*(?:→|->)\s*Propose|人机共决|co-decide")
 
 

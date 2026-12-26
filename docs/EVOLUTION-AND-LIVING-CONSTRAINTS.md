@@ -21,10 +21,10 @@ Every rule, artifact, and operational record is positioned along **two orthogona
 
 | Layer | Scope | Mutability Policy | Examples |
 | --- | --- | --- | --- |
-| **L0 · Hard Invariants (Tier 0)** | Security, sovereignty, zero public/private leak, honest verification | **Never auto-relaxed.** Requires explicit human approval + security review. | Data sovereignty, fail-closed unauthenticated admin (`401`), Core vs. Host privilege separation, zero secrets in Git, owner-private vault isolation |
-| **L1 · Normative Charter (Tier 1)** | Foundational engineering principles & architectural philosophy | **Review-triggered.** Revised from L3 evidence via `Observe → Propose → Ratify → Verify`. | `docs/THEORETICAL-FOUNDATIONS*.md`, `docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md` |
-| **L2 · Architecture Contracts (Tier 1)** | Enforceable module boundaries, naming authority, design tokens & gates | **Test- and audit-enforced.** Updated with regression tests & boundary checks. | `docs/ARCHITECTURE-BOUNDARY.md`, `docs/RELEASE-POLICY.md`, `docs/GLOSSARY.md`, `DESIGN.md`, Field Pack schema |
-| **L3 · Living Praxis (Tier 2)** | Operational workflows, instance runbooks, rollback points, active handoffs | **Continuously evolvable.** Updated in place upon verification; audited for freshness. | Private deployer `WORKFLOWS.md` / `OPERATIONS.md`, project configs, ANECA handoffs, test strategies |
+| **L0 · Hard Invariants** | Security, sovereignty, zero public/private leak, honest verification | **Never auto-relaxed.** Requires explicit human approval + security review. | Data sovereignty, fail-closed unauthenticated admin (`401`), Core vs. Host privilege separation, zero secrets in Git, owner-private vault isolation |
+| **L1 · Normative Charter** | Foundational engineering principles & architectural philosophy | **Review-triggered.** Revised from L3 evidence via `Observe → Propose → Ratify → Verify`. | `docs/THEORETICAL-FOUNDATIONS*.md`, `docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md` |
+| **L2 · Architecture Contracts** | Enforceable module boundaries, naming authority, design tokens & gates | **Test- and audit-enforced.** Updated with regression tests & boundary checks. | `docs/ARCHITECTURE-BOUNDARY.md`, `docs/RELEASE-POLICY.md`, `docs/GLOSSARY.md`, `DESIGN.md`, Field Pack schema |
+| **L3 · Living Praxis** | Operational workflows, instance runbooks, rollback points, active handoffs | **Continuously evolvable.** Updated in place upon verification; audited for freshness. | Private deployer `WORKFLOWS.md` / `OPERATIONS.md`, project configs, ANECA handoffs, test strategies |
 | **Non-Normative · Perspectives** | Long-term macro hypotheses & worldview triggers | **Never executed as rules by AI agents.** Guides human reflection and future review triggers. | `docs/PERSPECTIVES*.md` |
 
 ### Axis B · Visibility & Ownership Planes (Zero Cross-Contamination)
@@ -53,7 +53,7 @@ flowchart LR
 When an AI agent working on a Super Agent repository discovers **verified new upstream knowledge** (e.g., an evolving protocol like `MCP` / `Interoperable Context`, a superior native open-source tool, or a new runtime capability) **or repeated execution friction** caused by an existing constraint:
 
 1. **Never silently bypass or rewrite the constraint** during an unrelated task.
-2. **Never blindly treat stale Tier 1 / Tier 2 rules as eternal law** when primary evidence shows a simpler, safer, or lower-maintenance path.
+2. **Never blindly treat stale L1 / L2 / L3 rules as eternal law** when primary evidence shows a simpler, safer, or lower-maintenance path.
 3. **Surface a concise Evolution Proposal** to the human owner containing:
    - **Current Constraint & Origin**: exact file/section and `Verified` date.
    - **Primary Evidence**: what changed (primary upstream spec/release, benchmark, or observed failure—not hype).

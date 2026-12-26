@@ -8,7 +8,7 @@ Canonical entrypoint for AI agents (Claude, Codex, Gemini, MCP clients, or custo
 
 ---
 
-## 1. L0 · Hard Invariants (Tier 0 — Never Auto-Relax)
+## 1. L0 · Hard Invariants (Never Auto-Relax)
 
 1. **Data Sovereignty & Non-Destructive Safety**: Never delete irreproducible user data, rewrite private Git history, or mutate production/runtime state directly. Verify backups before any destructive cleanup.
 2. **Fail-Closed Security**: Keep unconfigured integrations disabled, enforce `401` on unauthenticated admin endpoints, never embed secrets in Git or `.env.example`, and never grant privileged host permissions to the web Core.

@@ -26,11 +26,11 @@ Super Agent 是一套**目的驱动、原生优先、Agent 中立**的个人数�
 
 | 层级 | 核心职责 | 事实源 | 安全与可替换边界 |
 | --- | --- | --- | --- |
-| **S0 · 产品身份** | 对外展示品牌与稳定技术标识解耦 | `shared/identity.js` | 品牌改名无需迁移数据库或路由键 |
-| **S1 · 领域扩展包（Field Packs）** | 领域目录、分组入口与可选情报槽位注册 | `shared/fields/registry.js` | 默认空白 `Core-only`；公开框架仅附最小虚构 `example` 示例包 |
-| **S2 · 情报与溯源规范** | 溯源优先的信源标准与共享看板原语 | `shared/source-standard.js`、`shared/hot-tracker-kit/` | 外部引擎（如 **AIHOT**、RSS/Atom）独立部署、独立升级 |
-| **S3 · Core 门户与适配缝** | 社区、认证/OIDC、应用目录与可选适配扩展缝 | `server/`、`web/`、`server/src/app-adapters.js` | 零主机特权依赖；未认证管理接口默认 Fail-Closed（`401`） |
-| **S4 · 工程连续性与基础设施** | `ANECA` 交接状态机、活约束审计、运行登记、状态采集、轻量控制台、独立 MCP Operator | `modules/engineering-continuity/`、`modules/server-infrastructure/`、`ops/` | 可脱离门户单独安装，并与 Web Core 保持独立鉴权边界 |
+| **产品身份** | 对外展示品牌与稳定技术标识解耦 | `shared/identity.js` | 品牌改名无需迁移数据库或路由键 |
+| **领域扩展包（Field Packs）** | 领域目录、分组入口与可选情报槽位注册 | `shared/fields/registry.js` | 默认空白 `Core-only`；公开框架仅附最小虚构 `example` 示例包 |
+| **情报与溯源规范** | 溯源优先的信源标准与共享看板原语 | `shared/source-standard.js`、`shared/hot-tracker-kit/` | 外部引擎（如 **AIHOT**、RSS/Atom）独立部署、独立升级 |
+| **Core 门户与适配缝** | 社区、认证/OIDC、应用目录与可选适配扩展缝 | `server/`、`web/`、`server/src/app-adapters.js` | 零主机特权依赖；未认证管理接口默认 Fail-Closed（`401`） |
+| **工程连续性与基础设施** | `ANECA` 交接状态机、活约束审计、运行登记、状态采集、轻量控制台、独立 MCP Operator | `modules/engineering-continuity/`、`modules/server-infrastructure/`、`ops/` | 可脱离门户单独安装，并与 Web Core 保持独立鉴权边界 |
 | **L5 · 统一设计系统** | 面向自研壳层的现代极简浅色 `studio` Token 体系 | `DESIGN.md`、`web/src/theme*.css` | 统一自研界面一致性，绝不向第三方软件注入样式 |
 
 ---
@@ -125,7 +125,7 @@ flowchart TD
 3. **入口切云端指针**：将各工作站本地入口换成 5 行“联网优先读中枢、离线回退读本地”指针（`ssh hub 'ops context'` / MCP `server_context`）——**客户端零重装、资产零迁移、随时可替换**。
 
 - **设备与角色解耦**：更换个人电脑、新增移动终端或迁移云/物理主机，均不会中断进行中的工程任务或锁定个人数据。
-- **权限面严格分离**：面向公网的 Web Core（`S3`）永不持有主机 `root`/`sudo` 权限；主机诊断与受控操作收拢在独立鉴权的基础设施与 MCP Operator 平面（`S4`）。
+- **权限面严格分离**：面向公网的 Web Core永不持有主机 `root`/`sudo` 权限；主机诊断与受控操作收拢在独立鉴权的基础设施与 MCP Operator 平面。
 - **无 N x N 脆弱网状互联**：工作站对外零开放 SSH 端口、彼此互不直连，统一通过出站反向隧道挂载到 Hub 并使用正反向分离密钥。
 ---
 
