@@ -16,6 +16,7 @@ import {
 import { PostCard } from "./Feed";
 import { projectDisplayNames, projects } from "../config/site";
 import Masonry from "../components/Masonry";
+import { SelfIdentityPanel } from "./IdentityManager";
 
 const ledgerNames = {
   welcome: "注册积分",
@@ -29,11 +30,14 @@ const ledgerNames = {
 };
 export default function Account({ tab = "wallet" }) {
   const { session } = useApp();
-  const activeTab = ["wallet", "saves", "records", "relations", "settings"].includes(tab)
-    ? tab
-    : tab === "services"
-      ? "records"
-      : "wallet";
+  const isEmbed = typeof location !== "undefined" && new URLSearchParams(location.search).get("embed") === "1";
+  const activeTab = isEmbed
+    ? "settings"
+    : ["wallet", "saves", "records", "relations", "settings"].includes(tab)
+      ? tab
+      : tab === "services"
+        ? "records"
+        : "wallet";
   const tabs = [
     ["wallet", "狗狗币"],
     ["saves", "收藏"],
@@ -43,11 +47,11 @@ export default function Account({ tab = "wallet" }) {
   ];
   return (
     <PageShell
-      title="个人中心"
+      title={isEmbed ? "统一账号与安全中心" : "个人中心"}
       description={session?.token ? session.username : undefined}
-      className="account-page"
+      className={isEmbed ? "account-page account-embed-mode" : "account-page"}
     >
-      {session?.token && (
+      {!isEmbed && session?.token && (
         <PageNav>
           <Tabs items={tabs} value={activeTab} onChange={(v) => route("/account?tab=" + v)} />
         </PageNav>
@@ -556,6 +560,7 @@ function Settings() {
         </form>
         </details>
       </section>
+        <SelfIdentityPanel onChanged={() => setV((x) => x + 1)} />
         <section className="panel settings settings-security">
         <h3 className="section-card-title">密码与设备</h3>
         <form

@@ -4,10 +4,12 @@ import { instance } from "../config/instance";
 import { projects } from "../config/site";
 import { api, date, num, route, NAVIGATION_EVENT } from "../lib/api";
 import { Button, Empty, Modal, PageNav, PageShell, Status, Tabs } from "../components/ui";
+import { AdminIdentityConsole } from "./IdentityManager";
 
 const roles = { user: "成员", admin: "管理员" };
 const SYSTEM_SECTIONS = [
   ["site", "用户与内容"],
+  ["identities", "身份与权限"],
   ["insights", "运营数据"],
 ];
 
@@ -110,6 +112,8 @@ export default function Admin() {
             session={session}
             setRecipient={setRecipient}
           />
+        ) : activeTab === "identities" ? (
+          <AdminIdentityConsole />
         ) : (
           <Insights version={version} />
         )}
