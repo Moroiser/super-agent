@@ -26,11 +26,11 @@ Super Agent is a **purpose-driven, native-first, agent-neutral** personal digita
 
 | Layer | Responsibility | Source of Truth | Security & Replaceability Boundary |
 | --- | --- | --- | --- |
-| **L0 · Product Identity** | Display brand decoupled from stable technical IDs | `shared/identity.js` | Rebranding never triggers database or route migrations |
-| **L1 · Field Packs** | Domain registries, grouped directories, optional intelligence slots | `shared/fields/registry.js` | Blank `Core-only` default; public repo ships only the fictional `example` pack |
-| **L2 · Intelligence & Provenance** | Provenance-first feed standard & shared dashboard UI kit | `shared/source-standard.js`, `shared/hot-tracker-kit/` | External engines (e.g., **AIHOT**, RSS/Atom) run and upgrade independently |
-| **L3 · Core Portal & Adapters** | Community, auth/OIDC, application directory, adapter seam | `server/`, `web/`, `server/src/app-adapters.js` | Zero privileged host dependencies; fail-closed admin (`401`) |
-| **L4 · Continuity & Infrastructure** | `ANECA` handoff state machine, Living Constraints auditor, runtime registry, collectors, Thin Console, standalone MCP Operator | `modules/engineering-continuity/`, `modules/server-infrastructure/`, `ops/` | Independently installable and separately authorized from the web Core |
+| **S0 · Product Identity** | Display brand decoupled from stable technical IDs | `shared/identity.js` | Rebranding never triggers database or route migrations |
+| **S1 · Field Packs** | Domain registries, grouped directories, optional intelligence slots | `shared/fields/registry.js` | Blank `Core-only` default; public repo ships only the fictional `example` pack |
+| **S2 · Intelligence & Provenance** | Provenance-first feed standard & shared dashboard UI kit | `shared/source-standard.js`, `shared/hot-tracker-kit/` | External engines (e.g., **AIHOT**, RSS/Atom) run and upgrade independently |
+| **S3 · Core Portal & Adapters** | Community, auth/OIDC, application directory, adapter seam | `server/`, `web/`, `server/src/app-adapters.js` | Zero privileged host dependencies; fail-closed admin (`401`) |
+| **S4 · Continuity & Infrastructure** | `ANECA` handoff state machine, Living Constraints auditor, runtime registry, collectors, Thin Console, standalone MCP Operator | `modules/engineering-continuity/`, `modules/server-infrastructure/`, `ops/` | Independently installable and separately authorized from the web Core |
 | **L5 · Unified Design System** | Minimalist light `studio` token system for first-party shells | `DESIGN.md`, `web/src/theme*.css` | First-party visual coherence without injecting CSS into third-party UIs |
 
 ---
@@ -125,7 +125,7 @@ flowchart TD
 3. **Flip Local Pointers to Hub-First**: Replace the local global rule entry with a 5-line Hub pointer (`ssh hub 'ops context'` or MCP `server_context`, falling back offline to the local clone). **Zero client reinstallation, zero workflow rewrites, and zero lock-in.**
 
 - **Device & Role Decoupling**: Replacing a laptop, adding a mobile entrypoint, or migrating to another cloud/bare-metal host never breaks ongoing work or locks up data.
-- **Separate Privilege Planes**: The public-facing web Core (`L3`) never holds host `root`/`sudo` privileges. Host inspection and controlled operations live in the separately authenticated Infrastructure & MCP Operator plane (`L4`).
+- **Separate Privilege Planes**: The public-facing web Core (`S3`) never holds host `root`/`sudo` privileges. Host inspection and controlled operations live in the separately authenticated Infrastructure & MCP Operator plane (`S4`).
 - **No Peer-to-Peer Workstation Mesh**: Workstations never expose SSH ports publicly and never form fragile N x N meshes; each maintains an outbound reverse tunnel to the Hub with independent directional keys.
 ---
 

@@ -1,14 +1,14 @@
 # AGENTS.md
 
 - **Tier**: 2 (Living Agent Entrypoint)
-- **Verified**: 2026-12-24
+- **Verified**: 2026-12-26
 - **Review-After-Days**: 90
 
 Canonical entrypoint for AI agents (Claude, Codex, Gemini, MCP clients, or custom harnesses) collaborating on **Super Agent**. Read live repository state and active continuity handoffs before making changes.
 
 ---
 
-## 1. Tier 0 — Hard Invariants (Never Auto-Relax)
+## 1. L0 · Hard Invariants (Tier 0 — Never Auto-Relax)
 
 1. **Data Sovereignty & Non-Destructive Safety**: Never delete irreproducible user data, rewrite private Git history, or mutate production/runtime state directly. Verify backups before any destructive cleanup.
 2. **Fail-Closed Security**: Keep unconfigured integrations disabled, enforce `401` on unauthenticated admin endpoints, never embed secrets in Git or `.env.example`, and never grant privileged host permissions to the web Core.

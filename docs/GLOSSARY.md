@@ -1,7 +1,7 @@
 # Canonical Glossary & Retired Terms
 
 - **Tier**: 2 (Naming Authority & Terminology Contract)
-- **Verified**: 2026-12-24
+- **Verified**: 2026-12-26
 - **Review-After-Days**: 90
 
 This glossary is the single naming authority for **Super Agent** across documentation, UI copy, and companion repositories. Retired terms listed below are enforced automatically by `ops/audit-public-boundary.py`.
@@ -19,7 +19,7 @@ This glossary is the single naming authority for **Super Agent** across document
 | **MCP** | 模型上下文协议 | Model Context Protocol — open transport connecting web and desktop agents to bounded tools and live context. | `Link` |
 | **Field Pack** | 领域包 | Declarative domain module wiring an external intelligence engine (such as AIHOT or RSS/Atom) into the portal without core forks. | `Database` |
 | **Living Constraints** | 活约束 | Tiered governance rules stamped with `Verified` dates and `Review Triggers`, audited automatically to prevent dogma or silent drift. | `ShieldCheck` |
-| **Charter & Praxis** | 纲领与实践 | Four-tier bidirectional governance loop (`L0` Hard Invariants, `L1` Normative Charter, `L2` Architecture Contracts, `L3` Living Praxis) paired with non-normative Perspectives. | `BookOpen` |
+| **Charter & Praxis** | 纲领与实践 | Dual-axis bidirectional governance loop: Constraint layers (`L0` Hard Invariants, `L1` Normative Charter, `L2` Architecture Contracts, `L3` Living Praxis + non-normative Perspectives) crossed with four Visibility planes (Public Framework, Private Engineering, Owner-Private Vault, Ephemeral Continuity). | `BookOpen` |
 | **Idea Intake & Triage** | 观点研判与沉淀协议 | 50/50 adversarial evaluation routing raw human insights to the exact architectural layer (`L0`–`L3`, `PERSPECTIVES`, or reject/park). | `SlidersHorizontal` |
 | **companion repository** | 伴生仓库 | A focused standalone public repository connected to Super Agent via open contracts and the `super-agent` GitHub topic. | `ArrowUpRight` |
 | **Strategic Deferral** | 战略性搁置 | Deliberately deferring brittle temporary glue that decays into maintenance debt as general models absorb it. | `Clock` |
