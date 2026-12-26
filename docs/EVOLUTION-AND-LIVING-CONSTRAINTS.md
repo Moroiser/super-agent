@@ -1,7 +1,7 @@
 # Governed Self-Evolution, Idea Triage & Living Constraints
 
 - **Tier**: 1 (Architectural Governance Protocol)
-- **Verified**: 2026-12-24
+- **Verified**: 2026-12-26
 - **Review-After-Days**: 90
 
 Most AI-agent instruction files fail in one of two opposite ways:
@@ -13,13 +13,28 @@ Super Agent resolves both failure modes with a bidirectional **Charter & Praxis*
 
 ---
 
-## 1. Three-Tier Constraint Hierarchy
+## 1. Dual-Axis Governance Model (Constraint Rigidity × Visibility Plane)
 
-| Tier | Scope | Mutability Policy | Examples |
+Every rule, artifact, and operational record is positioned along **two orthogonal axes** so any multi-entry AI agent knows both **how strict it is** and **where it physically belongs**:
+
+### Axis A · Constraint & Evolution Layers (`L0–L3 + Perspectives`)
+
+| Layer | Scope | Mutability Policy | Examples |
 | --- | --- | --- | --- |
-| **Tier 0 · Hard Invariants** | Security, sovereignty, non-destructive safety | **Never auto-relaxed.** Requires explicit human approval + security review. | Data sovereignty, fail-closed unauthenticated admin (`401`), Core vs. Host privilege separation, zero secrets in Git, verified backup before destructive cleanup |
-| **Tier 1 · Theoretical Charter & Architecture Contracts** | Normative engineering principles, module contracts, naming authority, design tokens | **Review-triggered.** Updated through evidence-backed revision + regression verification. | `docs/THEORETICAL-FOUNDATIONS*.md`, `docs/ARCHITECTURE-BOUNDARY.md`, `docs/RELEASE-POLICY.md`, Field Pack schema, single `studio` design token source |
-| **Tier 2 · Living Heuristics, Glossary & Workflows** | Operational practices, canonical terminology, model policies | **Continuously evolvable.** Stamped with `Verified: YYYY-MM-DD` and `Review-After-Days: N`; audited automatically. | `docs/GLOSSARY.md`, build pipelines, Node/Python baselines, MCP tool ergonomics, upstream adapter versions, test strategies |
+| **L0 · Hard Invariants (Tier 0)** | Security, sovereignty, zero public/private leak, honest verification | **Never auto-relaxed.** Requires explicit human approval + security review. | Data sovereignty, fail-closed unauthenticated admin (`401`), Core vs. Host privilege separation, zero secrets in Git, owner-private vault isolation |
+| **L1 · Normative Charter (Tier 1)** | Foundational engineering principles & architectural philosophy | **Review-triggered.** Revised from L3 evidence via `Observe → Propose → Ratify → Verify`. | `docs/THEORETICAL-FOUNDATIONS*.md`, `docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md` |
+| **L2 · Architecture Contracts (Tier 1)** | Enforceable module boundaries, naming authority, design tokens & gates | **Test- and audit-enforced.** Updated with regression tests & boundary checks. | `docs/ARCHITECTURE-BOUNDARY.md`, `docs/RELEASE-POLICY.md`, `docs/GLOSSARY.md`, `DESIGN.md`, Field Pack schema |
+| **L3 · Living Praxis (Tier 2)** | Operational workflows, instance runbooks, rollback points, active handoffs | **Continuously evolvable.** Updated in place upon verification; audited for freshness. | Private deployer `WORKFLOWS.md` / `OPERATIONS.md`, project configs, ANECA handoffs, test strategies |
+| **Non-Normative · Perspectives** | Long-term macro hypotheses & worldview triggers | **Never executed as rules by AI agents.** Guides human reflection and future review triggers. | `docs/PERSPECTIVES*.md` |
+
+### Axis B · Visibility & Ownership Planes (Zero Cross-Contamination)
+
+| Plane | Allowed Layers | What Lives Here | Strictly Forbidden |
+| --- | --- | --- | --- |
+| **Public Framework** (`Super Agent` repo) | L0 · L1 · L2 · Perspectives | Reusable architecture, generic contracts, boundary auditors, fictional `example` | Private host paths, real endpoints, operational rollback points, personal data |
+| **Private Engineering** (Deployer ops & project repos) | L0 enforcement · L2 internal contracts · **L3 Living Praxis** | Real host/service baselines, deployment configs, concrete rollback points, workflows | Personal life records or sensitive private data |
+| **Owner-Private Vault** (Outside Git, L0-protected) | L0-protected personal data plane | Long-term personal goals, preferences, relationships, private arrangements | Committing into any Git repository or leaking into public outputs |
+| **Ephemeral Continuity** (ANECA handoff & client pointers) | Transient state (never sole source of truth) | Active/paused handoffs (`finish` on completion) & thin client bootstrap pointers | Permanent rules, chat transcripts, or diverging local rule copies |
 
 ---
 
@@ -45,6 +60,7 @@ When an AI agent working on a Super Agent repository discovers **verified new up
    - **Lifecycle Comparison**: keep vs. adopt native vs. minimal adaptation vs. retire (cost across dev, ops, upgrades, recovery, and token budget).
    - **Migration & Rollback Plan**: exact tests and rollback path if ratified.
 4. **Close the Loop Together**: Once the human ratifies the change, update **code, constraints (`AGENTS.md` / contract docs), automated tests, and the ANECA handoff record** in the same verified cycle.
+5. **Proactive Post-Task Closure (No Prompting Required)**: Whenever any task produces durable configuration, verified baselines, or ratified decisions, proactively persist structured conclusions, paths, and verification evidence into the single authoritative plane above (never raw chat transcripts; **concrete rollback points belong strictly in the L3 Private Engineering plane, never in L0–L2 architecture or public repos**), and finish or update the active ANECA handoff.
 
 ---
 
