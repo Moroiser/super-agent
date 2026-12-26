@@ -1,7 +1,7 @@
 # Self-Hosting & Operations Guide
 
-- **Tier**: 2 (Operational Runbook)
-- **Verified**: 2026-12-09
+- **Layer**: L3 (Operational Runbook)
+- **Verified**: 2026-12-26
 - **Review-After-Days**: 90
 
 Super Agent runs cleanly on any Linux server, workstation, or container host with **Node.js 22+** and **Python 3.11+**. The Core portal requires **zero external database servers** (uses SQLite in WAL mode) and **zero AI API keys** (`SUPER_AGENT_AI_PROVIDER=none` by default).

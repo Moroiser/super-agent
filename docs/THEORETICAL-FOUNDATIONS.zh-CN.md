@@ -1,7 +1,7 @@
 # 理论纲领：加速 AI 时代的个人基础设施与活实践体系
 
-- **Tier**: 1 (Normative Theoretical Charter · 规范理论纲领)
-- **Verified**: 2026-12-24
+- **Layer**: L1 (Normative Theoretical Charter · 规范理论纲领)
+- **Verified**: 2026-12-26
 - **Review-After-Days**: 90
 
 > [English](THEORETICAL-FOUNDATIONS.md) · **简体中文**
@@ -104,7 +104,7 @@
 ### 4.3 跨越模型周期的底层不变量
 
 1. **物理基础设施刚需持续上涨**：AI 再智能，对**稳定电力**与**可靠网络带宽**的底层刚需不会消失，只会随算力与感知密度持续抬升。
-2. **人类视觉认知是生物学不变量**：AI 内部可以在成千上万维潜空间中推演，但结论**终究要呈现在人的眼前、交由人来做最终判断**。人眼的视觉带宽与工作记忆不会每半年翻倍。因此，**简洁性、清晰层级、直观可读、高数据墨水比（Edward Tufte）、先总览后下钻（Ben Shneiderman）与无抖动稳定感**永远不过时。这也是 Super Agent 将 [`DESIGN.md`](../DESIGN.md) 与 [`docs/UI-DESIGN-SYSTEM.md`](UI-DESIGN-SYSTEM.md) 视为长期核心资产的原因。
+2. **人类视觉认知是生物学不变量**：AI 内部可以在成千上万维潜空间中推演，但结论**终究要呈现在人的眼前、交由人来做最终判断**。人眼的视觉带宽与工作记忆不会每半年翻倍。因此，**简洁性、清晰层级、直观可读、高数据墨水比（Edward Tufte）、先总览后下钻（Ben Shneiderman）与无抖动稳定感**永远不过时。这也是 Super Agent 将 [`DESIGN.md`](../DESIGN.md) 视为长期核心资产的原因。
 
 ---
 

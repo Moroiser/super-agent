@@ -1,5 +1,9 @@
 # GitHub Profile & Repository README Craft Playbook
 
+- **Layer**: L3 (Living Editorial Playbook)
+- **Verified**: 2026-12-26
+- **Review-After-Days**: 90
+
 > **Living Playbook** — Distilled from high-star open-source maintainers and viral developer repositories (`Anthony Fu`, `Sindre Sorhus`, `Simon Willison`, `Vercel`, `shadcn/ui`, `Linear`, and leading bilingual AI engineering repos). Continuously refined whenever stronger visual or editorial patterns emerge.
 
 ---
@@ -49,3 +53,11 @@ A common mistake in bilingual repositories and GitHub profiles is stacking an En
 - [ ] Does the prose read calmly, concisely, and naturally without hollow superlatives?
 - [ ] Does `ops/audit-public-boundary.py` pass with `0` private leaks?
 - [ ] Remember: pushing refined docs to `main` does **not** trigger a GitHub Release unless explicitly approved.
+
+---
+
+## Review Triggers
+
+Revisit this playbook whenever:
+1. GitHub Markdown rendering, dark/light `<picture>` support, or profile discovery conventions evolve;
+2. A new companion repository joins the `super-agent` ecosystem and tests the bilingual layout checklist.

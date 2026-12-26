@@ -1,8 +1,8 @@
 # Purpose-Driven Decoupled Architecture & Public Framework Boundary
 
 - **Status**: Accepted
-- **Tier**: 1 (Foundational Architecture Decision)
-- **Verified**: 2026-12-09
+- **Layer**: L1 (Foundational Architecture Decision)
+- **Verified**: 2026-12-26
 - **Review-After-Days**: 90
 
 ## 1. Context & Problem

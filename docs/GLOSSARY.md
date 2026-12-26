@@ -1,6 +1,6 @@
 # Canonical Glossary & Retired Terms
 
-- **Tier**: 2 (Naming Authority & Terminology Contract)
+- **Layer**: L2 (Naming Authority & Terminology Contract)
 - **Verified**: 2026-12-26
 - **Review-After-Days**: 90
 
@@ -26,7 +26,7 @@ This glossary is the single naming authority for **Super Agent** across document
 | **Present-Utility Craft** | 当下可用性打磨 | Modular investment in present human-in-the-loop ergonomics and enduring non-automated demand, even when long-term automation is expected. | `Compass` |
 | **Friction Window** | 门槛窗口 | The period while real ecosystem friction still exists and building a clean, sovereign core yields asymmetric leverage. | `Zap` |
 
-> **Icon policy**: First-party web portals use `lucide-react` icons mapped consistently by concept above. Dense operational consoles (such as Server Console) intentionally stay text-only to avoid visual clutter.
+> **Icon & numbering policy**: First-party web portals use `lucide-react` icons mapped consistently by concept above; dense operational consoles (such as Server Console) stay text-only. Across governance metadata, **`L0`–`L3` + `Non-Normative`** is the sole constraint-rigidity scale (never reused for software stack rows or deployment setup modes `Mode 1`–`Mode 3`, and distinct from domain feed source-authority codes in `shared/`).
 
 ---
 

@@ -1,7 +1,7 @@
 # Super Agent — Architecture Guide
 
-- **Tier**: 1 (Core System Architecture)
-- **Verified**: 2026-12-10
+- **Layer**: L2 (Core System Architecture)
+- **Verified**: 2026-12-26
 - **Review-After-Days**: 90
 
 > **One reusable public framework, an independent private deployer instance, and an open external ecosystem.**
@@ -31,33 +31,33 @@ Super Agent is a **purpose-driven, native-first, agent-neutral** personal digita
 | **Intelligence & Provenance** | Provenance-first feed standard & shared dashboard UI kit | `shared/source-standard.js`, `shared/hot-tracker-kit/` | External engines (e.g., **AIHOT**, RSS/Atom) run and upgrade independently |
 | **Core Portal & Adapters** | Community, auth/OIDC, application directory, adapter seam | `server/`, `web/`, `server/src/app-adapters.js` | Zero privileged host dependencies; fail-closed admin (`401`) |
 | **Continuity & Infrastructure** | `ANECA` handoff state machine, Living Constraints auditor, runtime registry, collectors, Thin Console, standalone MCP Operator | `modules/engineering-continuity/`, `modules/server-infrastructure/`, `ops/` | Independently installable and separately authorized from the web Core |
-| **L5 · Unified Design System** | Minimalist light `studio` token system for first-party shells | `DESIGN.md`, `web/src/theme*.css` | First-party visual coherence without injecting CSS into third-party UIs |
+| **Unified Design System** | Minimalist light `studio` token system for first-party shells | `DESIGN.md`, `web/src/theme*.css` | First-party visual coherence without injecting CSS into third-party UIs |
 
 ---
 
 ## 3. Dual-Mode Isomorphic Topologies (Standalone <-> Multi-Device Hub)
 
-Super Agent makes **no assumptions about hardware topology, workstation count, operating system, or AI client**. Instead of forcing every user to provision a cloud server on day one, the exact same **three-tier contract** (AI Entrypoints -> Rules & State -> Execution Host) runs identically in two isomorphic modes:
+Super Agent makes **no assumptions about hardware topology, workstation count, operating system, or AI client**. Instead of forcing every user to provision a cloud server on day one, the exact same **three-plane contract** (AI Entrypoints -> Rules & State -> Execution Host) runs identically in two isomorphic modes:
 
 ### 3.1 Mode A: Standalone Single-Host (Zero Server Required)
 
-Every tier lives inside one personal workstation—ideal for getting started with multiple local AI clients (e.g., Codex, Antigravity, Claude Code, Cursor) before adding any always-on server:
+Every plane lives inside one personal workstation—ideal for getting started with multiple local AI clients (e.g., Codex, Antigravity, Claude Code, Cursor) before adding any always-on server:
 
 ```mermaid
 flowchart TD
     subgraph HOST["Single Personal Workstation (Self-Contained Loop)"]
-        subgraph T1["Tier 1 · AI Entrypoints (Sessions Isolated)"]
+        subgraph P1["Plane 1 · AI Entrypoints (Sessions Isolated)"]
             C1["Desktop / CLI Agent A<br/>Thin Pointer -> Central Rules"]
             C2["Desktop / CLI Agent B<br/>Thin Pointer -> Central Rules"]
             C1 -.-|"Sessions isolated"| C2
         end
 
-        subgraph T2["Tier 2 · Local Rules & State Layer"]
+        subgraph P2["Plane 2 · Local Rules & State Layer"]
             R["Single-Source Hub Directory (Git)<br/>AGENTS.md · workflows/ · local skills/"]
             H["Local Continuity<br/>Git History · HANDOFF.md"]
         end
 
-        subgraph T3["Tier 3 · Local Execution Layer"]
+        subgraph P3["Plane 3 · Local Execution Layer"]
             FS["Local Project Repositories · Filesystem · Terminal"]
         end
 
@@ -71,22 +71,22 @@ flowchart TD
 
 ### 3.2 Mode B: Hub-and-Spoke Multi-Device (Always-On Hub + Arbitrary N Workstations)
 
-When you add multiple workstations, mobile/web AI clients, or 24/7 services, **Tier 2 elevates onto an always-on Hub node** while Tier 1 and Tier 3 scale cleanly to arbitrary N entrypoints and N replaceable hosts:
+When you add multiple workstations, mobile/web AI clients, or 24/7 services, **Plane 2 elevates onto an always-on Hub node** while Plane 1 and Plane 3 scale cleanly to arbitrary N entrypoints and N replaceable hosts:
 
 ```mermaid
 flowchart TD
-    subgraph T1["Tier 1 · Arbitrary N Multi-Channel Entrypoints"]
+    subgraph P1["Plane 1 · Arbitrary N Multi-Channel Entrypoints"]
         W1["Web AI Agent (Direct MCP)<br/>Hub MCP + Optional Per-Host MCP"]
         W2["Web / Mobile AI Agent (Hub-Relayed)<br/>HTTPS MCP -> Hub"]
         IM["Chat / IM Assistant<br/>Scoped Workspace · Least Privilege"]
         OP["Operator Consoles<br/>Core Portal · Thin Console"]
     end
 
-    subgraph T2["Tier 2 · Always-On Hub Node (Single Source of Truth)"]
+    subgraph P2["Plane 2 · Always-On Hub Node (Single Source of Truth)"]
         HUB["Shared Rules & Runtime Plane<br/>AGENTS.md · WORKFLOWS.md · ANECA Handoffs · Git<br/>Standalone MCP Operator · Core Portal · Native Services"]
     end
 
-    subgraph T3["Tier 3 · Arbitrary N Replaceable Workstations"]
+    subgraph P3["Plane 3 · Arbitrary N Replaceable Workstations"]
         N1["Workstation 1<br/>Local Agents (Thin Pointer) · Local Files"]
         N2["Workstation 2<br/>Local Agents (Thin Pointer) · Domain Assets"]
         NN["Workstation N<br/>Local Agents (Thin Pointer) · Backup / Lab"]
@@ -121,7 +121,7 @@ flowchart TD
 ### 3.4 Zero-Rework Evolution Path (Standalone -> Multi-Device Hub)
 
 1. **Start Standalone**: Keep all global rules, topic workflows, and local tool-skills in one local Git hub directory. Use **short text thin pointers** in each AI client's global rule file (immune to cross-drive limits and `git pull` hardlink breakage) and **per-skill subdirectory junctions/symlinks** so built-in client skills (such as `.system`) are never overwritten.
-2. **Promote Tier 2 to a Hub**: Clone that exact Git repository onto an always-on server and enable `ANECA` (`modules/engineering-continuity/`) plus the standalone `MCP Operator` (`modules/server-infrastructure/operator/`).
+2. **Promote Plane 2 to a Hub**: Clone that exact Git repository onto an always-on server and enable `ANECA` (`modules/engineering-continuity/`) plus the standalone `MCP Operator` (`modules/server-infrastructure/operator/`).
 3. **Flip Local Pointers to Hub-First**: Replace the local global rule entry with a 5-line Hub pointer (`ssh hub 'ops context'` or MCP `server_context`, falling back offline to the local clone). **Zero client reinstallation, zero workflow rewrites, and zero lock-in.**
 
 - **Device & Role Decoupling**: Replacing a laptop, adding a mobile entrypoint, or migrating to another cloud/bare-metal host never breaks ongoing work or locks up data.
@@ -140,7 +140,7 @@ Super Agent adopts open static formats (`AGENTS.md` + `MCP`) on **local Git, Mar
    - Cross-platform exclusive write locks (POSIX `fcntl` + Windows `msvcrt`) and optimistic concurrency (`revision` compare-and-swap).
    - Single-writer Git worktree ownership verification to prevent silent cross-agent overwrite collisions.
 2. **Governed Self-Evolution (`Living Constraints`)**:
-   - Constraints carry `Tier`, `Verified: YYYY-MM-DD`, `Review-After-Days`, and explicit ADR `## Review Triggers`.
+   - Constraints carry `Layer` (`L0`–`L3` / `Non-Normative`), `Verified: YYYY-MM-DD`, `Review-After-Days`, and explicit `## Review Triggers`.
    - Automated auditing (`python3 -m aneca.living_constraints --strict`) flags stale rules so AI agents surface evidence-backed **Evolution Proposals** for human co-decision instead of obeying outdated dogma or drifting silently (see [`EVOLUTION-AND-LIVING-CONSTRAINTS.md`](EVOLUTION-AND-LIVING-CONSTRAINTS.md)).
 
 ---

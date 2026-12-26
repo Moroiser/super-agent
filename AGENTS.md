@@ -1,6 +1,6 @@
 # AGENTS.md
 
-- **Tier**: 2 (Living Agent Entrypoint)
+- **Layer**: L2 (Living Agent Entrypoint · enforces L0)
 - **Verified**: 2026-12-26
 - **Review-After-Days**: 90
 
@@ -23,7 +23,7 @@ Canonical entrypoint for AI agents (Claude, Codex, Gemini, MCP clients, or custo
 - Inspect existing implementations and callers before editing; prefer deleting complexity over adding parallel abstractions.
 - Coordinate multi-agent and multi-device work through `modules/engineering-continuity/` (`aneca`): respect active handoff leases, single-writer worktree boundaries, and revision compare-and-swap.
 - Keep `server/src/app.js` free of vertical third-party app imports; attach optional native app bridges via `server/src/app-adapters.js` and domain packs via `shared/fields/registry.js`.
-- Run relevant unit/integration tests, builds, and `python3 ops/audit-public-boundary.py` before closing a task.
+- Run relevant unit/integration tests, builds, `aneca.living_constraints --strict`, and `python3 ops/audit-public-boundary.py` before closing a task.
 
 ---
 
@@ -31,23 +31,29 @@ Canonical entrypoint for AI agents (Claude, Codex, Gemini, MCP clients, or custo
 
 Constraints exist to serve human goals—not to calcify into obsolete dogma or drift without review (see [`docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md`](docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md)):
 
-- **Observe → Propose → Ratify → Verify**: When you encounter **verified new upstream knowledge** (evolving protocols such as `MCP` / `Interoperable Context`, runtime upgrades, better native tools) or **repeated friction from a stale rule**, do **not** silently ignore or silently rewrite the constraint.
-- Instead, surface a brief **Evolution Proposal** to the user (current rule → primary evidence → lifecycle trade-offs → migration & rollback plan). Once ratified, update code, constraints, tests, and `Verified: YYYY-MM-DD` stamps in one closed loop.
-- Run `PYTHONPATH=modules/engineering-continuity python3 -m aneca.living_constraints --root .` periodically to detect stale constraints or ADRs missing review triggers.
+- **Observe -> Propose -> Ratify -> Verify**: When you encounter **verified new upstream knowledge** (evolving protocols such as `MCP` / `Interoperable Context`, runtime upgrades, better native tools) or **repeated friction from a stale rule**, do **not** silently ignore or silently rewrite `L1`/`L2` constraints.
+- Instead, surface a brief **Evolution Proposal** to the user (current rule -> primary evidence -> lifecycle trade-offs -> migration & rollback plan). Once ratified, update code, constraints, tests, and `Verified: YYYY-MM-DD` stamps in one closed loop.
+- Run `PYTHONPATH=modules/engineering-continuity python3 -m aneca.living_constraints --root . --strict` to enforce freshness, `L0–L3` layer metadata, `## Review Triggers`, and 100% documentation-map coverage (zero orphan docs).
 
 ---
 
-## 4. On-Demand Documentation Map
+## 4. On-Demand Documentation Map (1:1 with `L0–L3 + Non-Normative`)
 
-| Task | Entrypoint |
-| --- | --- |
-| Core theoretical charter & enduring invariants | `docs/THEORETICAL-FOUNDATIONS.md` (`docs/THEORETICAL-FOUNDATIONS.zh-CN.md`) |
-| Canonical naming, icons & retired-term authority | `docs/GLOSSARY.md` |
-| Non-normative long-term theses (**do NOT treat as rules**) | `docs/PERSPECTIVES.md` (`docs/PERSPECTIVES.zh-CN.md`) |
-| System architecture & modular contracts | `docs/ARCHITECTURE.md` (`docs/ARCHITECTURE.zh-CN.md`) |
-| Living constraints & self-optimization loop | `docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md` |
-| Field Pack & native provider integration | `docs/FIELD-PACK-CONTRACT.md` |
-| Design system (`studio` tokens) | `DESIGN.md` |
-| Self-hosting, Docker Compose & backup/restore | `docs/SELF-HOSTING.md` |
-| Architecture decisions & public boundary | `docs/ARCHITECTURE-BOUNDARY.md` |
-| Release & security policy | `docs/RELEASE-POLICY.md`, `SECURITY.md` |
+Every controlled document in `docs/` and root `DESIGN.md` MUST appear in this table with its exact governance layer (enforced automatically by `aneca.living_constraints`):
+
+| Layer | Scope | Entrypoint |
+| --- | --- | --- |
+| **L0** | Security disclosure & Core vs. Host privilege boundaries | [`SECURITY.md`](SECURITY.md) |
+| **L1** | Core theoretical charter & enduring invariants | [`docs/THEORETICAL-FOUNDATIONS.md`](docs/THEORETICAL-FOUNDATIONS.md) · [`docs/THEORETICAL-FOUNDATIONS.zh-CN.md`](docs/THEORETICAL-FOUNDATIONS.zh-CN.md) |
+| **L1** | Dual-axis governance (`L0–L3 × 4 Planes`), living constraints & idea triage | [`docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md`](docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md) |
+| **L1** | Public framework vs. private deployer boundary | [`docs/ARCHITECTURE-BOUNDARY.md`](docs/ARCHITECTURE-BOUNDARY.md) |
+| **L1** | Public release policy & CI quality gates | [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md) |
+| **L2** | System architecture, six modular contracts & dual-mode topology | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · [`docs/ARCHITECTURE.zh-CN.md`](docs/ARCHITECTURE.zh-CN.md) |
+| **L2** | Canonical naming, icons & automated retired-term authority | [`docs/GLOSSARY.md`](docs/GLOSSARY.md) |
+| **L2** | Unified `studio` design system, anti-jitter law, modals & interaction charter | [`DESIGN.md`](DESIGN.md) |
+| **L2** | Field Pack schema & native external provider contract | [`docs/FIELD-PACK-CONTRACT.md`](docs/FIELD-PACK-CONTRACT.md) |
+| **L3** | Self-hosting, Docker Compose & SQLite backup/restore runbook | [`docs/SELF-HOSTING.md`](docs/SELF-HOSTING.md) |
+| **L3** | Multi-entry AI agent continuity cookbook (local / web MCP / relay) | [`docs/MULTI-ENTRY-CONTINUITY.md`](docs/MULTI-ENTRY-CONTINUITY.md) |
+| **L3** | Upstream UI design benchmarks & freshness verification basis | [`docs/DESIGN-AND-QUALITY-BASIS.md`](docs/DESIGN-AND-QUALITY-BASIS.md) |
+| **L3** | Public GitHub profile & repository README craft playbook | [`docs/GITHUB-CRAFT-PLAYBOOK.md`](docs/GITHUB-CRAFT-PLAYBOOK.md) |
+| **Non-Normative** | Long-term perspectives & falsifiable theses (**do NOT treat as rules**) | [`docs/PERSPECTIVES.md`](docs/PERSPECTIVES.md) · [`docs/PERSPECTIVES.zh-CN.md`](docs/PERSPECTIVES.zh-CN.md) |

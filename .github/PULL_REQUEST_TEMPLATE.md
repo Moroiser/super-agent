@@ -12,5 +12,5 @@
 ## Architecture & Boundary Check
 
 - [ ] No private credentials, host IPs, personal domains, or deployer-specific assets introduced
-- [ ] Tier 0 hard invariants preserved (data sovereignty, fail-closed auth, Core vs. Host privilege separation, zero upstream forks)
-- [ ] If evolving a Tier 1/Tier 2 constraint or ADR: updated `Verified: YYYY-MM-DD` stamp and `## Review Triggers`
+- [ ] L0 hard invariants preserved (data sovereignty, fail-closed auth, Core vs. Host privilege separation, zero upstream forks)
+- [ ] If evolving an L1/L2 document: updated `Layer`, `Verified: YYYY-MM-DD`, `## Review Triggers`, and `AGENTS.md` doc map

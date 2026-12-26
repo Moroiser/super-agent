@@ -6,13 +6,13 @@ Thank you for your interest in **Super Agent**. We value concise, well-tested, n
 
 ## 1. Before You Start
 
-1. Read [`AGENTS.md`](AGENTS.md) and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) to understand our **Tier 0 Hard Invariants**, modular contracts, and **Living Constraints** workflow.
+1. Read [`AGENTS.md`](AGENTS.md) and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) to understand our **L0 Hard Invariants**, **Dual-Axis Governance (`L0–L3 × 4 Planes`)**, modular contracts, and **Living Constraints** workflow.
 2. Check existing seams before inventing new abstractions:
    - Domain extensions belong in **Field Packs** (`shared/fields/`, see [`docs/FIELD-PACK-CONTRACT.md`](docs/FIELD-PACK-CONTRACT.md)).
    - Optional third-party server route bridges attach through `server/src/app-adapters.js`—keep Core `server/src/app.js` vendor-free.
    - New AI providers live under `server/src/ai/providers/`; business logic never branches on vendor names.
    - First-party UI changes follow the single minimalist light `studio` token set in [`DESIGN.md`](DESIGN.md).
-3. If your change alters an architectural boundary, module contract, or security assumption, open or revise an ADR under `docs/decisions/` with explicit `Verified: YYYY-MM-DD` and `## Review Triggers` metadata (see [`docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md`](docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md)).
+3. If your change alters an architectural boundary, module contract, or security assumption, update the relevant subject-named document under `docs/` with explicit `Layer: L1|L2|L3`, `Verified: YYYY-MM-DD`, and `## Review Triggers` metadata (and register any new doc in `AGENTS.md`) (see [`docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md`](docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md)).
 
 ---
 
@@ -26,7 +26,7 @@ Thank you for your interest in **Super Agent**. We value concise, well-tested, n
 | `web/` | React 19 + Vite 7 Core portal and unified `studio` design tokens |
 | `shared/` | Identity contract, Field Pack registry + fictional `example` pack, and `hot-tracker-kit` |
 | `ops/` | Portable deployment/backup/Nginx templates and public boundary auditor |
-| `docs/` | Architecture guides, Living Constraints protocol, self-hosting runbook, and ADRs |
+| `docs/` | Subject-named Charter (`L1`), Architecture/Contracts (`L2`), Playbooks/Runbooks (`L3`), and Perspectives (`Non-Normative`) |
 
 ---
 

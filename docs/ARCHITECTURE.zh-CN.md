@@ -1,7 +1,7 @@
 # Super Agent — 系统架构指南
 
-- **Tier**: 1（核心系统架构）
-- **Verified**: 2026-12-10
+- **Layer**: L2（核心系统架构）
+- **Verified**: 2026-12-26
 - **Review-After-Days**: 90
 
 > **一套可复用的公开框架、一个独立演进的私人部署实例，以及一个持续吸收外部进步的开放生态。**
@@ -31,7 +31,7 @@ Super Agent 是一套**目的驱动、原生优先、Agent 中立**的个人数�
 | **情报与溯源规范** | 溯源优先的信源标准与共享看板原语 | `shared/source-standard.js`、`shared/hot-tracker-kit/` | 外部引擎（如 **AIHOT**、RSS/Atom）独立部署、独立升级 |
 | **Core 门户与适配缝** | 社区、认证/OIDC、应用目录与可选适配扩展缝 | `server/`、`web/`、`server/src/app-adapters.js` | 零主机特权依赖；未认证管理接口默认 Fail-Closed（`401`） |
 | **工程连续性与基础设施** | `ANECA` 交接状态机、活约束审计、运行登记、状态采集、轻量控制台、独立 MCP Operator | `modules/engineering-continuity/`、`modules/server-infrastructure/`、`ops/` | 可脱离门户单独安装，并与 Web Core 保持独立鉴权边界 |
-| **L5 · 统一设计系统** | 面向自研壳层的现代极简浅色 `studio` Token 体系 | `DESIGN.md`、`web/src/theme*.css` | 统一自研界面一致性，绝不向第三方软件注入样式 |
+| **统一设计系统** | 面向自研壳层的现代极简浅色 `studio` Token 体系 | `DESIGN.md`、`web/src/theme*.css` | 统一自研界面一致性，绝不向第三方软件注入样式 |
 
 ---
 
@@ -140,7 +140,7 @@ Super Agent 原生采纳开放静态规范（`AGENTS.md` + `MCP`），扎根于*
    - 跨平台独占写锁（POSIX `fcntl` + Windows `msvcrt`）与乐观并发版本校验（`revision` CAS）；
    - 单写者 Git worktree 边界核验，防止多 Agent 并发覆盖彼此修改。
 2. **受治理自演进（活约束 Living Constraints）**：
-   - 约束文件显式标注 `Tier`、`Verified: YYYY-MM-DD`、`Review-After-Days` 与 ADR `## Review Triggers`；
+   - 约束文件显式标注 `Layer`（`L0`–`L3`）、`Verified: YYYY-MM-DD`、`Review-After-Days` 与 ADR `## Review Triggers`；
    - 可运行审计器（`python3 -m aneca.living_constraints --strict`）自动识别过期基线，促使 AI Agent 在认知或上游演进时主动提交循证**演进提案（Evolution Proposal）**，由人机共决后同步更新代码、约束与测试（详见 [`EVOLUTION-AND-LIVING-CONSTRAINTS.md`](EVOLUTION-AND-LIVING-CONSTRAINTS.md)）。
 
 ---

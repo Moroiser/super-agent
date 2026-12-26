@@ -76,9 +76,9 @@ Adopt the level that fits your setup—from a single laptop to an N-device cloud
 
 | Tier | Entry Points Covered | How Context Flows | Key Advantage |
 |---|---|---|---|
-| **Tier 1 · Local Multi-Client** | Claude Code, Codex, Antigravity, Cursor, Gemini CLI on one machine | One canonical `AGENTS.md` + local `ANECA` state + shared `skills/` | Switch coding agents mid-task with zero amnesia or split-brain overwrites |
-| **Tier 2 · Web & Mobile Bridge** | Web ChatGPT, Web Gemini, mobile apps + local repos | Thin 3-line bootstrap rule + authenticated `MCP Operator` (`server_context`) | Web/mobile AI inspects live truth on demand without pasting prompts |
-| **Tier 3 · Self-Hosted Relay** | Multiple workstations + web/mobile AI + always-on cloud hub | Lightweight Linux VPS hosting `ANECA` + `MCP` + optional reverse SSH tunnels | Seamless cross-device, cross-model handoff from any entry point |
+| **Mode 1 · Local Multi-Client** | Claude Code, Codex, Antigravity, Cursor, Gemini CLI on one machine | One canonical `AGENTS.md` + local `ANECA` state + shared `skills/` | Switch coding agents mid-task with zero amnesia or split-brain overwrites |
+| **Mode 2 · Web & Mobile Bridge** | Web ChatGPT, Web Gemini, mobile apps + local repos | Thin 3-line bootstrap rule + authenticated `MCP Operator` (`server_context`) | Web/mobile AI inspects live truth on demand without pasting prompts |
+| **Mode 3 · Self-Hosted Relay** | Multiple workstations + web/mobile AI + always-on cloud hub | Lightweight Linux VPS hosting `ANECA` + `MCP` + optional reverse SSH tunnels | Seamless cross-device, cross-model handoff from any entry point |
 
 ---
 
@@ -150,15 +150,15 @@ super-agent/
 - [Theoretical Charter](docs/THEORETICAL-FOUNDATIONS.md) · [理论纲领 (简体中文)](docs/THEORETICAL-FOUNDATIONS.zh-CN.md) — **Charter & Praxis** governance, Three-Way Investment Triad (Strategic Deferral, Present-Utility Craft, Friction Window), Fractal Module Model, Accountable Principal & enduring invariants
 - [Perspectives (Non-Normative)](docs/PERSPECTIVES.md) · [思想库 (简体中文)](docs/PERSPECTIVES.zh-CN.md) — Taste in art & game design, cognitive signaling crisis, verifiable track record × accountability, and social/employment theses (non-rule essay)
 - [Canonical Glossary & Retired Terms](docs/GLOSSARY.md) — Single naming authority, `lucide-react` icon map, and automated retired-term guard
-- [Multi-Entry AI Agent Continuity Cookbook](docs/MULTI-ENTRY-CONTINUITY.md) — Tier 1 (Local) / Tier 2 (Web ChatGPT & Gemini via MCP) / Tier 3 (Self-Hosted Relay)
+- [Multi-Entry AI Agent Continuity Cookbook](docs/MULTI-ENTRY-CONTINUITY.md) (`L3`) — Mode 1 (Local) / Mode 2 (Web ChatGPT & Gemini via MCP) / Mode 3 (Self-Hosted Relay)
 - [Architecture Guide](docs/ARCHITECTURE.md) · [系统架构详解 (简体中文)](docs/ARCHITECTURE.zh-CN.md)
 - [Governed Self-Evolution & Living Constraints](docs/EVOLUTION-AND-LIVING-CONSTRAINTS.md)
 - [Field Pack & Native Provider Contract](docs/FIELD-PACK-CONTRACT.md)
 - [Self-Hosting & Operations Guide](docs/SELF-HOSTING.md)
 - [Decoupled Architecture & Public Boundary](docs/ARCHITECTURE-BOUNDARY.md)
-- [UI Component Library & Interaction Charter (`studio`)](docs/UI-DESIGN-SYSTEM.md) — 6-step typography scale, universal dynamic numeric/text anti-jitter law, motionless header + independent scrolling, 3-tier modals + red danger gate, reversible soft-delete & provider-capability domain rows
 - [GitHub Profile & README Craft Playbook](docs/GITHUB-CRAFT-PLAYBOOK.md) — viral minimalist README architecture, non-redundant bilingual structure, anti-jargon rule & enduring voice standards
-- [Design System (`studio`)](DESIGN.md) · [Release Policy](docs/RELEASE-POLICY.md) · [Security](SECURITY.md) · [Third-Party Notices](THIRD-PARTY-NOTICES.md)
+- [Unified Design System & Interaction Charter (`studio`)](DESIGN.md) (`L2`) · [Upstream Design Basis](docs/DESIGN-AND-QUALITY-BASIS.md) (`L3`) — 6-step typography, universal anti-jitter law, frameless sticky topbar, 3-tier modals + red danger gate, reversible soft-delete & theme incubation
+- [Release Policy](docs/RELEASE-POLICY.md) (`L1`) · [Security](SECURITY.md) (`L0`) · [Third-Party Notices](THIRD-PARTY-NOTICES.md)
 
 ## Licensing & Compliance
 

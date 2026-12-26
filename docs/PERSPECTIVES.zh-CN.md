@@ -1,7 +1,7 @@
 # 思想库：后认知稀缺时代的审美、可验证信用与人际重构
 
-- **Tier**: Non-normative (Perspectives · 非规范思想库)
-- **Verified**: 2026-12-24
+- **Layer**: Non-Normative (Perspectives · 非规范思想库)
+- **Verified**: 2026-12-26
 - **Review-After-Days**: 90
 
 > [English](PERSPECTIVES.md) · **简体中文**

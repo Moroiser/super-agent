@@ -7,7 +7,7 @@ Verifies:
   2. Zero hardcoded local workstation paths (e.g. Windows user profile paths);
   3. Zero broken relative Markdown links across all docs;
   4. Zero unreviewed binary assets outside approved `docs/assets/preview-*.png`;
-  5. Healthy `aneca.living_constraints` governance (Tier 0 invariants, Agent
+  5. Healthy `aneca.living_constraints` governance (`L0` invariants, Agent
      Evolution Proposal duty, `Verified` freshness, and ADR `## Review Triggers`).
 """
 from __future__ import annotations
@@ -103,6 +103,25 @@ def _is_binary(raw: bytes) -> bool:
     return bool(raw) and b"\x00" in raw[:8192]
 
 
+
+def _extract_markdown_anchors(text: str) -> set[str]:
+    anchors: set[str] = set()
+    cleaned = FENCED_CODE_PATTERN.sub("", text)
+    for m in re.finditer(r"^#{1,6}\s+(.+)$", cleaned, flags=re.M):
+        raw = m.group(1).strip()
+        for em in re.finditer(r"\{#([^}]+)\}", raw):
+            anchors.add(em.group(1).strip().lower())
+        heading = re.sub(r"\{#[^}]+\}", "", raw).strip()
+        heading = re.sub(r"[`*_~]", "", heading)
+        slug = re.sub(r"[^\w\u4e00-\u9fff\s-]", "", heading.lower()).strip()
+        slug = re.sub(r"\s+", "-", slug)
+        if slug:
+            anchors.add(slug)
+    for hid in re.findall(r'id=["\']([^"\']+)["\']', cleaned):
+        anchors.add(hid.strip().lower())
+    return anchors
+
+
 def audit_repository(
     root: pathlib.Path,
     *,
@@ -195,16 +214,28 @@ def audit_repository(
                         target = match.group(1).strip().split()[0]
                         if not target or target.startswith(("#", "http://", "https://", "mailto:")):
                             continue
-                        target_rel = target.split("#", 1)[0].split("?", 1)[0]
+                        parts = target.split("#", 1)
+                        target_rel = parts[0].split("?", 1)[0]
+                        anchor_frag = parts[1].strip().lower() if len(parts) == 2 else ""
                         if not target_rel:
                             continue
-                        if not (fpath.parent / target_rel).resolve().exists():
+                        resolved_target = (fpath.parent / target_rel).resolve()
+                        if not resolved_target.exists():
                             findings.append({
                                 "category": "broken_markdown_link",
                                 "file": rel,
                                 "line": lineno,
                                 "detail": f"Broken relative link: {target}",
                             })
+                        elif anchor_frag and resolved_target.is_file() and resolved_target.suffix == ".md":
+                            t_anchors = _extract_markdown_anchors(resolved_target.read_text(encoding="utf-8", errors="ignore"))
+                            if anchor_frag not in t_anchors:
+                                findings.append({
+                                    "category": "broken_markdown_anchor",
+                                    "file": rel,
+                                    "line": lineno,
+                                    "detail": f"Broken markdown anchor: {target}",
+                                })
 
     living_report: dict[str, Any] | None = None
     if check_living_constraints:

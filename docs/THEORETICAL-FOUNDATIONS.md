@@ -1,7 +1,7 @@
 # Theoretical Charter: Durable Personal Infrastructure & Living Praxis in an Accelerating AI Era
 
-- **Tier**: 1 (Normative Theoretical Charter)
-- **Verified**: 2026-12-24
+- **Layer**: L1 (Normative Theoretical Charter)
+- **Verified**: 2026-12-26
 - **Review-After-Days**: 90
 
 > **English** · [简体中文](THEORETICAL-FOUNDATIONS.zh-CN.md)
@@ -104,7 +104,7 @@ Exporting slices of an owner-held work ledger as portable cryptographic attestat
 ### 4.3 Enduring Structural & Biological Invariants
 
 1. **Physical Infrastructure Demand Grows**: Stronger AI does not reduce demand for **reliable electricity** or **network bandwidth**; it structurally amplifies both.
-2. **Human Visual Cognition Is a Biological Invariant**: AI may reason across thousands of latent dimensions, yet its conclusions **must still terminate at human eyes and human judgment**. Human visual perception and working memory do not double every six months. Consequently, timeless visual principles—**simplicity, clear hierarchy, intuitive comprehension, high data-ink ratio (Edward Tufte), overview-first exploration (Ben Shneiderman), and jitter-free stability**—outlive every model generation. This is why Super Agent treats [`DESIGN.md`](../DESIGN.md) and [`docs/UI-DESIGN-SYSTEM.md`](UI-DESIGN-SYSTEM.md) as evergreen core assets rather than disposable styling.
+2. **Human Visual Cognition Is a Biological Invariant**: AI may reason across thousands of latent dimensions, yet its conclusions **must still terminate at human eyes and human judgment**. Human visual perception and working memory do not double every six months. Consequently, timeless visual principles—**simplicity, clear hierarchy, intuitive comprehension, high data-ink ratio (Edward Tufte), overview-first exploration (Ben Shneiderman), and jitter-free stability**—outlive every model generation. This is why Super Agent treats [`DESIGN.md`](../DESIGN.md) as evergreen core assets rather than disposable styling.
 
 ---
 

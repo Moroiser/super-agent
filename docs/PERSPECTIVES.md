@@ -1,7 +1,7 @@
 # Perspectives: Taste, Verifiable Credit & Human Relationships in a Post-Cognitive-Scarcity Era
 
-- **Tier**: Non-normative (Perspectives Library)
-- **Verified**: 2026-12-24
+- **Layer**: Non-Normative (Perspectives Library)
+- **Verified**: 2026-12-26
 - **Review-After-Days**: 90
 
 > **English** · [简体中文](PERSPECTIVES.zh-CN.md)

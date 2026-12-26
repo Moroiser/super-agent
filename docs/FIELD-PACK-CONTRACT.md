@@ -1,7 +1,7 @@
 # Field Pack & Native Provider Contract
 
-- **Tier**: 1 (Extension Architecture Contract)
-- **Verified**: 2026-12-09
+- **Layer**: L2 (Extension Architecture Contract)
+- **Verified**: 2026-12-26
 - **Review-After-Days**: 90
 
 Super Agent separates **generic framework mechanics** from **domain-specific business assets**. Deployers extend the platform for any subject domain (research, engineering, operations, media, personal knowledge) without forking Core.

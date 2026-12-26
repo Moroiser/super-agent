@@ -1,6 +1,6 @@
 # Governed Self-Evolution, Idea Triage & Living Constraints
 
-- **Tier**: 1 (Architectural Governance Protocol)
+- **Layer**: L1 (Architectural Governance Protocol)
 - **Verified**: 2026-12-26
 - **Review-After-Days**: 90
 
@@ -100,9 +100,9 @@ python3 ops/audit-public-boundary.py
 ```
 
 `aneca.living_constraints` inspects `AGENTS.md`, this protocol, `docs/THEORETICAL-FOUNDATIONS.md` (and `.zh-CN.md`), `docs/ARCHITECTURE-BOUNDARY.md`, `docs/RELEASE-POLICY.md`, `docs/GLOSSARY.md`, `docs/PERSPECTIVES.md` (and `.zh-CN.md`), and any optional `docs/decisions/ADR-*.md` for:
-- Presence of Tier 0 invariants and Agent Evolution Proposal duty;
+- Presence of `L0` Hard Invariants, Agent Evolution Proposal duty, explicit `Layer: L0–L3 / Non-Normative` headers, and 100% `AGENTS.md` documentation-map coverage (zero orphan docs);
 - Freshness of `Verified: YYYY-MM-DD` stamps against `Review-After-Days`;
-- Presence of explicit `## Review Triggers` in every Charter, Policy, Glossary, Perspectives, and Architecture Boundary document.
+- Presence of explicit `## Review Triggers` in every `L1`, `L2`, and `Non-Normative` document.
 
 `ops/audit-public-boundary.py` additionally parses `## Retired terms` from [`docs/GLOSSARY.md`](GLOSSARY.md) and fails closed on any retired-term drift, secret leak, broken link, or private-boundary denylist hit.
 

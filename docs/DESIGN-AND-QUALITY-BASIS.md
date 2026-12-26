@@ -1,5 +1,9 @@
 # Super Agent 界面设计知识库
 
+- **Layer**: L3 (Upstream Design Research & Verification Basis)
+- **Verified**: 2026-12-26
+- **Review-After-Days**: 90
+
 - **范围**：Super Agent 自研门户和 Server Console
 - **浏览器核查**：2026-12-11
 - **规范入口**：[DESIGN.md](../DESIGN.md)
@@ -69,3 +73,11 @@
 - 缩略图等高且按比例容纳。检查加载、失败占位、视频封面、图集详情和返回列表。
 - 在桌面和窄屏打开商店、账户设置、消息与联系人、管理员视图、应用和来源页。检查主操作、普通链接、键盘焦点、弹窗、空状态和减少动态效果。
 - 采用的新做法写回当前 CSS、组件或设计规范，保留一处实现。
+
+---
+
+## Review Triggers
+
+Revisit this basis document whenever:
+1. `node web/scripts/check-design-sources.mjs` reports substantive upstream design-system shifts;
+2. A new candidate theme or first-party shell introduces interaction patterns requiring fresh browser benchmarks.

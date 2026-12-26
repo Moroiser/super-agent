@@ -1,5 +1,9 @@
 # Multi-Entry AI Agent Continuity Cookbook
 
+- **Layer**: L3 (Living Continuity Cookbook)
+- **Verified**: 2026-12-26
+- **Review-After-Days**: 90
+
 > How to share one live engineering context across **local coding clients**, **web/mobile ChatGPT & Gemini**, and **multiple laptops/servers**—without vendor lock-in or manual copy-pasting.
 
 ## Why Multi-Entry Continuity Matters
@@ -12,17 +16,17 @@ Meanwhile, in everyday engineering practice—popularized in multi-agent collabo
 
 ---
 
-## Choose Your Setup Tier
+## Choose Your Setup Mode
 
-| Tier | What You Have | How Context & Handoff Flow | Setup Effort |
+| Mode | What You Have | How Context & Handoff Flow | Setup Effort |
 |---|---|---|---|
-| **Tier 1 · Local Multi-Client** | 1 workstation with 2+ CLI/IDE agents (Claude Code, Codex, Antigravity, Cursor, Gemini CLI) | Shared workspace `AGENTS.md` + local **ANECA** handoff file (`active <-> paused -> done`) + shared `skills/` | ~5 minutes |
-| **Tier 2 · Cloud & Web AI Bridge** | Web ChatGPT, Web Gemini, mobile apps + local repos | Short thin bootstrap rule in each client + authorized **MCP Operator** (`server_context`) pointing to one canonical truth | ~15 minutes |
-| **Tier 3 · Self-Hosted Relay Server** | Multiple laptops / desktops / mobile / web AI clients | Lightweight always-on VPS hosting `ANECA`, `MCP Operator`, project registry, and optional reverse-SSH tunnels to workstations | ~30 minutes |
+| **Mode 1 · Local Multi-Client** | 1 workstation with 2+ CLI/IDE agents (Claude Code, Codex, Antigravity, Cursor, Gemini CLI) | Shared workspace `AGENTS.md` + local **ANECA** handoff file (`active <-> paused -> done`) + shared `skills/` | ~5 minutes |
+| **Mode 2 · Cloud & Web AI Bridge** | Web ChatGPT, Web Gemini, mobile apps + local repos | Short thin bootstrap rule in each client + authorized **MCP Operator** (`server_context`) pointing to one canonical truth | ~15 minutes |
+| **Mode 3 · Self-Hosted Relay Server** | Multiple laptops / desktops / mobile / web AI clients | Lightweight always-on VPS hosting `ANECA`, `MCP Operator`, project registry, and optional reverse-SSH tunnels to workstations | ~30 minutes |
 
 ---
 
-## Tier 1: Local Multi-Client Continuity (Single Machine)
+## Mode 1: Local Multi-Client Continuity (Single Machine)
 
 When switching between Claude Code, Codex, Cursor, Antigravity, or Gemini CLI on one computer:
 
@@ -38,7 +42,7 @@ When switching between Claude Code, Codex, Cursor, Antigravity, or Gemini CLI on
 
 ---
 
-## Tier 2: Bridging Web ChatGPT, Web Gemini & Mobile Clients
+## Mode 2: Bridging Web ChatGPT, Web Gemini & Mobile Clients
 
 Web-based AI apps cannot directly run `ssh` or inspect your local filesystem. To bring them into the exact same continuity loop without pasting giant prompts:
 
@@ -54,7 +58,7 @@ Web-based AI apps cannot directly run `ssh` or inspect your local filesystem. To
 
 ---
 
-## Tier 3: Self-Hosted Relay Server (Cross-Device Seamless Continuity)
+## Mode 3: Self-Hosted Relay Server (Cross-Device Seamless Continuity)
 
 If you work across multiple computers (office laptop, home workstation, backup machine) plus phone and web AI:
 
@@ -81,3 +85,11 @@ Super Agent embraces the same modular philosophy shared by modern plugin-first e
 - **Domain Apps Layer**: Media galleries, scientific analyzers, note vaults, and game panels remain on native upstream releases with native upgrades and verified backups.
 
 **The compounding payoff:** the faster open-source communities and AI labs innovate, the stronger your personal workbench becomes—while your own custom maintenance burden shrinks.
+
+---
+
+## Review Triggers
+
+Revisit this cookbook whenever:
+1. Native `AGENTS.md` or `MCP` client bootstrap mechanisms change across major desktop/web AI clients;
+2. New continuity primitives in `ANECA` simplify multi-host handoffs.
