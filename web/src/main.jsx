@@ -280,12 +280,15 @@ function App() {
       route(`${nuclearAdmin?.path || "/admin"}?tab=${legacyAdminTab}`, { replace: true });
   }, [current.path, current.params.toString()]);
 
+  const isEmbed = view.type === "account" && visibleRoute.params.get("embed") === "1";
+
   return (
     <>
       <div
-        className={`app-body${["workbench", "native-section"].includes(view.type) ? " native-open" : ""}`}
+        className={`app-body${["workbench", "native-section"].includes(view.type) ? " native-open" : ""}${isEmbed ? " embed-mode" : ""}`}
       >
-        <a className="portal-skip-link" href="#main-content">跳到正文</a>
+        {!isEmbed && <a className="portal-skip-link" href="#main-content">跳到正文</a>}
+        {!isEmbed && (
         <header className="portal-header">
           <div className="portal-header-inner">
               <div className="portal-navigation-island glass-island">
@@ -350,7 +353,8 @@ function App() {
               </div>
           </div>
         </header>
-        <main className="main-content" id="main-content" data-view={view.type} tabIndex={-1}>
+        )}
+        <main className="main-content" id="main-content" data-view={view.type} tabIndex={-1} style={isEmbed ? { paddingTop: 12, paddingBottom: 24 } : undefined}>
           <Suspense fallback={<Status loading />}>
             {view.type === "native-section" ? (
               <NativeSection url={view.externalUrl} key={view.key} title={view.sectionConfig?.label || "领域服务"} adminField={view.sectionConfig?.adminOnly && view.sectionConfig?.view === "admin" ? view.sectionConfig.verticalId : null} />
@@ -398,9 +402,9 @@ function App() {
           </Suspense>
         </main>
 
-        <SiteFooter />
+        {!isEmbed && <SiteFooter />}
       </div>
-      <PortalPolish hideFloating={view.type === "native-section" || view.type === "workbench"} />
+      {!isEmbed && <PortalPolish hideFloating={view.type === "native-section" || view.type === "workbench"} />}
       {auth && <Auth />}
       {background && current.path.startsWith("/post/") && (
         <PostDetail

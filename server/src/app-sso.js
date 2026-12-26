@@ -1,13 +1,10 @@
 import { isAppGranted, listGrantedApps, submitAccessRequest, getAccessCatalog } from "./access.js";
-import { now } from "./database.js";
 import {
+  changePrimaryCredentials,
   findAccountByIdentifier,
   getAppRoleGrant,
-  isLoginIdentifierTaken,
   listAccountAliases,
   resolvePasswordPolicy,
-  validateLoginAlias,
-  validatePasswordForPolicy,
   verifyAccountPassword,
 } from "./identity-policy.js";
 import bcrypt from "bcryptjs";
@@ -323,66 +320,32 @@ export function appSsoRoutes(
     if (!accountKey || typeof currentPw !== "string" || !currentPw || Buffer.byteLength(currentPw) > 72) {
       return res.status(400).json({ success: false, error: "请输入当前密码以验证身份" });
     }
-    if (!rawLogin && !rawPw) {
-      return res.status(400).json({ success: false, error: "请填写新登录账号或新密码" });
-    }
     const account = authority.get(
       "SELECT * FROM people WHERE account_key=? AND is_guest=0",
       accountKey,
     );
-    const valid = await bcrypt.compare(currentPw, account?.password_hash || FAKE_HASH);
-    if (!valid || !account || account.disabled) {
-      return res.status(403).json({ success: false, error: "当前密码不正确，或账号已停用" });
+    try {
+      const result = await changePrimaryCredentials(authority, account, {
+        currentPassword: currentPw,
+        newLoginName: rawLogin,
+        newPassword: rawPw,
+        keepSessionHash: null,
+        auditAction: "account.sso_credentials",
+        auditTarget: `${app}:${rawLogin ? "login" : ""}${rawLogin && rawPw ? "+" : ""}${rawPw ? "password" : ""}`,
+        fakeHash: FAKE_HASH,
+      });
+      return res.set("Cache-Control", "no-store").json({
+        success: true,
+        data: {
+          account_key: result.account_key,
+          login_name: result.login_name,
+          username: result.username,
+          password_changed: result.password_changed,
+        },
+      });
+    } catch (err) {
+      return res.status(err.status || 400).json({ success: false, error: err.message || "凭据更新失败" });
     }
-    let nextLogin = account.login_name || account.username;
-    if (rawLogin) {
-      let cleanLogin;
-      try {
-        cleanLogin = validateLoginAlias(rawLogin);
-      } catch (err) {
-        return res.status(err.status || 400).json({ success: false, error: err.message });
-      }
-      if (isLoginIdentifierTaken(authority, cleanLogin, account.account_key)) {
-        return res.status(409).json({ success: false, error: "该登录账号已被使用，请换一个" });
-      }
-      nextLogin = cleanLogin;
-    }
-    let nextPwNorm = "";
-    if (rawPw) {
-      try {
-        nextPwNorm = validatePasswordForPolicy(rawPw, resolvePasswordPolicy(account)).normalized;
-      } catch (err) {
-        return res.status(err.status || 400).json({ success: false, error: err.message });
-      }
-    }
-    const nextHash = rawPw ? await bcrypt.hash(nextPwNorm, 12) : account.password_hash;
-    const changedAt = rawPw ? now() : (account.password_changed_at || null);
-    const mustChange = rawPw ? 0 : Number(account.must_change_password || 0);
-    authority.atomic(() => {
-      const ch = authority.run(
-        "UPDATE people SET login_name=?, password_hash=?, password_changed_at=?, must_change_password=? WHERE id=? AND password_hash=?",
-        nextLogin,
-        nextHash,
-        changedAt,
-        mustChange,
-        account.id,
-        account.password_hash,
-      ).changes;
-      if (!ch) throw Object.assign(new Error("账号凭据已更新，请重试"), { status: 409 });
-      if (rawPw) {
-        authority.run("DELETE FROM sessions WHERE user_id=?", account.id);
-      }
-      authority.audit(account.id, "account.sso_credentials", `${app}:${rawLogin ? "login" : ""}${rawLogin && rawPw ? "+" : ""}${rawPw ? "password" : ""}`);
-    });
-    res.set("Cache-Control", "no-store").json({
-      success: true,
-      data: {
-        account_key: account.account_key,
-        login_name: nextLogin,
-        username: account.username,
-        password_changed: Boolean(rawPw),
-      },
-    });
   });
 
   router.post("/sso/access-overview", (req, res) => {

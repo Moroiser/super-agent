@@ -290,7 +290,114 @@ export function listAppRoleMap(authority, person) {
   return map;
 }
 
-export function identityRoutes(router, c, auth, admin, { accountAuthority = null } = {}) {
+export async function changePrimaryCredentials(
+  authority,
+  account,
+  {
+    currentPassword,
+    newLoginName = "",
+    newPassword = "",
+    keepSessionHash = null,
+    auditAction = "account.credentials",
+    auditTarget = null,
+    fakeHash = null,
+    allowTempReset = true,
+  } = {},
+) {
+  if (!account || account.disabled) {
+    reject("当前密码不正确，或账号已停用", 403);
+  }
+  if (typeof currentPassword !== "string" || !currentPassword) {
+    reject("当前密码不正确", 403);
+  }
+  const fallbackHash = fakeHash || account.password_hash;
+  const authCheck = await verifyAccountPassword(authority, account, currentPassword, fallbackHash);
+  const allowedKind = authCheck.kind === "primary" || (allowTempReset && authCheck.kind === "temp_reset");
+  if (!authCheck.valid || !allowedKind) {
+    reject("当前密码不正确", 403);
+  }
+  const rawLogin = typeof newLoginName === "string" ? newLoginName.trim() : "";
+  const rawPw = typeof newPassword === "string" ? newPassword : "";
+  if (!rawLogin && !rawPw) {
+    reject("请填写新登录账号或新密码", 400);
+  }
+  let nextLogin = account.login_name || account.username;
+  if (rawLogin) {
+    const cleanLogin = validateLoginAlias(rawLogin);
+    if (isLoginIdentifierTaken(authority, cleanLogin, account.account_key)) {
+      reject("该登录账号已被使用", 409);
+    }
+    nextLogin = cleanLogin;
+  }
+  const nextHash = rawPw
+    ? await bcrypt.hash(validatePasswordForPolicy(rawPw, resolvePasswordPolicy(account)).normalized, 12)
+    : account.password_hash;
+  const changedAt = rawPw ? now() : (account.password_changed_at || null);
+  const mustChange = rawPw ? 0 : Number(account.must_change_password || 0);
+  authority.atomic(() => {
+    if (
+      !authority.run(
+        "UPDATE people SET login_name=?, password_hash=?, password_changed_at=?, must_change_password=? WHERE id=? AND password_hash=?",
+        nextLogin,
+        nextHash,
+        changedAt,
+        mustChange,
+        account.id,
+        account.password_hash,
+      ).changes
+    ) {
+      reject("账号安全状态已变更，请重新登录", 409);
+    }
+    if (rawPw) {
+      if (keepSessionHash) {
+        authority.run("DELETE FROM sessions WHERE user_id=? AND token_hash<>?", account.id, keepSessionHash);
+      } else {
+        authority.run("DELETE FROM sessions WHERE user_id=?", account.id);
+      }
+      try {
+        authority.run(
+          "DELETE FROM account_credentials WHERE account_key=? AND kind='temp_reset'",
+          account.account_key,
+        );
+      } catch {
+        // older schema fallback
+      }
+    }
+    const detail = auditTarget ?? `${rawLogin ? "login" : ""}${rawLogin && rawPw ? "+" : ""}${rawPw ? "password" : ""}`;
+    authority.audit(account.id, auditAction, detail);
+  });
+  return {
+    account_key: account.account_key,
+    login_name: nextLogin,
+    username: account.username,
+    password_changed: Boolean(rawPw),
+    next_hash: nextHash,
+    verified_via: authCheck.kind,
+  };
+}
+
+export function buildOidcRoleClaims(authority, person) {
+  const groups = new Set();
+  if (person?.role === "admin") groups.add("site_admin");
+  if (person?.is_family) groups.add("family");
+  let appRoleLevel = person?.role === "admin" ? "admin" : (person?.is_family ? "member" : "user");
+  if (person?.account_key) {
+    const grants = listAppRoleMap(authority, person);
+    for (const grant of Object.values(grants)) {
+      if (grant?.status !== "approved") continue;
+      if (grant.role_level === "family_admin" || grant.role_level === "admin") {
+        groups.add("family_admin");
+        if (appRoleLevel !== "admin") appRoleLevel = "family_admin";
+      }
+    }
+  }
+  return {
+    groups: [...groups],
+    app_role_level: appRoleLevel,
+  };
+}
+
+export function identityRoutes(router, c, auth, admin, { accountAuthority = null, selfOnly = false } = {}) {
   const authority = accountAuthority || c;
 
   const formatIdentityRecord = (person) => ({
@@ -432,6 +539,8 @@ export function identityRoutes(router, c, auth, admin, { accountAuthority = null
     authority.audit(req.user.id, "account.credential.revoke", req.user.id, { label: row.label });
     res.json({ success: true });
   });
+
+  if (selfOnly) return;
 
   // --- Site Admin Identity, Alias, Multi-Credential & Scoped RBAC Console ---
   router.get("/admin/identities", admin, (_req, res) => {

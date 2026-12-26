@@ -4,11 +4,8 @@ import { randomBytes } from "node:crypto";
 import { digest, id, publicUser, reject, text } from "./core.js";
 import { now } from "./database.js";
 import {
+  changePrimaryCredentials,
   findAccountByIdentifier,
-  isLoginIdentifierTaken,
-  resolvePasswordPolicy,
-  validateLoginAlias,
-  validatePasswordForPolicy,
   verifyAccountPassword,
 } from "./identity-policy.js";
 import { instanceConfig } from "./instance-config.js";
@@ -204,61 +201,34 @@ export function authRoutes(router, c, presence, accountAuthority = null, hotOpti
     res.json({ success: true });
   });
   router.put("/me/password", auth, async (req, res) => {
-    const account = authority.get("SELECT * FROM people WHERE account_key=?",req.user.account_key);
-    if (!account || typeof req.body.current_password !== "string" ||
-        !(await bcrypt.compare(req.body.current_password,account.password_hash))) reject("当前密码不正确",403);
-    const checkedPw = validatePasswordForPolicy(req.body.new_password, resolvePasswordPolicy(account));
-    const hash = await bcrypt.hash(checkedPw.normalized, 12);
-    authority.atomic(() => {
-      if (!authority.run("UPDATE people SET password_hash=?, password_changed_at=?, must_change_password=0 WHERE id=? AND password_hash=?", hash, now(), account.id, account.password_hash).changes)
-        reject("密码已更新，请重新登录", 409);
-      authority.run("DELETE FROM sessions WHERE user_id=? AND token_hash<>?",account.id,req.sessionHash);
-      authority.audit(account.id,"account.password",account.id);
+    const account = authority.get("SELECT * FROM people WHERE account_key=?", req.user.account_key);
+    const result = await changePrimaryCredentials(authority, account, {
+      currentPassword: req.body?.current_password,
+      newPassword: req.body?.new_password,
+      keepSessionHash: req.sessionHash,
+      auditAction: "account.password",
+      auditTarget: account?.id,
+      fakeHash,
     });
-    if (accountAuthority) run("UPDATE community_session_stamps SET stamp=? WHERE token_hash=?",digest(hash),req.sessionHash);
+    if (accountAuthority) {
+      run("UPDATE community_session_stamps SET stamp=? WHERE token_hash=?", digest(result.next_hash), req.sessionHash);
+    }
     res.json({ success: true });
   });
   router.put("/me/credentials", auth, async (req, res) => {
     const account = authority.get("SELECT * FROM people WHERE account_key=?", req.user.account_key);
-    if (!account || typeof req.body?.current_password !== "string" ||
-        !(await bcrypt.compare(req.body.current_password, account.password_hash))) {
-      reject("当前密码不正确", 403);
-    }
-    const rawLogin = typeof req.body?.new_login_name === "string" ? req.body.new_login_name.trim() : "";
-    const rawPw = typeof req.body?.new_password === "string" ? req.body.new_password : "";
-    if (!rawLogin && !rawPw) reject("请填写新登录账号或新密码");
-    let nextLogin = account.login_name || account.username;
-    if (rawLogin) {
-      const cleanLogin = validateLoginAlias(rawLogin);
-      if (isLoginIdentifierTaken(authority, cleanLogin, account.account_key)) reject("该登录账号已被使用", 409);
-      nextLogin = cleanLogin;
-    }
-    const nextHash = rawPw
-      ? await bcrypt.hash(validatePasswordForPolicy(rawPw, resolvePasswordPolicy(account)).normalized, 12)
-      : account.password_hash;
-    const changedAt = rawPw ? now() : (account.password_changed_at || null);
-    const mustChange = rawPw ? 0 : Number(account.must_change_password || 0);
-    authority.atomic(() => {
-      if (!authority.run(
-        "UPDATE people SET login_name=?, password_hash=?, password_changed_at=?, must_change_password=? WHERE id=? AND password_hash=?",
-        nextLogin,
-        nextHash,
-        changedAt,
-        mustChange,
-        account.id,
-        account.password_hash,
-      ).changes) {
-        reject("账号安全状态已变更，请重新登录", 409);
-      }
-      if (rawPw) {
-        authority.run("DELETE FROM sessions WHERE user_id=? AND token_hash<>?", account.id, req.sessionHash);
-      }
-      authority.audit(account.id, "account.credentials", `${rawLogin ? "login" : ""}${rawLogin && rawPw ? "+" : ""}${rawPw ? "password" : ""}`);
+    const result = await changePrimaryCredentials(authority, account, {
+      currentPassword: req.body?.current_password,
+      newLoginName: req.body?.new_login_name,
+      newPassword: req.body?.new_password,
+      keepSessionHash: req.sessionHash,
+      auditAction: "account.credentials",
+      fakeHash,
     });
-    if (rawPw && accountAuthority) {
-      run("UPDATE community_session_stamps SET stamp=? WHERE token_hash=?", digest(nextHash), req.sessionHash);
+    if (result.password_changed && accountAuthority) {
+      run("UPDATE community_session_stamps SET stamp=? WHERE token_hash=?", digest(result.next_hash), req.sessionHash);
     }
-    res.json({ success: true, data: { login_name: nextLogin, password_changed: Boolean(rawPw) } });
+    res.json({ success: true, data: { login_name: result.login_name, password_changed: result.password_changed } });
   });
   router.put("/me/profile", auth, (req, res) => {
     const name = text(req.body.username,24);

@@ -10,6 +10,7 @@ import {
 } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { buildOidcRoleClaims } from "./identity-policy.js";
 
 const CODE_TTL_MS = 60_000;
 const ACCESS_TTL_MS = 300_000;
@@ -168,6 +169,7 @@ export function oidcRoutes(
   const accessTokens = new Map();
 
   function buildClaims(person) {
+    const roleClaims = buildOidcRoleClaims(authority, person);
     return {
       sub: person.account_key,
       name: person.username,
@@ -175,6 +177,8 @@ export function oidcRoutes(
       email: synthesizeFamilyEmail(person, emailMap, emailDomain),
       email_verified: true,
       immich_role: person.role === "admin" ? "admin" : "user",
+      groups: roleClaims.groups,
+      app_role_level: roleClaims.app_role_level,
     };
   }
 
@@ -201,6 +205,8 @@ export function oidcRoutes(
         "email",
         "email_verified",
         "immich_role",
+        "groups",
+        "app_role_level",
       ],
       code_challenge_methods_supported: ["S256"],
     });

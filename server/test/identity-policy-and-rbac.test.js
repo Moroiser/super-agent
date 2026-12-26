@@ -181,4 +181,71 @@ test("Identity policy (admin ASCII vs member Unicode), multi-aliases, multi-cred
   assert.equal(memberRec.effective_password_policy, "unicode_cn");
   assert.equal(memberRec.app_roles["family-space"].role_level, "family_admin");
   assert.deepEqual(memberRec.app_roles["family-space"].scopes, ["grp_alpha"]);
+
+  // 8. One-time temp_reset password can reset primary password and is auto-revoked afterward
+  const tempToken = tempLogin.json.token;
+  const tempH = { authorization: `Bearer ${tempToken}` };
+  // Use NFD decomposed Unicode in new password ("café全家2026") -> NFC normalized on store
+  const nfdPw = "cafe\u0301全家2026";
+  const nfcPw = nfdPw.normalize("NFC");
+  r = await req("/me/credentials", "PUT", {
+    current_password: tempPw,
+    new_password: nfdPw,
+  }, tempH);
+  assert.equal(r.status, 200);
+  assert.equal(r.json.data.password_changed, true);
+
+  // Old temp_reset password MUST be auto-revoked now
+  const reusedTemp = await req("/login", "POST", { username: "member_beta", password: tempPw });
+  assert.equal(reusedTemp.status, 401);
+
+  // Login with NFC version of the NFD-set password succeeds
+  const nfcLogin = await req("/login", "POST", { username: "member_beta", password: nfcPw });
+  assert.equal(nfcLogin.status, 200);
+
+  // Password change using NFD as current_password also succeeds (NFC normalized)
+  const nfcH = { authorization: `Bearer ${nfcLogin.json.token}` };
+  r = await req("/me/password", "PUT", {
+    current_password: nfdPw,
+    new_password: "全家平安喜乐2026",
+  }, nfcH);
+  assert.equal(r.status, 200);
+
+  // 9. OIDC role claims reflect site_admin / family / family_admin
+  const { buildOidcRoleClaims } = await import("../src/identity-policy.js");
+  const authority = { get: (...a) => db.prepare(a[0]).get(...a.slice(1)), all: (...a) => db.prepare(a[0]).all(...a.slice(1)) };
+  const memberRow = db.prepare("SELECT * FROM people WHERE id=?").get(memberId);
+  const claims = buildOidcRoleClaims(authority, memberRow);
+  assert.ok(claims.groups.includes("family"));
+  assert.ok(claims.groups.includes("family_admin"));
+  assert.ok(!claims.groups.includes("site_admin"));
+  assert.equal(claims.app_role_level, "family_admin");
+});
+
+test("communityOnly mode mounts self-service /me/identity without exposing /admin/identities", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "sa-comm-id-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const db = openDatabase(join(dir, "comm.db"));
+  t.after(() => db.close());
+  const app = createApp(db, { mediaRoot: dir, testing: true, communityOnly: true });
+  const server = app.listen(0);
+  t.after(() => server.close());
+  const base = `http://127.0.0.1:${server.address().port}/api/v2`;
+  const req = async (path, method = "GET", body, headers = {}) => {
+    const res = await fetch(base + path, {
+      method,
+      headers: { "content-type": "application/json", ...headers },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    return { status: res.status, json: await res.json().catch(() => ({})) };
+  };
+  await req("/register", "POST", { username: "comm_member", password: "CommPass!2026" });
+  const login = await req("/login", "POST", { username: "comm_member", password: "CommPass!2026" });
+  assert.equal(login.status, 200);
+  const h = { authorization: `Bearer ${login.json.token}` };
+  const me = await req("/me/identity", "GET", null, h);
+  assert.equal(me.status, 200);
+  assert.equal(me.json.data.login_name, "comm_member");
+  const adm = await req("/admin/identities", "GET", null, h);
+  assert.equal(adm.status, 404);
 });

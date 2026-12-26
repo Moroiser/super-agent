@@ -107,6 +107,7 @@ export function createApp(
   const { auth, guestAuth, admin } = authRoutes(router, c, presence, accountAuthority, hotControlOptions);
   if (communityOnly) {
     communityRoutes(router, c, auth, mediaRoot);
+    identityRoutes(router, c, auth, admin, { accountAuthority, selfOnly: true });
     socialRoutes(router, c, auth, presence);
     economyRoutes(router, c, auth, guestAuth);
     interactionRoutes(router, c, auth);

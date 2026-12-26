@@ -47,6 +47,13 @@ export function SelfIdentityPanel({ onChanged }) {
       await fn();
       setVer((x) => x + 1);
       onChanged?.();
+      try {
+        if (typeof window !== "undefined" && window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "sa:identity-updated" }, "*");
+        }
+      } catch {
+        // ignore cross-origin postMessage restrictions
+      }
     } catch (err) {
       notify(err.message || "操作失败");
     } finally {
@@ -100,7 +107,7 @@ export function SelfIdentityPanel({ onChanged }) {
         }}
       >
         <label>
-          当前主密码（验证身份）
+          当前主密码或临时重置密码（验证身份）
           <input name="current_password" type="password" autoComplete="current-password" required />
         </label>
         <label>
