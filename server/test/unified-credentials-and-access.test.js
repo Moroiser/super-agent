@@ -95,8 +95,7 @@ test("SSO change-credentials, /me/credentials, and cross-site access approval lo
   // Old password rejected, new login_name + password works via /sso/verify-password & /login
   assert.equal((await req("/sso/verify-password", "POST", { app: "family-space", username: "member_demo_new", password: "BrotherPass1!" }, ssoHdr)).status, 401);
   const verOk = await req("/sso/verify-password", "POST", { app: "family-space", username: "member_demo_new", password: "NewBrother99!" }, ssoHdr);
-  assert.equal(verOk.status, 200);
-  assert.equal(verOk.json.data.app_granted, false);
+  assert.equal(verOk.status, 403, "valid credentials alone do not open an unapproved app");
 
   const broRelogin = await req("/login", "POST", { username: "member_demo_new", password: "NewBrother99!" });
   assert.equal(broRelogin.status, 200);
@@ -140,12 +139,21 @@ test("SSO change-credentials, /me/credentials, and cross-site access approval lo
   assert.equal(stAfter.status, 200);
   assert.equal(stAfter.json.data.app_granted, true);
   assert.ok(stAfter.json.data.granted_apps.includes("family-space"));
-  assert.equal(stAfter.json.data.isFamily, true);
+  assert.equal(stAfter.json.data.isFamily, false, "project approval must not grant family membership");
 
   // Applicant received approval & rejection mail
   const broMail = await req("/mail", "GET", undefined, broAuth2);
   assert.ok(broMail.json.data.messages.some((m) => m.subject.includes("已获批准")));
 
+  const authorized = await req("/sso/verify-password", "POST", { app: "family-space", username: "member_demo_new", password: "NewBrother99!" }, ssoHdr);
+  assert.equal(authorized.status, 200);
+  const issued = await req("/sso/ticket", "POST", { app: "family-space" }, broAuth2);
+  assert.equal(issued.status, 200);
+  const body = { account_key: broRow.account_key, app_id: "family-space", status: "approved" };
+  assert.equal((await req("/admin/access/grants", "PUT", { ...body, expected_updated_at: null }, admAuth)).status, 409);
+  assert.equal((await req("/admin/access/grants", "PUT", { ...body, role_level: "editor" }, admAuth)).status, 200);
+  const overview = await req("/admin/access/overview", "GET", undefined, admAuth);
+  assert.equal(overview.json.data.users.find(u => u.account_key === body.account_key).effective["family-space"], true);
   // Admin direct revoke flips app_granted back to false
   const rev = await req("/admin/access/grants", "PUT", {
     account_key: broRow.account_key,
@@ -153,6 +161,10 @@ test("SSO change-credentials, /me/credentials, and cross-site access approval lo
     status: "revoked",
   }, admAuth);
   assert.equal(rev.status, 200);
+  assert.equal(rev.json.data.role_level, "editor");
+  assert.equal((await req("/sso/redeem", "POST", { app: "family-space", ticket: issued.json.data.ticket }, ssoHdr)).status, 403);
+  assert.equal((await req("/sso/ticket", "POST", { app: "family-space" }, broAuth2)).status, 403);
   const stRev = await req("/sso/account-status", "POST", { app: "family-space", account_key: broRow.account_key }, ssoHdr);
   assert.equal(stRev.json.data.app_granted, false);
+  assert.equal(stRev.json.data.active, false);
 });

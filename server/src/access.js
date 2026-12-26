@@ -1,3 +1,4 @@
+import { reject } from "./core.js";
 import { now } from "./database.js";
 
 const SAFE_APP_ID = /^[a-z0-9][a-z0-9_-]{0,31}$/;
@@ -19,7 +20,8 @@ export function parseAccessCatalog(raw = process.env.SUPER_AGENT_ACCESS_CATALOG_
         id,
         label: String(item.label || id).trim().slice(0, 80),
         desc: String(item.desc || "").trim().slice(0, 200),
-        familyDefault: Boolean(item.familyDefault),
+        familyDefault: item.familyDefault === true,
+        requiresFamily: item.requiresFamily === true,
       }));
     }
     return Object.freeze(out);
@@ -55,23 +57,25 @@ export function listGrantedApps(authority, accountKey) {
   } catch { return []; }
 }
 
-export function isAppGranted(authority, person, appId) {
+export function isAppGranted(authority, person, appId, catalog = getAccessCatalogMap()) {
   if (!person || person.disabled || person.is_guest) return false;
+  const spec = catalog.get(appId);
+  if (!spec || (spec.requiresFamily && !person.is_family)) return false;
   if (person.role === "admin") return true;
-  let row = null;
   try {
-    if (typeof authority?.get === "function") row = authority.get("SELECT status FROM app_access_grants WHERE account_key=? AND app_id=?", person.account_key, appId);
-  } catch { row = null; }
-  if (row) return row.status === "approved";
-  const spec = getAccessCatalogMap().get(appId);
-  if (spec?.familyDefault && person.is_family) return true;
-  return false;
+    const row = authority.get("SELECT status FROM app_access_grants WHERE account_key=? AND app_id=?", person.account_key, appId);
+    return row ? row.status === "approved" : spec.familyDefault && Boolean(person.is_family);
+  } catch {
+    // A missing row may inherit a default. An unavailable store may not.
+    return false;
+  }
 }
 
 export function submitAccessRequest(authority, c, person, rawAppId, rawReason) {
   const appId = normalizeAppId(rawAppId);
-  if (!appId) c.reject("未知的站点或项目标识", 400);
+  if (!appId) reject("未知的站点或项目标识", 400);
   const spec = getAccessCatalogMap().get(appId);
+  if (spec.requiresFamily && !person.is_family) reject("需要先确认家庭身份", 403);
   if (isAppGranted(authority, person, appId)) {
     return { already_granted: true, app_id: appId, app_label: spec.label };
   }
@@ -128,7 +132,7 @@ export function accessRoutes(router, c, auth, admin, { accountAuthority = null }
       "SELECT id, account_key, username, login_name, role, is_family, disabled, is_guest FROM people WHERE account_key=?",
       req.user.account_key,
     );
-    if (!account) c.reject("账号不存在", 404);
+    if (!account) reject("账号不存在", 404);
     const grants = authority.all(
       "SELECT app_id, status, role_level, note, granted_at, updated_at FROM app_access_grants WHERE account_key=?",
       account.account_key,
@@ -170,7 +174,7 @@ export function accessRoutes(router, c, auth, admin, { accountAuthority = null }
       "SELECT id, account_key, username, login_name, role, is_family, disabled, is_guest FROM people WHERE account_key=?",
       req.user.account_key,
     );
-    if (!account) c.reject("账号不存在", 404);
+    if (!account) reject("账号不存在", 404);
     const out = submitAccessRequest(authority, c, account, req.body?.app_id, req.body?.reason);
     res.status(out.duplicate || out.already_granted ? 200 : 201).json({ success: true, data: out });
   });
@@ -199,30 +203,37 @@ export function accessRoutes(router, c, auth, admin, { accountAuthority = null }
         ORDER BY id ASC
         LIMIT 300`,
     );
+    const catalog = getAccessCatalog();
+    const specs = new Map(catalog.map(spec => [spec.id, spec]));
+    const statusByUser = new Map(grants.map(g => [JSON.stringify([g.account_key, g.app_id]), g]));
+    const lookup = { get: (_sql, user, app) => statusByUser.get(JSON.stringify([user, app])) };
     res.json({
       success: true,
       data: {
-        catalog: getAccessCatalog(),
+        catalog,
         requests,
         grants,
-        users,
+        users: users.map(user => ({
+          ...user,
+          effective: Object.fromEntries(catalog.map(spec => [spec.id, isAppGranted(lookup, user, spec.id, specs)])),
+        })),
       },
     });
   });
 
   router.post("/admin/access/requests/:id/review", admin, (req, res) => {
     const reqId = Number(req.params.id);
-    if (!Number.isSafeInteger(reqId) || reqId <= 0) c.reject("无效审批单编号");
+    if (!Number.isSafeInteger(reqId) || reqId <= 0) reject("无效审批单编号");
     const decision = String(req.body?.decision || "").trim().toLowerCase();
-    if (!["approved", "rejected"].includes(decision)) c.reject("审批决定必须为 approved 或 rejected");
+    if (!["approved", "rejected"].includes(decision)) reject("审批决定必须为 approved 或 rejected");
     const reviewNote = String(req.body?.review_note || "").trim().slice(0, 300);
     const stamp = now();
     let targetReq;
     let applicant;
     authority.atomic(() => {
       targetReq = authority.get("SELECT * FROM app_access_requests WHERE id=?", reqId);
-      if (!targetReq) c.reject("审批单不存在", 404);
-      if (targetReq.status !== "pending") c.reject("该申请已处理，无需重复审批", 409);
+      if (!targetReq) reject("审批单不存在", 404);
+      if (targetReq.status !== "pending") reject("该申请已处理，无需重复审批", 409);
       applicant = authority.get("SELECT * FROM people WHERE id=?", targetReq.user_id);
       authority.run(
         "UPDATE app_access_requests SET status=?, reviewer_id=?, review_note=?, reviewed_at=? WHERE id=?",
@@ -233,6 +244,9 @@ export function accessRoutes(router, c, auth, admin, { accountAuthority = null }
         reqId,
       );
       if (decision === "approved") {
+        const spec = getAccessCatalogMap().get(targetReq.app_id);
+        if (!spec || !applicant || applicant.disabled || applicant.is_guest || applicant.account_key !== targetReq.account_key ||
+            (spec.requiresFamily && !applicant.is_family)) reject("成员或项目资格已变化，请刷新", 409);
         authority.run(
           `INSERT INTO app_access_grants(account_key,app_id,status,role_level,note,granted_by,granted_at,updated_at)
            VALUES(?,?,'approved','member',?,?,?,?)
@@ -244,10 +258,6 @@ export function accessRoutes(router, c, auth, admin, { accountAuthority = null }
           stamp,
           stamp,
         );
-        const spec = getAccessCatalogMap().get(targetReq.app_id);
-        if (spec?.familyDefault && applicant && !applicant.is_family) {
-          authority.run("UPDATE people SET is_family=1 WHERE id=?", applicant.id);
-        }
       }
       authority.audit(req.user.id, `access.${decision}`, `${targetReq.app_id}:${targetReq.user_id}`);
     });
@@ -276,20 +286,26 @@ export function accessRoutes(router, c, auth, admin, { accountAuthority = null }
     const accountKey = String(req.body?.account_key || "").trim();
     const appId = normalizeAppId(req.body?.app_id);
     const status = String(req.body?.status || "").trim().toLowerCase();
-    const roleLevel = ["member", "viewer", "editor", "admin"].includes(req.body?.role_level)
-      ? req.body.role_level
-      : "member";
+    let roleLevel = req.body?.role_level;
+    if (roleLevel !== undefined && !["member", "viewer", "editor", "admin"].includes(roleLevel))
+      reject("无效项目角色", 400);
     const note = String(req.body?.note || "").trim().slice(0, 200);
     if (!accountKey || !appId || !["approved", "revoked"].includes(status)) {
-      c.reject("参数无效：需要 account_key、有效 app_id 及 status (approved/revoked)");
+      reject("参数无效：需要 account_key、有效 app_id 及 status (approved/revoked)");
     }
     const person = authority.get(
-      "SELECT id, account_key, username, is_family, role FROM people WHERE account_key=? AND is_guest=0",
+      "SELECT id, account_key, username, is_family, role, disabled FROM people WHERE account_key=? AND is_guest=0",
       accountKey,
     );
-    if (!person) c.reject("账号不存在", 404);
+    if (!person) reject("账号不存在", 404);
     const stamp = now();
     authority.atomic(() => {
+      if (status === "approved" && (person.disabled || (getAccessCatalogMap().get(appId).requiresFamily && !person.is_family)))
+        reject("成员不具备项目资格", 409);
+      const prior = authority.get("SELECT status, role_level, updated_at FROM app_access_grants WHERE account_key=? AND app_id=?", accountKey, appId);
+      if (Object.hasOwn(req.body, "expected_updated_at") && (prior?.updated_at ?? null) !== req.body.expected_updated_at)
+        reject("授权已变化，请刷新", 409);
+      roleLevel = status === "revoked" ? prior?.role_level ?? "member" : roleLevel ?? prior?.role_level ?? "member";
       authority.run(
         `INSERT INTO app_access_grants(account_key,app_id,status,role_level,note,granted_by,granted_at,updated_at)
          VALUES(?,?,?,?,?,?,?,?)
@@ -312,10 +328,6 @@ export function accessRoutes(router, c, auth, admin, { accountAuthority = null }
           accountKey,
           appId,
         );
-        const spec = getAccessCatalogMap().get(appId);
-        if (spec?.familyDefault && !person.is_family) {
-          authority.run("UPDATE people SET is_family=1 WHERE id=?", person.id);
-        }
       }
       authority.audit(req.user.id, `access.grant.${status}`, `${appId}:${person.id}`);
     });

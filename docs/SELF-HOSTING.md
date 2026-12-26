@@ -102,3 +102,21 @@ python3 ops/validate-instance-render.py
 Revisit this runbook whenever:
 1. Automated fresh-VM `systemd` + TLS end-to-end verification is completed;
 2. Node.js LTS or Python minimum supported versions advance.
+
+### Application grants and OIDC
+
+Before upgrading, match every non-owner single sign-on target to an entry in
+`SUPER_AGENT_ACCESS_CATALOG_JSON`. Unknown applications cannot receive a ticket.
+An example for a membership-restricted gallery is
+`[{"id":"gallery","label":"Gallery","familyDefault":true,"requiresFamily":true}]`.
+The default allows existing members when no explicit decision exists. The
+requirement blocks nonmembers even when they have a grant. Approving a project
+does not enroll the account in a group. Use the separate membership action.
+Review existing members and grants before enabling enforcement.
+
+Set `SUPER_AGENT_OIDC_APP_ID=gallery` to bind the configured OIDC client to
+that resource. Without a binding, the legacy client requires family membership
+but does not inherit other project roles. Verify authorize, token exchange and
+userinfo after revocation. Check the relying party's own session termination
+procedure separately. For a rollback, keep revoked resources closed until the
+previous application and policy have been verified together.

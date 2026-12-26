@@ -1,3 +1,4 @@
+import { isAppGranted } from "./access.js";
 import express from "express";
 import {
   createHash,
@@ -153,6 +154,7 @@ export function oidcRoutes(
     keyPath = process.env.SUPER_AGENT_DATA_DIR
       ? resolve(process.env.SUPER_AGENT_DATA_DIR, "oidc-rsa-key.pem")
       : null,
+    accessAppId = process.env.SUPER_AGENT_OIDC_APP_ID || "",
     keyPair = null,
     clock = Date.now,
   } = {},
@@ -168,8 +170,14 @@ export function oidcRoutes(
   const codes = new Map();
   const accessTokens = new Map();
 
+  // Legacy unbound clients retain family gating but inherit no project roles.
+  function allowed(person) {
+    return !!person?.is_family && !person.disabled && !person.is_guest &&
+      (!accessAppId || isAppGranted(authority, person, accessAppId));
+  }
+
   function buildClaims(person) {
-    const roleClaims = buildOidcRoleClaims(authority, person);
+    const roleClaims = buildOidcRoleClaims(authority, person, accessAppId);
     return {
       sub: person.account_key,
       name: person.username,
@@ -247,7 +255,7 @@ export function oidcRoutes(
     if (!person || person.disabled) {
       return res.status(401).json({ success: false, error: "账号不可用" });
     }
-    if (!person.is_family) {
+    if (!allowed(person)) {
       return res.status(403).json({
         success: false,
         code: "FAMILY_REQUIRED",
@@ -312,7 +320,7 @@ export function oidcRoutes(
       "SELECT id, account_key, username, login_name, role, disabled, is_guest, is_family FROM people WHERE account_key=? AND is_guest=0",
       entry.account_key,
     );
-    if (!person || person.disabled || !person.is_family) {
+    if (!allowed(person)) {
       return res.status(400).json({ error: "access_denied", error_description: "family membership required" });
     }
 
@@ -356,6 +364,11 @@ export function oidcRoutes(
       accessTokens.delete(token);
       return res.status(401).json({ error: "invalid_token" });
     }
-    res.set("Cache-Control", "no-store").json(entry.claims);
+    const current = authority.get("SELECT * FROM people WHERE account_key=? AND is_guest=0", entry.claims.sub);
+    if (!allowed(current)) {
+      accessTokens.delete(token);
+      return res.status(401).json({ error: "invalid_token" });
+    }
+    res.set("Cache-Control", "no-store").json(buildClaims(current));
   });
 }

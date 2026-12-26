@@ -129,4 +129,43 @@ test("OIDC flow blocks non-family accounts and issues verifiable RS256 ID tokens
   assert.equal(rInfo.code, 200);
   assert.equal(rInfo.data.sub, "ak_owner");
   assert.equal(rInfo.data.email, "owner@accounts.example.org");
+  people.get("ak_owner").is_family = 0;
+  const revoked = makeRes();
+  endpoints.get("GET /oidc/userinfo")({ get: () => "Bearer " + rTok.data.access_token }, revoked);
+  assert.equal(revoked.code, 401);
+});
+
+test("an OIDC grant revoked between authorization and exchange is denied", t => {
+  const prior = process.env.SUPER_AGENT_ACCESS_CATALOG_JSON;
+  t.after(() => {
+    if (prior === undefined) delete process.env.SUPER_AGENT_ACCESS_CATALOG_JSON;
+    else process.env.SUPER_AGENT_ACCESS_CATALOG_JSON = prior;
+  });
+  process.env.SUPER_AGENT_ACCESS_CATALOG_JSON = JSON.stringify([{ id: "album", familyDefault: true, requiresFamily: true }]);
+  const person = { account_key: "u", role: "user", is_family: 1 };
+  let state = null;
+  const db = { get(sql) {
+    if (!sql.includes("app_access_grants")) return person;
+    if (state === "error") throw new Error("offline");
+    return state;
+  }};
+  const handlers = {};
+  const router = { get() {}, post(key, ...args) { handlers[key] = args.at(-1); } };
+  const cfg = { clientId: "test", clientSecret: "t".repeat(48), publicOrigin: S + "sample.example",
+    redirectUris: new Set([S+"album.example/cb"]), accessAppId: "album" };
+  oidcRoutes(router, db, () => {}, cfg);
+  const body = { client_id: cfg.clientId, redirect_uri: [...cfg.redirectUris][0], response_type: "code" };
+  const response = () => ({ status(n) { this.code = n; return this; }, set() { return this; }, json(v) { this.value = v; } });
+  const res = response();
+  handlers["/oidc/authorize"]({ user: person, body }, res);
+  const code = new URL(res.value.data.redirect_to).searchParams.get("code");
+  state = { status: "revoked" };
+  handlers["/oidc/token"]({ get: () => "", body: { ...body, grant_type: "authorization_code", code, client_secret: cfg.clientSecret } }, res);
+  assert.equal(res.value.error, "access_denied");
+  for (const blocked of [state, "error"]) {
+    state = blocked;
+    const denial = response();
+    handlers["/oidc/authorize"]({ user: person, body }, denial);
+    assert.equal(denial.code, 403);
+  }
 });

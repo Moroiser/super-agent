@@ -215,7 +215,8 @@ test("Identity policy (admin ASCII vs member Unicode), multi-aliases, multi-cred
   const { buildOidcRoleClaims } = await import("../src/identity-policy.js");
   const authority = { get: (...a) => db.prepare(a[0]).get(...a.slice(1)), all: (...a) => db.prepare(a[0]).all(...a.slice(1)) };
   const memberRow = db.prepare("SELECT * FROM people WHERE id=?").get(memberId);
-  const claims = buildOidcRoleClaims(authority, memberRow);
+  const claims = buildOidcRoleClaims(authority, memberRow, "family-space");
+  assert.ok(!buildOidcRoleClaims(authority, memberRow, "other").groups.includes("family_admin"));
   assert.ok(claims.groups.includes("family"));
   assert.ok(claims.groups.includes("family_admin"));
   assert.ok(!claims.groups.includes("site_admin"));

@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import { randomBytes } from "node:crypto";
 import { id, reject, text } from "./core.js";
 import { now } from "./database.js";
-import { isAppGranted, normalizeAppId } from "./access.js";
+import { getAccessCatalogMap, isAppGranted, normalizeAppId } from "./access.js";
 
 const ASCII_PRINTABLE_RE = /^[\x20-\x7E]+$/;
 const CONTROL_CHAR_RE = /[\x00-\x1F\x7F]/;
@@ -376,20 +376,15 @@ export async function changePrimaryCredentials(
   };
 }
 
-export function buildOidcRoleClaims(authority, person) {
+export function buildOidcRoleClaims(authority, person, appId) {
   const groups = new Set();
   if (person?.role === "admin") groups.add("site_admin");
   if (person?.is_family) groups.add("family");
   let appRoleLevel = person?.role === "admin" ? "admin" : (person?.is_family ? "member" : "user");
-  if (person?.account_key) {
-    const grants = listAppRoleMap(authority, person);
-    for (const grant of Object.values(grants)) {
-      if (grant?.status !== "approved") continue;
-      if (grant.role_level === "family_admin" || grant.role_level === "admin") {
-        groups.add("family_admin");
-        if (appRoleLevel !== "admin") appRoleLevel = "family_admin";
-      }
-    }
+  const grant = appId && person?.account_key ? listAppRoleMap(authority, person)[appId] : null;
+  if (grant?.status === "approved" && ["family_admin", "admin"].includes(grant.role_level)) {
+    groups.add("family_admin");
+    if (appRoleLevel !== "admin") appRoleLevel = "family_admin";
   }
   return {
     groups: [...groups],
@@ -757,9 +752,12 @@ export function identityRoutes(router, c, auth, admin, { accountAuthority = null
     const target = authority.get("SELECT * FROM people WHERE id=? AND is_guest=0", targetId);
     if (!target) reject("用户不存在", 404);
     const rawApp = String(req.body?.app_id || "").trim().toLowerCase();
-    const appId = normalizeAppId(rawApp) || (/^[a-z0-9][a-z0-9_-]{0,31}$/.test(rawApp) ? rawApp : "");
+    const appId = normalizeAppId(rawApp);
     if (!appId) reject("无效的应用标识");
-    const status = req.body?.status === "revoked" ? "revoked" : "approved";
+    const status = req.body?.status ?? "approved";
+    if (!["revoked", "approved"].includes(status)) reject("无效授权状态");
+    if (status === "approved" && (target.disabled || (getAccessCatalogMap().get(appId).requiresFamily && !target.is_family)))
+      reject("成员不具备项目资格", 409);
     const roleLevel = normalizeRoleLevel(req.body?.role_level, "member");
     const scopes = parseScopeJson(req.body?.scopes);
     const note = text(req.body?.note || "", 160);

@@ -165,6 +165,9 @@ export function appSsoRoutes(
         return res.status(403).json({ success: false, error: "该账号未绑定服务器所有者身份" });
       proof = { state, sessionHash: req.sessionHash };
     }
+    if (app !== OWNER_APP && !isAppGranted(authority, authority.get(
+      "SELECT * FROM people WHERE account_key=? AND is_guest=0", req.user.account_key,
+    ), app)) return res.status(403).json({ success: false, error: "项目尚未授权" });
     const ticket = tickets.issue(req.user, app, proof);
     res.set("Cache-Control", "no-store").json({
       success: true,
@@ -195,6 +198,8 @@ export function appSsoRoutes(
       return res.status(401).json({ success: false, error: "account not available" });
     }
     const appGrant = getAppRoleGrant(authority, person, app);
+    if (app !== OWNER_APP && !appGrant.granted)
+      return res.status(403).json({ success: false, error: "项目授权已失效" });
     res.set("Cache-Control", "no-store").json({
       success: true,
       data: {
@@ -240,6 +245,7 @@ export function appSsoRoutes(
       return res.status(401).json({ success: false, error: "用户名或密码不正确，或账号已停用" });
     }
     const appGrant = getAppRoleGrant(authority, account, app);
+    if (!appGrant.granted) return res.status(403).json({ success: false, error: "项目尚未授权" });
     res.set("Cache-Control", "no-store").json({
       success: true,
       data: {
@@ -287,7 +293,7 @@ export function appSsoRoutes(
     res.set("Cache-Control", "no-store").json({
       success: true,
       data: {
-        active: true,
+        active: appGrant.granted,
         id: person.id,
         account_key: person.account_key,
         username: person.username,

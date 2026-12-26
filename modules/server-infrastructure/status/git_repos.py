@@ -27,6 +27,17 @@ def git_workspace_snapshot(registry: Path) -> dict:
         config = project.get("git") or {}
         if not config.get("enabled"):
             continue
+        # Isolate malformed registrations before accessing the filesystem.
+        missing = [name for obj, names in (
+            (project, ("id", "repo", "label")),
+            (config, ("workspace_mode", "integration", "remote_sync")),
+        ) for name in names if not isinstance(obj.get(name), str) or not obj[name].strip()]
+        if missing:
+            projects.append({
+                "id": project.get("id") or "unknown", "label": project.get("label") or "Unknown",
+                "state": "invalid-config", "missing": missing,
+            })
+            continue
         repo = Path(project["repo"])
         entry = {
             "id": project["id"], "label": project["label"],
