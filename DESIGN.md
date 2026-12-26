@@ -1,7 +1,7 @@
 # DESIGN.md — Super Agent `studio` Design System & Interaction Charter
 
 - **Layer**: L2 (Unified Visual & Interaction Contract)
-- **Verified**: 2026-12-26
+- **Verified**: 2026-12-27
 - **Review-After-Days**: 90
 
 Super Agent uses **one unified minimalist light design system (`studio`)** across all first-party shells (Core Portal, Field Pack directories, shared `hot-tracker-kit` dashboards, and the Portable Server Console). Third-party native applications retain their own upstream UIs—Super Agent never injects CSS overrides into external software.
@@ -79,6 +79,11 @@ Deleting a module, domain, or sub-plugin in first-party UI follows a strict two-
 
 ## 7. Modular Hierarchy, Interaction & Ergonomics Contracts
 
+- **Three-Class Module Governance (`Foundation` / `Universal` / `Private`)**:
+  - **Foundation Modules (`基础模块`)**: Marked with a subtle corner badge (`基础`), universal to every deployer, and **locked against unmounting or soft-deletion** at the outer group frame; **internal tools inside a Foundation module remain freely replaceable, toggleable, and reorderable** (e.g., swapping out host panels or diagnostic links).
+  - **Universal Modules (`通用模块`)**: Freely mountable, reorderable, extensible, and soft-deletable via the two-stage Recycle Bin lifecycle (e.g., Domain Intelligence, Multi-Entry Agents, Digital Services).
+  - **Private Modules (`私域模块`)**: Scoped strictly by authenticated member authorization (marked with a subtle `私域` badge when visible). Automatically revealed in navigation upon authorized sign-in (e.g., Family workspaces) and completely hidden from unauthenticated or unauthorized visitors.
+- **Unified Ops Console Surface (Zero Redundant Windows)**: Host telemetry, cross-project AI model routing and usage statistics, and network controls belong in one dedicated Ops Console surface rather than spawning overlapping analytics or network modals inside the community portal.
 - **Provider-Capability-Driven Domain Modules**: A top-level Domain module wraps concrete domains, and different domains may use different upstream architectures (e.g., `AIHOT` supports `hot`, `apps`, `admin`, `flywheel`; a pure RSS/static source may only expose `hot` and `apps`). Inline quick-chips render strictly from the intersection of **(a) capabilities declared by the domain's provider** and **(b) user preferences**.
 - **Strict Hierarchical Navigation (Zero Sibling Leakage)**: If a navigation group exposes sibling options `[A, B, C, D]`, opening `D` must never repeat buttons or links to `A`, `B`, or `C` inside `D`'s content view or modal.
 - **Strict Two-Level Comment Threading & Persistent Reactions**: Direct post comments form main floors (`parent_id = NULL`); replying to any main floor or sub-floor attaches as a single indented sub-floor under that same main-floor root (`parent_id = root_id`) with collapse/expand for `>2` sub-replies and persistent server-side `reply_reactions`.
