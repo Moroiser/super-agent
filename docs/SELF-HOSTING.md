@@ -138,7 +138,9 @@ For a relying party supporting OpenID Connect Back-Channel Logout, set
 `SUPER_AGENT_OIDC_LOGOUT_URL` on an already registered callback origin.
 The optional administrator action is separate from grant withdrawal and
 requires the current revoked row's timestamp. It requests termination of
-linked OIDC sessions for the subject, without ending password sessions.
+sessions for the subject without a session ID. Depending on the relying
+party, this can end every session for the linked account, including password
+logins. Confirm the scope with a test account before enabling the action.
 A timeout leaves the remote result unconfirmed. Check the relying party
 before repeating the action. Removing the optional endpoint disables the
 action and leaves existing grant decisions intact.
