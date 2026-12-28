@@ -128,7 +128,7 @@ export function adminRoutes(
       )
         reject("至少需要保留一名可用的管理员", 409);
       run(
-        "UPDATE people SET role=?,disabled=?,is_family=? WHERE id=?",
+        "UPDATE people SET role=?,disabled=?,is_family=?,auth_epoch=auth_epoch+1 WHERE id=?",
         role,
         disabled,
         isFamily,

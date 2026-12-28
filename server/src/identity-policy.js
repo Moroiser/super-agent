@@ -238,33 +238,39 @@ export function listAccountCredentialsMeta(authority, accountKey) {
 }
 
 export function getAppRoleGrant(authority, person, appId) {
+  const authEpoch = Number(person?.auth_epoch ?? 1) || 1;
   if (!person || person.disabled || person.is_guest) {
-    return { granted: false, role_level: "none", scopes: [] };
+    return { granted: false, role_level: "none", scopes: [], grant_version: 0, grant_epoch: `${authEpoch}:0` };
   }
-  const granted = isAppGranted(authority, person, appId);
-  if (!granted) {
-    return { granted: false, role_level: "none", scopes: [] };
-  }
-  if (person.role === "admin") {
-    return { granted: true, role_level: "admin", scopes: ["*"] };
-  }
+  let row = null;
   try {
-    const row = authority.get(
-      "SELECT status, role_level, scope_json FROM app_access_grants WHERE account_key=? AND app_id=?",
+    row = authority.get(
+      "SELECT status, role_level, scope_json, grant_version FROM app_access_grants WHERE account_key=? AND app_id=?",
       person.account_key,
       appId,
     );
-    if (row && row.status === "approved") {
-      return {
-        granted: true,
-        role_level: normalizeRoleLevel(row.role_level, "member"),
-        scopes: parseScopeJson(row.scope_json),
-      };
-    }
   } catch {
-    // fallback
+    row = null;
   }
-  return { granted: true, role_level: "member", scopes: [] };
+  const grantVersion = Number(row?.grant_version ?? 0) || 0;
+  const grantEpoch = `${authEpoch}:${grantVersion}`;
+  const granted = isAppGranted(authority, person, appId);
+  if (!granted) {
+    return { granted: false, role_level: "none", scopes: [], grant_version: grantVersion, grant_epoch: grantEpoch };
+  }
+  if (person.role === "admin") {
+    return { granted: true, role_level: "admin", scopes: ["*"], grant_version: grantVersion, grant_epoch: grantEpoch };
+  }
+  if (row && row.status === "approved") {
+    return {
+      granted: true,
+      role_level: normalizeRoleLevel(row.role_level, "member"),
+      scopes: parseScopeJson(row.scope_json),
+      grant_version: grantVersion,
+      grant_epoch: grantEpoch,
+    };
+  }
+  return { granted: true, role_level: "member", scopes: [], grant_version: grantVersion, grant_epoch: grantEpoch };
 }
 
 export function listAppRoleMap(authority, person) {
@@ -337,7 +343,7 @@ export async function changePrimaryCredentials(
   authority.atomic(() => {
     if (
       !authority.run(
-        "UPDATE people SET login_name=?, password_hash=?, password_changed_at=?, must_change_password=? WHERE id=? AND password_hash=?",
+        "UPDATE people SET login_name=?, password_hash=?, password_changed_at=?, must_change_password=?, auth_epoch=auth_epoch+1 WHERE id=? AND password_hash=?",
         nextLogin,
         nextHash,
         changedAt,
@@ -579,7 +585,7 @@ export function identityRoutes(router, c, auth, admin, { accountAuthority = null
     authority.atomic(() => {
       authority.run(
         `UPDATE people
-         SET role=?, is_family=?, disabled=?, password_policy=?, must_change_password=?
+         SET role=?, is_family=?, disabled=?, password_policy=?, must_change_password=?, auth_epoch=auth_epoch+1
          WHERE id=?`,
         nextRole,
         nextFamily,
@@ -686,7 +692,7 @@ export function identityRoutes(router, c, auth, admin, { accountAuthority = null
     authority.atomic(() => {
       if (Boolean(req.body?.replace_primary)) {
         authority.run(
-          "UPDATE people SET password_hash=?, password_changed_at=?, must_change_password=? WHERE id=?",
+          "UPDATE people SET password_hash=?, password_changed_at=?, must_change_password=?, auth_epoch=auth_epoch+1 WHERE id=?",
           hash,
           createdAt,
           kind === "temp_reset" ? 1 : 0,
@@ -773,7 +779,8 @@ export function identityRoutes(router, c, auth, admin, { accountAuthority = null
            scope_json=excluded.scope_json,
            note=excluded.note,
            granted_by=excluded.granted_by,
-           updated_at=excluded.updated_at`,
+           updated_at=excluded.updated_at,
+           grant_version=app_access_grants.grant_version+1`,
         target.account_key,
         appId,
         status,

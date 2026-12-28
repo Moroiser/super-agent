@@ -167,4 +167,18 @@ test("SSO change-credentials, /me/credentials, and cross-site access approval lo
   const stRev = await req("/sso/account-status", "POST", { app: "family-space", account_key: broRow.account_key }, ssoHdr);
   assert.equal(stRev.json.data.app_granted, false);
   assert.equal(stRev.json.data.active, false);
+  // Zero-request revoke -> re-grant must strictly advance app_grant_epoch so pre-revocation client cookies cannot revive
+  const beforeEpoch = authorized.json.data.app_grant_epoch;
+  assert.match(String(beforeEpoch), /^\d+:\d+$/);
+  const regrant = await req("/admin/access/grants", "PUT", {
+    account_key: broRow.account_key,
+    app_id: "family-space",
+    status: "approved",
+  }, admAuth);
+  assert.equal(regrant.status, 200);
+  const stRe = await req("/sso/account-status", "POST", { app: "family-space", account_key: broRow.account_key }, ssoHdr);
+  assert.equal(stRe.json.data.active, true);
+  assert.notEqual(stRe.json.data.app_grant_epoch, beforeEpoch);
+  // Revoke back cleanly
+  await req("/admin/access/grants", "PUT", { account_key: broRow.account_key, app_id: "family-space", status: "revoked" }, admAuth);
 });

@@ -1455,6 +1455,17 @@ export function openDatabase(filename) {
     `);
     db.pragma("user_version = 36");
   }
+  if (schemaVersion < 37) {
+    const pCols37 = new Set(db.pragma("table_info(people)").map((col) => col.name));
+    if (!pCols37.has("auth_epoch")) {
+      db.exec("ALTER TABLE people ADD COLUMN auth_epoch INTEGER NOT NULL DEFAULT 1");
+    }
+    const gCols37 = new Set(db.pragma("table_info(app_access_grants)").map((col) => col.name));
+    if (!gCols37.has("grant_version")) {
+      db.exec("ALTER TABLE app_access_grants ADD COLUMN grant_version INTEGER NOT NULL DEFAULT 1");
+    }
+    db.pragma("user_version = 37");
+  }
   db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('guest_retention_days','180')").run();
   const seedSource = db.prepare(`
     INSERT OR IGNORE INTO news_sources

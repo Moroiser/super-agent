@@ -263,7 +263,7 @@ export function accessRoutes(router, c, auth, admin, { accountAuthority = null, 
         authority.run(
           `INSERT INTO app_access_grants(account_key,app_id,status,role_level,note,granted_by,granted_at,updated_at)
            VALUES(?,?,'approved','member',?,?,?,?)
-           ON CONFLICT(account_key,app_id) DO UPDATE SET status='approved', note=excluded.note, granted_by=excluded.granted_by, updated_at=excluded.updated_at`,
+           ON CONFLICT(account_key,app_id) DO UPDATE SET status='approved', note=excluded.note, granted_by=excluded.granted_by, updated_at=excluded.updated_at, grant_version=app_access_grants.grant_version+1`,
           targetReq.account_key,
           targetReq.app_id,
           reviewNote,
@@ -322,7 +322,7 @@ export function accessRoutes(router, c, auth, admin, { accountAuthority = null, 
       authority.run(
         `INSERT INTO app_access_grants(account_key,app_id,status,role_level,note,granted_by,granted_at,updated_at)
          VALUES(?,?,?,?,?,?,?,?)
-         ON CONFLICT(account_key,app_id) DO UPDATE SET status=excluded.status, role_level=excluded.role_level, note=excluded.note, granted_by=excluded.granted_by, updated_at=excluded.updated_at`,
+         ON CONFLICT(account_key,app_id) DO UPDATE SET status=excluded.status, role_level=excluded.role_level, note=excluded.note, granted_by=excluded.granted_by, updated_at=excluded.updated_at, grant_version=app_access_grants.grant_version+1`,
         accountKey,
         appId,
         status,
