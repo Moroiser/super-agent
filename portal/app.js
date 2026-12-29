@@ -301,40 +301,52 @@ function catalogForUser(){
  return base;
 }
 
+function isVisEnabled(defaultOn,id,hiddenArr,shownArr){
+ const hidden=new Set(Array.isArray(hiddenArr)?hiddenArr:[]);
+ const shown=new Set(Array.isArray(shownArr)?shownArr:[]);
+ if(defaultOn)return !hidden.has(id);
+ return shown.has(id)&&!hidden.has(id);
+}
+
 function getHierState(){
  const p=prefs(),cats=catalogForUser(),catMap=new Map(cats.map(g=>[g.id,g]));
  const groupOrder=Array.isArray(p.groupOrder)?[...new Set([...p.groupOrder.filter(id=>catMap.has(id)),...cats.map(g=>g.id)])]:cats.map(g=>g.id);
- const enabledGroups=Array.isArray(p.enabledGroups)?p.enabledGroups.filter(id=>catMap.has(id)):cats.filter(g=>g.defaultOn).map(g=>g.id);
  const collapsed=new Set(Array.isArray(p.collapsed)?p.collapsed:[]);
 
  const domCat=catMap.get('domains');
  const domList=domCat?domCat.domains:[];
  const domMap=new Map(domList.map(d=>[d.id,d]));
  const domainOrder=Array.isArray(p.domainOrder)?[...new Set([...p.domainOrder.filter(id=>domMap.has(id)),...domList.map(d=>d.id)])]:domList.map(d=>d.id);
- const enabledDomains=new Set(Array.isArray(p.enabledDomains)?p.enabledDomains.filter(id=>domMap.has(id)):domList.filter(d=>d.defaultOn).map(d=>d.id));
- const domainsOrdered=domainOrder.map(id=>({...domMap.get(id),enabled:enabledDomains.has(id),softDeleted:isSoftDeleted(p,'domain','domains',id)}));
+ const domainsOrdered=domainOrder.map(id=>{
+  const d=domMap.get(id);
+  const sd=isSoftDeleted(p,'domain','domains',id);
+  const on=isVisEnabled(d.defaultOn!==false,id,p.hiddenDomains,p.shownDomains);
+  return {...d,enabled:on&&!sd,softDeleted:sd};
+ });
 
  const itemOrder=p.itemOrder||{};
- const enabledItems=p.enabledItems||{};
+ const hiddenItems=p.hiddenItems||{};
+ const shownItems=p.shownItems||{};
 
  const orderedGroups=groupOrder.map(gid=>{
   const g=catMap.get(gid);
   const isFoundation=g.moduleClass==='foundation';
   const softDeleted=isFoundation?false:isSoftDeleted(p,'group','',gid);
+  const gOn=isFoundation?true:isVisEnabled(g.defaultOn!==false,gid,p.hiddenGroups,p.shownGroups);
   if(g.kind==='domains'){
-   return {...g,enabled:isFoundation?true:(enabledGroups.includes(gid)&&!softDeleted),softDeleted,collapsed:collapsed.has(gid),domainsOrdered};
+   return {...g,enabled:gOn&&!softDeleted,softDeleted,collapsed:collapsed.has(gid),domainsOrdered};
   }
   const byId=new Map(g.items.map(it=>[it.id,it]));
   const iOrder=Array.isArray(itemOrder[gid])?[...new Set([...itemOrder[gid].filter(id=>byId.has(id)),...g.items.map(it=>it.id)])]:g.items.map(it=>it.id);
-  const enList=Array.isArray(enabledItems[gid])?enabledItems[gid].filter(id=>byId.has(id)):g.items.filter(it=>it.defaultOn).map(it=>it.id);
-  const enSet=new Set(enList);
   const itemsOrdered=iOrder.map(id=>{
+   const it=byId.get(id);
    const sd=isSoftDeleted(p,'sub',gid,id);
-   return {...byId.get(id),enabled:enSet.has(id)&&!sd,softDeleted:sd};
+   const on=isVisEnabled(it.defaultOn!==false,id,hiddenItems[gid],shownItems[gid]);
+   return {...it,enabled:on&&!sd,softDeleted:sd};
   });
-  return {...g,enabled:isFoundation?true:(enabledGroups.includes(gid)&&!softDeleted),softDeleted,collapsed:collapsed.has(gid),itemsOrdered};
+  return {...g,enabled:gOn&&!softDeleted,softDeleted,collapsed:collapsed.has(gid),itemsOrdered};
  });
- return {orderedGroups,domainsOrdered,catMap,p};
+ return {p,orderedGroups,domainsOrdered};
 }
 
 function getDomainApps(did){
@@ -373,14 +385,22 @@ function toggleDomainAppHidden(did,appId){
  persist(p);
 }
 
+function setVisOverride(p,hiddenKey,shownKey,id,willEnable){
+ const h=new Set(Array.isArray(p[hiddenKey])?p[hiddenKey]:[]);
+ const s=new Set(Array.isArray(p[shownKey])?p[shownKey]:[]);
+ if(willEnable){h.delete(id);s.add(id);}
+ else{h.add(id);s.delete(id);}
+ p[hiddenKey]=[...h];
+ p[shownKey]=[...s];
+}
+
 function toggleGroup(gid){
  const {orderedGroups,p}=getHierState();
  const target=orderedGroups.find(g=>g.id===gid);
  if(target?.moduleClass==='foundation'){notify('基础模块不可取消挂载，但内部工具可自由替换');return}
  const tk=trashKey('group','',gid);
  if(isSoftDeleted(p,'group','',gid)){restoreSoftDeleted(tk);return}
- const cur=orderedGroups.filter(g=>g.enabled).map(g=>g.id);
- p.enabledGroups=cur.includes(gid)?cur.filter(id=>id!==gid):[...cur,gid];
+ setVisOverride(p,'hiddenGroups','shownGroups',gid,!target?.enabled);
  persist(p);
 }
 
@@ -393,15 +413,13 @@ function toggleCollapse(gid){
 }
 
 function toggleDomain(did){
- const {domainsOrdered,orderedGroups,p}=getHierState();
+ const {domainsOrdered,p}=getHierState();
  const tk=trashKey('domain','domains',did);
  if(isSoftDeleted(p,'domain','domains',did)){restoreSoftDeleted(tk);return}
- const cur=domainsOrdered.filter(d=>d.enabled).map(d=>d.id);
- p.enabledDomains=cur.includes(did)?cur.filter(id=>id!==did):[...cur,did];
- if(!cur.includes(did)){
-  const curG=orderedGroups.filter(g=>g.enabled).map(g=>g.id);
-  p.enabledGroups=[...new Set([...curG,'domains'])];
- }
+ const target=domainsOrdered.find(d=>d.id===did);
+ const willEnable=!target?.enabled;
+ setVisOverride(p,'hiddenDomains','shownDomains',did,willEnable);
+ if(willEnable)setVisOverride(p,'hiddenGroups','shownGroups','domains',true);
  persist(p);
 }
 
@@ -422,14 +440,18 @@ function toggleSubItem(gid,iid){
  const tk=trashKey('sub',gid,iid);
  if(isSoftDeleted(p,'sub',gid,iid)){restoreSoftDeleted(tk);return}
  const g=orderedGroups.find(x=>x.id===gid);
- if(!g||g.kind!=='plugins')return;
- p.enabledItems=p.enabledItems||{};
- const cur=g.itemsOrdered.filter(x=>x.enabled).map(x=>x.id);
- p.enabledItems[gid]=cur.includes(iid)?cur.filter(id=>id!==iid):[...cur,iid];
- if(!cur.includes(iid)&&!g.enabled){
-  const curG=orderedGroups.filter(x=>x.enabled).map(x=>x.id);
-  p.enabledGroups=[...new Set([...curG,gid])];
- }
+ if(!g||!g.itemsOrdered)return;
+ const target=g.itemsOrdered.find(x=>x.id===iid);
+ const willEnable=!target?.enabled;
+ p.hiddenItems=p.hiddenItems||{};
+ p.shownItems=p.shownItems||{};
+ const h=new Set(Array.isArray(p.hiddenItems[gid])?p.hiddenItems[gid]:[]);
+ const s=new Set(Array.isArray(p.shownItems[gid])?p.shownItems[gid]:[]);
+ if(willEnable){h.delete(iid);s.add(iid);}
+ else{h.add(iid);s.delete(iid);}
+ p.hiddenItems[gid]=[...h];
+ p.shownItems[gid]=[...s];
+ if(willEnable)setVisOverride(p,'hiddenGroups','shownGroups',gid,true);
  persist(p);
 }
 
@@ -589,11 +611,11 @@ function renderGroupCard(g,gIdx,p){
  if(!dockEditing&&groupHidden)return '';
  let bodyContent='';
  if(g.kind==='domains'){
-  const list=dockEditing?g.domainsOrdered:g.domainsOrdered.filter(d=>d.enabled&&!d.softDeleted);
+  const list=dockEditing?g.domainsOrdered:g.domainsOrdered.filter(d=>d.enabled&&!d.softDeleted&&!isModSvcStopped(d.id));
   if(!dockEditing&&!list.length)return '';
   bodyContent=list.map((d,idx)=>renderDomainTile(d,idx,p)).join('');
  }else{
-  const list=dockEditing?g.itemsOrdered:g.itemsOrdered.filter(x=>x.enabled&&!x.softDeleted);
+  const list=dockEditing?g.itemsOrdered:g.itemsOrdered.filter(x=>x.enabled&&!x.softDeleted&&!isModSvcStopped(x.id));
   if(!dockEditing&&!list.length)return '';
   bodyContent=list.map((it,idx)=>renderSubTile(g.id,it,idx)).join('');
  }
