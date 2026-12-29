@@ -155,7 +155,7 @@ def audit_repository(
                     "size_bytes": len(raw),
                     "sha256": hashlib.sha256(raw).hexdigest()[:16],
                 })
-                if not re.fullmatch(r"docs/assets/preview-[a-z0-9-]+\.png", rel):
+                if not re.fullmatch(r"(?:docs/assets/preview-[a-z0-9-]+\.png|portal/type/[a-z0-9-]+\.woff2)", rel):
                     findings.append({
                         "category": "unreviewed_binary_asset",
                         "file": rel,
